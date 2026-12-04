@@ -4018,7 +4018,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.2",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.2"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.2.1",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.2.1"); gfx_set(1,1,1,1);
 // raton de la pantalla de EQ: boton EQ del modulo, cerrar, arrastrar puntos (doble clic en un filtro: lo apaga)
 eqin=0;
 (mouse_cap&1) ? (
@@ -4109,7 +4109,7 @@ sbov>0 ? (
         ggsel=gfx_showmenu(gmem[CLIP]==31415 ? "Copiar caja|Pegar caja||#Sirve para pasar la caja a otra pista" : "Copiar caja|#Pegar caja||#Sirve para pasar la caja a otra pista");
         ggsel==1 ? clip_copy() : ggsel==2 ? clip_paste();
       ) : inr(RX+196,TBY+11,72,30) ? (
-        ggsel=gfx_showmenu(pm_alive() ? "Save rack as...|Open presets folder" : "#Preset manager is off|#Run GarselStrip_Presets.lua (Actions)");
+        ggsel=gfx_showmenu(pm_alive() ? "Save rack as...|Open presets folder" : "#To save presets (only once):|#1. Actions > Show action list|#2. Search: GarselStrip_Presets|#3. Select it and click Run");
         pm_alive() ? ( ggsel==1 ? pm_req(1,0,0,0) : ggsel==2 ? pm_req(3,0,0,0); );
       ) : inr(cpx-2,cpy-2,cpw+4,cph+4) ? (
         #mn= cpu_nc<=0 ? "!CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos" : "CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos";
@@ -4133,7 +4133,7 @@ sbov>0 ? (
               ggsel>MPRN[ggt]+1 ? pm_req(2,ggt,ggi,ggsel-MPRN[ggt]-1);
               gfx_dirty=1;
             ) : inr(ggsx+218,TOP-62+13,30,30) ? (
-              ggsel=gfx_showmenu(pm_alive() ? "Save preset as...|Open presets folder" : "#Preset manager is off|#Run GarselStrip_Presets.lua (Actions)");
+              ggsel=gfx_showmenu(pm_alive() ? "Save preset as...|Open presets folder" : "#To save presets (only once):|#1. Actions > Show action list|#2. Search: GarselStrip_Presets|#3. Select it and click Run");
               pm_alive() ? ( ggsel==1 ? pm_req(1,ggt,ggi,0) : ggsel==2 ? pm_req(3,ggt,ggi,0); );
             ) : inr(ggsx+256,TOP-62+13,30,30) ? (
               mod_remove(ggi); gfx_dirty=1;

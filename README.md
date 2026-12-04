@@ -13,7 +13,7 @@ Proyecto **educativo, sin uso comercial**, de Garsel Audio.
    ```
 3. **Extensions → ReaPack → Browse packages**, busca **Garsel Strip**, clic derecho → **Install** y **Apply**.
    Se instalan dos paquetes: el plugin (`JS: Garsel Strip`) y el gestor de presets.
-4. Ejecuta una vez **GarselStrip - Preset manager** desde *Actions*. A partir de ahí arranca solo con REAPER.
+4. **Solo una vez, para poder guardar presets:** *Actions → Show action list*, busca `GarselStrip_Presets`, selecciónalo y pulsa **Run**. A partir de ahí arranca solo con REAPER. Si te lo saltas, el plugin te lo recuerda al pulsar *Save*.
 
 Para actualizar: **Extensions → ReaPack → Synchronize packages**.
 
