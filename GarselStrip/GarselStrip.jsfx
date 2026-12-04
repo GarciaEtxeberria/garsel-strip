@@ -3800,6 +3800,7 @@ cpu_n+=1; cpu_n==samplesblock ? ( cpu_ld=(time_precise()-cpu_t0)*srate/samplesbl
 
 @gfx 860 900
 gfx_ext_retina=1;
+PHELP ? mouse_wheel=0;   // con la ayuda de presets abierta, la rueda no mueve mandos de detras
 hbv=gmem[PB+1]; hbv!=hbl ? ( hbl=hbv; hbt=time_precise(); );
 gmem[PB+11]==myid && gmem[PB+10]<0 ? (
   gmem[PB+10]==-2 ? (   // preset leido: aplicar
@@ -4018,7 +4019,14 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.2.1",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.2.1"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.2.2",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.2.2"); gfx_set(1,1,1,1);
+// ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
+// Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
+// (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
+PHELP ? (
+  (mouse_cap&1) ? ( !drag ? phclk=1; drag=1; ) : phclk ? (
+    phclk=0; PHELP=0; pm_alive() ? pm_req(1,phk,phs,0); gfx_dirty=1; );
+);
 // raton de la pantalla de EQ: boton EQ del modulo, cerrar, arrastrar puntos (doble clic en un filtro: lo apaga)
 eqin=0;
 (mouse_cap&1) ? (
@@ -4109,8 +4117,8 @@ sbov>0 ? (
         ggsel=gfx_showmenu(gmem[CLIP]==31415 ? "Copiar caja|Pegar caja||#Sirve para pasar la caja a otra pista" : "Copiar caja|#Pegar caja||#Sirve para pasar la caja a otra pista");
         ggsel==1 ? clip_copy() : ggsel==2 ? clip_paste();
       ) : inr(RX+196,TBY+11,72,30) ? (
-        ggsel=gfx_showmenu(pm_alive() ? "Save rack as...|Open presets folder" : "#To save presets (only once):|#1. Actions > Show action list|#2. Search: GarselStrip_Presets|#3. Select it and click Run");
-        pm_alive() ? ( ggsel==1 ? pm_req(1,0,0,0) : ggsel==2 ? pm_req(3,0,0,0); );
+        pm_alive() ? ( ggsel=gfx_showmenu("Save rack as...|Open presets folder"); ggsel==1 ? pm_req(1,0,0,0) : ggsel==2 ? pm_req(3,0,0,0); )
+                   : ( PHELP=1; phk=0; phs=0; gfx_dirty=1; );
       ) : inr(cpx-2,cpy-2,cpw+4,cph+4) ? (
         #mn= cpu_nc<=0 ? "!CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos" : "CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos";
         ggk=0; loop(10, ggn= ggk==0?2:ggk==1?4:ggk==2?6:ggk==3?8:ggk==4?10:ggk==5?12:ggk==6?16:ggk==7?20:ggk==8?24:32;
@@ -4133,8 +4141,8 @@ sbov>0 ? (
               ggsel>MPRN[ggt]+1 ? pm_req(2,ggt,ggi,ggsel-MPRN[ggt]-1);
               gfx_dirty=1;
             ) : inr(ggsx+218,TOP-62+13,30,30) ? (
-              ggsel=gfx_showmenu(pm_alive() ? "Save preset as...|Open presets folder" : "#To save presets (only once):|#1. Actions > Show action list|#2. Search: GarselStrip_Presets|#3. Select it and click Run");
-              pm_alive() ? ( ggsel==1 ? pm_req(1,ggt,ggi,0) : ggsel==2 ? pm_req(3,ggt,ggi,0); );
+              pm_alive() ? ( ggsel=gfx_showmenu("Save preset as...|Open presets folder"); ggsel==1 ? pm_req(1,ggt,ggi,0) : ggsel==2 ? pm_req(3,ggt,ggi,0); )
+                         : ( PHELP=1; phk=ggt; phs=ggi; gfx_dirty=1; );
             ) : inr(ggsx+256,TOP-62+13,30,30) ? (
               mod_remove(ggi); gfx_dirty=1;
             ) : inr(ggsx+13,TOP+906+17,62,62) ? ( slider(ggb+1)=slider(ggb+1)>0.5?0:1; aut(ggb+1); gfx_dirty=1;
@@ -4160,3 +4168,27 @@ sbov>0 ? (
 ) : ( dragk>0 && dragkind==12 && !dmov ? ( slider(dragk)= slider(dragk)>=0.84 ? 0 : min(1,slider(dragk)+1/3); aut(dragk); gfx_dirty=1; );
        drag=0; dragk=-1; );
 
+// ayuda de presets: dibujo (encima de todo)
+PHELP ? (
+  !phimg ? ( gfx_loadimg(30,"img/help_presets.png"); phimg=1; );
+  gfx_getimgdim(30,phw,phh);
+  phw>0 ? (
+    phz=min(gfx_w*0.94/phw,gfx_h*0.94/phh); phdw=phw*phz; phdh=phh*phz; phx=(gfx_w-phdw)/2; phy=(gfx_h-phdh)/2;
+    gfx_set(0,0,0,0.72); gfx_rect(0,0,gfx_w,gfx_h);
+    gfx_set(1,1,1,1); gfx_blit(30,1,0, 0,0,phw,phh, phx,phy,phdw,phdh);
+    pbx=phx+phdw*0.0333; pby=phy+phdh*0.8482; pbw=phdw*(0.9667-0.0333); pbh=phdh*(0.9554-0.8482);
+    gfx_setfont(1,"Arial",max(12,phdh*0.04),'b');
+    pm_alive() ? (
+      gfx_set(0.20,0.62,0.30,1); gfx_rect(pbx,pby,pbw,pbh);
+      strcpy(#phm, phk>0 ? "READY!  Click anywhere to save your preset" : "READY!  Click anywhere to save your rack");
+      gfx_set(1,1,1,1);
+    ) : (
+      phb=0.55+0.45*sin(time_precise()*5);
+      gfx_set(1,0.72,0.3,phb); gfx_circle(pbx+pbh*0.6,pby+pbh/2,pbh*0.16,1);
+      #phm="Waiting for step 3...   (this bar turns green when it is done)";
+      gfx_set(0.96,0.91,0.82,1);
+    );
+    gfx_measurestr(#phm,phtw,phth); gfx_x=pbx+(pbw-phtw)/2; gfx_y=pby+(pbh-phth)/2; gfx_drawstr(#phm);
+    gfx_set(1,1,1,1);
+  );
+);
