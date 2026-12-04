@@ -5,59 +5,60 @@
       <metadata>
         <description><![CDATA[Rack de channel strip serie 500: 8 ranuras, 18 modulos. Uso educativo, sin uso comercial.]]></description>
       </metadata>
-      <version name="3.2" author="Garsel Audio" time="2026-12-04T07:32:09Z">
-        <changelog><![CDATA[v3.2 (03-12-2026): interfaz con sistema de diseno comun, menus en ingles, arreglos en DRIVE, L2A, SERIE E, GATE, SMACK y JIMMY.]]></changelog>
-        <source file="GarselStrip.jsfx">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/GarselStrip.jsfx</source>
-        <source file="IR/JIMMY_1.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/IR/JIMMY_1.wav</source>
-        <source file="IR/JIMMY_2.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/IR/JIMMY_2.wav</source>
-        <source file="IR/JIMMY_3.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/IR/JIMMY_3.wav</source>
-        <source file="IR/JIMMY_4.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/IR/JIMMY_4.wav</source>
-        <source file="data/ADDT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/ADDT.txt</source>
-        <source file="data/BGI.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/BGI.txt</source>
-        <source file="data/ELN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/ELN.txt</source>
-        <source file="data/ELT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/ELT.txt</source>
-        <source file="data/MPNS.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/MPNS.txt</source>
-        <source file="data/MPR.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/MPR.txt</source>
-        <source file="data/MPRN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/MPRN.txt</source>
-        <source file="data/PDEF.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/PDEF.txt</source>
-        <source file="data/PMAX.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/PMAX.txt</source>
-        <source file="data/PMIN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/PMIN.txt</source>
-        <source file="data/PSTEP.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/PSTEP.txt</source>
-        <source file="data/PUNIT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/PUNIT.txt</source>
-        <source file="data/q11_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/q11_mem.txt</source>
-        <source file="data/q3_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/q3_mem.txt</source>
-        <source file="data/q4_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/data/q4_mem.txt</source>
-        <source file="img/atlas_bassglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_bassglue.png</source>
-        <source file="img/atlas_deesser.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_deesser.png</source>
-        <source file="img/atlas_drive.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_drive.png</source>
-        <source file="img/atlas_drumsglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_drumsglue.png</source>
-        <source file="img/atlas_el8.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_el8.png</source>
-        <source file="img/atlas_gangglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_gangglue.png</source>
-        <source file="img/atlas_gate.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_gate.png</source>
-        <source file="img/atlas_jimmy.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_jimmy.png</source>
-        <source file="img/atlas_l2a.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_l2a.png</source>
-        <source file="img/atlas_n7611black.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_n7611black.png</source>
-        <source file="img/atlas_n7611new.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_n7611new.png</source>
-        <source file="img/atlas_n7611old.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_n7611old.png</source>
-        <source file="img/atlas_preamp.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_preamp.png</source>
-        <source file="img/atlas_rupert.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_rupert.png</source>
-        <source file="img/atlas_seriee.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_seriee.png</source>
-        <source file="img/atlas_smack.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_smack.png</source>
-        <source file="img/atlas_trimmer.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_trimmer.png</source>
-        <source file="img/atlas_vcaone.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/atlas_vcaone.png</source>
-        <source file="img/rack/bar.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/bar.png</source>
-        <source file="img/rack/chassis.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/chassis.png</source>
-        <source file="img/rack/mfoot.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/mfoot.png</source>
-        <source file="img/rack/mfoot_ag.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/mfoot_ag.png</source>
-        <source file="img/rack/mfoot_on.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/mfoot_on.png</source>
-        <source file="img/rack/mhead.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/mhead.png</source>
-        <source file="img/rack/panel_off.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/img/rack/panel_off.png</source>
+      <version name="3.2.1" author="Garsel Audio" time="2026-12-04T07:50:56Z">
+        <changelog><![CDATA[v3.2.1: al pulsar Save sin el gestor de presets, el plugin explica el paso unico (Actions > GarselStrip_Presets > Run).
+v3.2 (03-12-2026): interfaz con sistema de diseno comun, menus en ingles, arreglos en DRIVE, L2A, SERIE E, GATE, SMACK y JIMMY.]]></changelog>
+        <source file="GarselStrip.jsfx">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/GarselStrip.jsfx</source>
+        <source file="IR/JIMMY_1.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/IR/JIMMY_1.wav</source>
+        <source file="IR/JIMMY_2.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/IR/JIMMY_2.wav</source>
+        <source file="IR/JIMMY_3.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/IR/JIMMY_3.wav</source>
+        <source file="IR/JIMMY_4.wav">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/IR/JIMMY_4.wav</source>
+        <source file="data/ADDT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/ADDT.txt</source>
+        <source file="data/BGI.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/BGI.txt</source>
+        <source file="data/ELN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/ELN.txt</source>
+        <source file="data/ELT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/ELT.txt</source>
+        <source file="data/MPNS.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/MPNS.txt</source>
+        <source file="data/MPR.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/MPR.txt</source>
+        <source file="data/MPRN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/MPRN.txt</source>
+        <source file="data/PDEF.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/PDEF.txt</source>
+        <source file="data/PMAX.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/PMAX.txt</source>
+        <source file="data/PMIN.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/PMIN.txt</source>
+        <source file="data/PSTEP.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/PSTEP.txt</source>
+        <source file="data/PUNIT.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/PUNIT.txt</source>
+        <source file="data/q11_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/q11_mem.txt</source>
+        <source file="data/q3_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/q3_mem.txt</source>
+        <source file="data/q4_mem.txt">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/data/q4_mem.txt</source>
+        <source file="img/atlas_bassglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_bassglue.png</source>
+        <source file="img/atlas_deesser.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_deesser.png</source>
+        <source file="img/atlas_drive.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_drive.png</source>
+        <source file="img/atlas_drumsglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_drumsglue.png</source>
+        <source file="img/atlas_el8.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_el8.png</source>
+        <source file="img/atlas_gangglue.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_gangglue.png</source>
+        <source file="img/atlas_gate.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_gate.png</source>
+        <source file="img/atlas_jimmy.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_jimmy.png</source>
+        <source file="img/atlas_l2a.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_l2a.png</source>
+        <source file="img/atlas_n7611black.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_n7611black.png</source>
+        <source file="img/atlas_n7611new.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_n7611new.png</source>
+        <source file="img/atlas_n7611old.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_n7611old.png</source>
+        <source file="img/atlas_preamp.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_preamp.png</source>
+        <source file="img/atlas_rupert.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_rupert.png</source>
+        <source file="img/atlas_seriee.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_seriee.png</source>
+        <source file="img/atlas_smack.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_smack.png</source>
+        <source file="img/atlas_trimmer.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_trimmer.png</source>
+        <source file="img/atlas_vcaone.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/atlas_vcaone.png</source>
+        <source file="img/rack/bar.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/bar.png</source>
+        <source file="img/rack/chassis.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/chassis.png</source>
+        <source file="img/rack/mfoot.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/mfoot.png</source>
+        <source file="img/rack/mfoot_ag.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/mfoot_ag.png</source>
+        <source file="img/rack/mfoot_on.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/mfoot_on.png</source>
+        <source file="img/rack/mhead.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/mhead.png</source>
+        <source file="img/rack/panel_off.png">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/img/rack/panel_off.png</source>
       </version>
     </reapack>
     <reapack name="GarselStrip_Presets.lua" type="script" desc="GarselStrip - Preset manager">
       <version name="1.1" author="Garsel Audio" time="2026-12-04T07:32:09Z">
         <changelog><![CDATA[Funciona instalado por ReaPack: actualiza la linea de arranque en __startup.lua si apuntaba a otra copia.]]></changelog>
-        <source main="main">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/aa967f996afa9162e87b7b2d50cb1f45b7319f3a/GarselStrip/GarselStrip_Presets.lua</source>
+        <source main="main">https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/351c2b10a0edfaa5e26c0903ef6157dd24fbb383/GarselStrip/GarselStrip_Presets.lua</source>
       </version>
     </reapack>
   </category>
