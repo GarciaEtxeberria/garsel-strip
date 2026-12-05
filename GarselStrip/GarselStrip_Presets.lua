@@ -1,6 +1,6 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 1.1
+-- @version 1.2
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets en: <REAPER>/Effects/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 
@@ -116,6 +116,7 @@ local function open_folder(key)
 end
 
 refresh()
+reaper.gmem_write(PB + 10, 0)   -- al arrancar, ninguna peticion pendiente (si quedo una respuesta vieja, bloqueaba los Save)
 local beat, tscan, tdone = 0, 0, nil
 local function loop()
   beat = beat + 1; reaper.gmem_write(PB + 1, beat)
@@ -128,9 +129,9 @@ local function loop()
     elseif cmd == 2 then reaper.gmem_write(PB + 10, load(key, item) and -2 or -4)
     elseif cmd == 3 then open_folder(key); reaper.gmem_write(PB + 10, -4)
     else reaper.gmem_write(PB + 10, 0) end
-  elseif cmd == -4 and t - (tdone or t) > 1 then reaper.gmem_write(PB + 10, 0)   -- nadie lo recogio
+  elseif cmd < 0 and t - (tdone or t) > 2 then reaper.gmem_write(PB + 10, 0)   -- respuesta que nadie recogio (plugin cerrado o reiniciado)
   end
-  if cmd == -4 then tdone = tdone or t else tdone = nil end
+  if cmd < 0 then tdone = tdone or t else tdone = nil end
   if t - tscan > 3 then tscan = t; refresh() end   -- recoge presets copiados a mano o llegados por ReaPack
   reaper.defer(loop)
 end
