@@ -1,2 +1,2 @@
-2.1
-Alinear voces 1.4: recuadro "Pista de referencia" con desplegable y debajo las pistas a cuadrar. Congelar 1.2: ventana simple, cada pista CONGELADA (azul) o ACTIVA; clic = congelar/descongelar. Fader, paneo y envios siguen funcionando en el mezclador.
+2.2
+Garsel Align 1.5: modos VOZ y GUITARRA · BAJO (fondo amarillo crema / verde crema). En guitarra y bajo: cuantizar a tempo (1/8, 1/16, 1/32 y fuerza), sincronizar las pistas con la referencia y DETECTAR (rojo = se va de la referencia, ambar = se va del tempo). Congelar sin cambios.

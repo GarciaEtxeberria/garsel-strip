@@ -23,7 +23,7 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 | Script | Qué hace |
 |---|---|
-| `Garsel_AlinearVoces.lua` | Ventana: eliges la pista de referencia en el desplegable y marcas debajo las pistas a cuadrar. Pone stretch markers dentro de los items (estilo VocAlign), también para coros a otra altura. Si algo no queda bien, se corrige moviendo los stretch markers. |
+| `Garsel_AlinearVoces.lua` | **Garsel Align**. Modo VOZ: eliges la pista de referencia y las pistas a cuadrar, y pone stretch markers dentro de los items (estilo VocAlign), también para coros a otra altura. Modo GUITARRA · BAJO (pensado para señal DI): cuantiza la referencia a tempo (1/8, 1/16, 1/32 y fuerza) y pega las demás a ella; DETECTAR marca sin tocar el audio lo que se va de la referencia (rojo) o del tempo (ámbar). Todo se corrige luego moviendo los stretch markers. |
 | `Garsel_Congelar.lua` | Ventana con todas las pistas, cada una CONGELADA (azul) o ACTIVA. Clic en una pista = congelar/descongelar con el Freeze de REAPER. Fader, paneo y envíos siguen funcionando en el mezclador. |
 | `Garsel_AutoGainStaging.lua` | Un clic: borra las partes sin señal de los items seleccionados (o de las pistas seleccionadas) y ajusta la ganancia de item a -18 dBFS RMS sin pasar de -6 dBFS de pico. |
 
