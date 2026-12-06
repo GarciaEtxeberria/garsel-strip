@@ -17,6 +17,14 @@ Proyecto **educativo, sin uso comercial**, de Garsel Audio.
 
 Para actualizar: **Extensions → ReaPack → Synchronize packages**.
 
+## Garsel Tools
+
+Scripts para REAPER que se instalan desde el mismo repositorio (categoría **Garsel Tools** en *Browse packages*). Después de instalarlos aparecen en *Actions → Show action list* y se pueden poner como botón en la barra (*clic derecho en la barra → Customize toolbar → Add*).
+
+| Script | Qué hace |
+|---|---|
+| `Garsel_CongelarFX.lua` | Ventana con todas las pistas y una casilla para congelar/descongelar sus FX (bypass de la cadena completa, conservando parámetros). Fader, pan y envíos siguen funcionando. Ojo: en pistas con instrumento virtual (INSTR) se deja de oír. |
+
 ## Presets
 
 Los presets de usuario se guardan en `<REAPER>/Effects/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`).
@@ -28,5 +36,6 @@ Los presets de usuario se guardan en `<REAPER>/Effects/GarselStrip/presets/<MÓD
 - `GarselStrip/img/`: caras de los módulos y del rack
 - `GarselStrip/IR/`: respuestas de impulso del CABINET de JIMMY BASS
 - `GarselStrip/GarselStrip_Presets.lua`: gestor de presets
+- `Garsel Tools/`: scripts de utilidad para REAPER
 
 Créditos en [CREDITS.md](CREDITS.md).

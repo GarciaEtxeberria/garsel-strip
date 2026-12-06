@@ -1,7 +1,9 @@
 """Genera index.xml de ReaPack apuntando a un commit concreto.
 Uso: python3 tools/gen_index.py <hash_del_commit> <version_plugin> "<changelog>" [<version_script> "<changelog_script>"]
-Incluye todo lo que haya en GarselStrip/ (el jsfx y sus data/img/IR); el .lua va como script aparte."""
-import os, sys, datetime
+Incluye todo lo que haya en GarselStrip/ (el jsfx y sus data/img/IR); el .lua va como script aparte.
+Cada .lua de "Garsel Tools/" se publica como script propio en la categoria Garsel Tools,
+con nombre, version y changelog leidos de su cabecera (@description, @version, @changelog)."""
+import os, sys, datetime, re, urllib.parse
 import xml.dom.minidom
 
 C, VER, CL = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -21,6 +23,25 @@ files.sort()
 src = [f'        <source file="GarselStrip.jsfx">{base}GarselStrip.jsfx</source>']
 src += [f'        <source file="{p}">{base}{p}</source>' for p in files]
 NL = "\n"
+
+TD = os.path.join(ROOT, "Garsel Tools")
+tbase = f"https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/{C}/" + urllib.parse.quote("Garsel Tools") + "/"
+tools = []
+for f in sorted(os.listdir(TD)) if os.path.isdir(TD) else []:
+    if not f.endswith(".lua"): continue
+    head = open(os.path.join(TD, f), encoding="utf-8").read(4000)
+    tag = lambda k, d="": (re.search(rf"^-- @{k}\s+(.+)$", head, re.M) or [None, d])[1].strip()
+    tools.append(f'''    <reapack name="{f}" type="script" desc="{tag("description", f)}">
+      <version name="{tag("version", "1.0")}" author="Garsel Audio" time="{now}">
+        <changelog><![CDATA[{tag("changelog", "Primera version.")}]]></changelog>
+        <source main="main">{tbase}{urllib.parse.quote(f)}</source>
+      </version>
+    </reapack>''')
+tcat = (f'''
+  <category name="Garsel Tools">
+{NL.join(tools)}
+  </category>''') if tools else ""
+
 x = f'''<?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="Garsel Strip">
   <category name="GarselStrip">
@@ -39,11 +60,11 @@ x = f'''<?xml version="1.0" encoding="utf-8"?>
         <source main="main">{base}GarselStrip_Presets.lua</source>
       </version>
     </reapack>
-  </category>
+  </category>{tcat}
   <metadata>
     <link rel="website" href="https://github.com/GarciaEtxeberria/garsel-strip">Repositorio</link>
   </metadata>
 </index>
 '''
 out = os.path.join(ROOT, "index.xml"); open(out, "w").write(x)
-xml.dom.minidom.parse(out); print("index.xml ok:", len(files) + 1, "archivos, version", VER)
+xml.dom.minidom.parse(out); print("index.xml ok:", len(files) + 1, "archivos, version", VER, "|", len(tools), "herramientas")
