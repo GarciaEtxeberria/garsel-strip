@@ -1,2 +1,2 @@
-2.0
-Nuevo paquete unico con todas las herramientas: Alinear voces (coros a una guia con stretch markers), Congelar (freeze real de REAPER con faders y envios; sustituye a Congelar FX) y Auto gain staging. Ventanas con la piel Garsel, iguales en cualquier PC sin instalar fuentes.
+2.1
+Alinear voces 1.4: recuadro "Pista de referencia" con desplegable y debajo las pistas a cuadrar. Congelar 1.2: ventana simple, cada pista CONGELADA (azul) o ACTIVA; clic = congelar/descongelar. Fader, paneo y envios siguen funcionando en el mezclador.

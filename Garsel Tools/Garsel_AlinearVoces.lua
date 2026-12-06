@@ -1,7 +1,7 @@
 -- @description Alinear voces (coros a una pista guía, estilo VocAlign)
--- @version 1.3
+-- @version 1.4
 -- @author Garsel Audio
--- @changelog Ventana con la piel Garsel (sello GARSEL AUDIO); se ve igual en cualquier PC sin instalar fuentes.
+-- @changelog Recuadro "Pista de referencia" con desplegable y, debajo, las pistas a cuadrar.
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -10,8 +10,9 @@
 --   consonantes, no el tono.
 --
 --   ## Uso
---   1. Pulsa el botón: se abre una ventana con las pistas del proyecto.
---   2. Marca la guía (G) y las pistas a alinear (A) y pulsa Alinear.
+--   1. Pulsa el botón: se abre una ventana.
+--   2. Arriba, en "Pista de referencia", elige en el desplegable la pista guía.
+--      Debajo marca las pistas a cuadrar con ella y pulsa Alinear.
 --      Se alinean todos sus items; si hay selección de tiempo, solo los que la tocan.
 --      La ventana recuerda la elección en cada proyecto.
 --   3. Si algo no ha quedado bien, arrastra los stretch markers a mano.
@@ -431,8 +432,8 @@ local function alinear()
     local g = reaper.GetTrackGUID(tr)
     if g == guia_g then guia = tr elseif marcadas[g] then pistas[#pistas + 1] = tr end
   end
-  if not guia then aviso = "MARCA LA PISTA GUÍA (G)"; return false end
-  if #pistas == 0 then aviso = "MARCA ALGUNA PISTA (A)"; return false end
+  if not guia then aviso = "ELIGE LA PISTA DE REFERENCIA"; return false end
+  if #pistas == 0 then aviso = "MARCA ALGUNA PISTA A CUADRAR"; return false end
   local lista = {}
   for g in pairs(marcadas) do lista[#lista + 1] = g end
   reaper.SetProjExtState(0, EXT, "guia", guia_g)
@@ -466,82 +467,140 @@ end
 local FILA = 24
 local nt0 = reaper.CountTracks(0)
 local W0 = 340
-local H0 = 196 + math.max(3, math.min(nt0, 12)) * FILA
+local H0 = 240 + math.max(3, math.min(nt0 - 1, 12)) * FILA
 local mx, my = reaper.GetMousePosition()
 UI.abrir(NOMBRE, W0, H0, mx - 40, my + 10)
 
 local cerrar = false
+local desplegado = false
+local scroll_d = 0
+
+local function muestra_color(tr, x, y)
+  local c = reaper.GetTrackColor(tr)
+  if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); UI.rect(x, y, 4, 16, { r, gg, b }) end
+end
+
+local function triangulo(cx, cy, abajo)
+  local S = UI.S
+  UI.col(UI.C.ambar)
+  if abajo then gfx.triangle((cx - 5) * S, (cy - 3) * S, (cx + 5) * S, (cy - 3) * S, cx * S, (cy + 3) * S)
+  else gfx.triangle((cx - 5) * S, (cy + 3) * S, (cx + 5) * S, (cy + 3) * S, cx * S, (cy - 3) * S) end
+end
+
 local function bucle()
   UI.empezar()
   local W, H = UI.W, UI.H
-  if UI.rueda ~= 0 then scroll = math.max(0, scroll - UI.rueda / 120) end
+  local clic = UI.clic
+  local nt = reaper.CountTracks(0)
 
   UI.texto(W / 2, 14, "ALINEAR VOCES", 18, { color = "ambar", track = 2, alinear = "centro" })
 
-  -- estado
-  local nombre_guia
-  local nt = reaper.CountTracks(0)
-  local n_a = 0
+  -- guía y número de pistas marcadas
+  local guia, n_a = nil, 0
   for i = 0, nt - 1 do
     local tr = reaper.GetTrack(0, i)
     local g = reaper.GetTrackGUID(tr)
-    if g == guia_g then nombre_guia = select(2, reaper.GetTrackName(tr)) elseif marcadas[g] then n_a = n_a + 1 end
+    if g == guia_g then guia = tr elseif marcadas[g] then n_a = n_a + 1 end
   end
   local sub
   if aviso then sub = aviso
-  elseif not nombre_guia then sub = "ELIGE GUÍA Y PISTAS"
-  elseif n_a == 0 then sub = "MARCA ALGUNA PISTA"
-  else sub = "GUÍA: " .. UI.mayus(nombre_guia) .. " · " .. n_a .. (n_a > 1 and " PISTAS" or " PISTA") end
+  elseif not guia then sub = "ELIGE LA PISTA DE REFERENCIA"
+  elseif n_a == 0 then sub = "MARCA LAS PISTAS A CUADRAR"
+  else sub = n_a .. (n_a > 1 and " PISTAS A CUADRAR" or " PISTA A CUADRAR") end
   local t0, t1 = reaper.GetSet_LoopTimeRange(false, false, 0, 0, false)
   if t1 > t0 and not aviso then sub = sub .. " · SOLO SELECCIÓN" end
   UI.texto(W / 2, 42, sub, 12, { color = aviso and "ambar" or "gris", track = 1, alinear = "centro", maxw = W - 40 })
 
-  UI.texto(18, 64, "G", 12, { color = "gris", track = 1 })
-  UI.texto(38, 64, "A", 12, { color = "gris", track = 1 })
-  UI.texto(66, 64, "PISTA", 12, { color = "gris", track = 1 })
+  -- recuadro: pista de referencia (desplegable)
+  UI.texto(16, 66, "PISTA DE REFERENCIA", 12, { color = "gris", track = 1 })
+  local bx, by, bw, bh = 14, 84, W - 28, 30
+  local sobre_caja = UI.dentro(bx, by, bw, bh)
+  UI.rect(bx, by, bw, bh, sobre_caja and UI.C.boton_sobre or UI.C.boton)
+  UI.rect(bx, by, bw, bh, UI.C.borde, 1, false)
+  if guia then
+    muestra_color(guia, bx + 8, by + 7)
+    UI.texto(bx + 18, by + 4, select(2, reaper.GetTrackName(guia)), 14, { maxw = bw - 50 })
+  else
+    UI.texto(bx + 12, by + 4, "Elige una pista…", 14, { color = "gris" })
+  end
+  triangulo(bx + bw - 16, by + bh / 2, not desplegado)
 
-  -- lista
-  local top, bottom = 84, H - 92
-  local vis = math.floor((bottom - top) / FILA)
-  scroll = math.min(scroll, math.max(0, nt - vis))
-  local y = top
-  for i = math.floor(scroll), math.min(nt - 1, math.floor(scroll) + vis - 1) do
+  -- pistas a cuadrar (todas menos la referencia)
+  UI.texto(16, 128, "PISTAS A CUADRAR", 12, { color = "gris", track = 1 })
+  local top, bottom = 148, H - 92
+  local lista = {}
+  for i = 0, nt - 1 do
     local tr = reaper.GetTrack(0, i)
+    if reaper.GetTrackGUID(tr) ~= guia_g then lista[#lista + 1] = tr end
+  end
+  local vis = math.floor((bottom - top) / FILA)
+  if not desplegado and UI.rueda ~= 0 then scroll = math.max(0, scroll - UI.rueda / 120) end
+  scroll = math.min(scroll, math.max(0, #lista - vis))
+  local y = top
+  for k = math.floor(scroll) + 1, math.min(#lista, math.floor(scroll) + vis) do
+    local tr = lista[k]
     local g = reaper.GetTrackGUID(tr)
-    local es_guia = g == guia_g
-    if es_guia then UI.rect(12, y, W - 24, FILA - 2, UI.C.fila_guia)
-    elseif marcadas[g] then UI.rect(12, y, W - 24, FILA - 2, UI.C.fila_marca) end
-    UI.radio(25, y + 11, es_guia)
-    UI.casilla(38, y + 5, marcadas[g], es_guia)
-    local c = reaper.GetTrackColor(tr)
-    if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); UI.rect(58, y + 3, 4, 16, { r, gg, b }) end
+    if marcadas[g] then UI.rect(12, y, W - 24, FILA - 2, UI.C.fila_marca) end
+    UI.casilla(20, y + 5, marcadas[g])
+    muestra_color(tr, 42, y + 3)
     local _, nm = reaper.GetTrackName(tr)
-    local x_nom = 68 + reaper.GetTrackDepth(tr) * 10
+    local x_nom = 52 + reaper.GetTrackDepth(tr) * 10
     UI.texto(x_nom, y + 1, nm, 14, { maxw = W - x_nom - 62 })
     UI.texto(W - 20, y + 4, #items_de(tr) .. " it.", 12, { color = "gris", alinear = "der" })
-    if UI.clic and UI.dentro(12, y, 22, FILA) then
-      guia_g = g; marcadas[g] = nil; aviso = nil
-    elseif UI.clic and UI.dentro(34, y, W - 46, FILA) and not es_guia then
+    if clic and not desplegado and UI.dentro(12, y, W - 24, FILA) then
       marcadas[g] = (not marcadas[g]) or nil; aviso = nil
     end
     y = y + FILA
   end
-  if nt > vis then
-    local h = (bottom - top) * vis / nt
-    local yb = top + (bottom - top - h) * scroll / math.max(1, nt - vis)
+  if #lista > vis then
+    local h = (bottom - top) * vis / #lista
+    local yb = top + (bottom - top - h) * scroll / math.max(1, #lista - vis)
     UI.rect(W - 8, yb, 3, h, UI.C.gris, 0.6)
   end
 
   -- botones y sello
-  local bw = (W - 32) * 2 / 3
-  if UI.boton(14, H - 80, bw, 32, "ALINEAR", true) then
-    if alinear() then cerrar = true end
+  local bw2 = (W - 32) * 2 / 3
+  if not desplegado then
+    if UI.boton(14, H - 80, bw2, 32, "ALINEAR", true) and clic then
+      if alinear() then cerrar = true end
+    end
+    if UI.boton(22 + bw2, H - 80, W - 36 - bw2, 32, "CERRAR", false) and clic then cerrar = true end
+  else
+    UI.boton(14, H - 80, bw2, 32, "ALINEAR", true)
+    UI.boton(22 + bw2, H - 80, W - 36 - bw2, 32, "CERRAR", false)
   end
-  if UI.boton(22 + bw, H - 80, W - 36 - bw, 32, "CERRAR", false) then cerrar = true end
   UI.sello(W / 2, H - 36)
 
+  -- lista desplegable de la referencia (encima de todo)
+  if desplegado then
+    local dy = by + bh
+    local max_f = math.max(3, math.floor((H - dy - 20) / FILA))
+    local nf = math.min(nt, max_f)
+    if UI.rueda ~= 0 then scroll_d = math.max(0, math.min(nt - nf, scroll_d - UI.rueda / 120)) end
+    UI.rect(bx, dy, bw, nf * FILA + 4, { 40, 39, 36 })
+    UI.rect(bx, dy, bw, nf * FILA + 4, UI.C.borde, 1, false)
+    local yy = dy + 2
+    for i = math.floor(scroll_d), math.floor(scroll_d) + nf - 1 do
+      local tr = reaper.GetTrack(0, i)
+      if not tr then break end
+      local g = reaper.GetTrackGUID(tr)
+      local sobre = UI.dentro(bx, yy, bw, FILA)
+      if g == guia_g then UI.rect(bx + 1, yy, bw - 2, FILA, UI.C.fila_guia)
+      elseif sobre then UI.rect(bx + 1, yy, bw - 2, FILA, UI.C.boton_sobre) end
+      muestra_color(tr, bx + 8, yy + 4)
+      UI.texto(bx + 18 + reaper.GetTrackDepth(tr) * 10, yy + 2, select(2, reaper.GetTrackName(tr)), 14, { maxw = bw - 40 })
+      if clic and sobre then
+        guia_g = g; marcadas[g] = nil; aviso = nil; desplegado = false; clic = false
+      end
+      yy = yy + FILA
+    end
+    if clic and not sobre_caja then desplegado = false; clic = false end
+  end
+  if clic and sobre_caja then desplegado = not desplegado end
+
   local ch = UI.terminar()
-  if ch == 13 and alinear() then cerrar = true end
+  if ch == 13 and not desplegado and alinear() then cerrar = true end
+  if ch == 27 and desplegado then desplegado = false; ch = 0 end
   if not cerrar and ch >= 0 and ch ~= 27 then reaper.defer(bucle) end
 end
 
