@@ -19,7 +19,9 @@ Para actualizar: **Extensions → ReaPack → Synchronize packages**.
 
 ## Garsel Tools
 
-Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en *Browse packages*): se instala una vez y las herramientas nuevas llegan solas con *Synchronize packages*. Aparecen en *Actions → Show action list* y se pueden poner como botón en la barra (*clic derecho en la barra → Customize toolbar → Add*). Las ventanas se ven igual en cualquier ordenador: no hace falta instalar fuentes.
+Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en *Browse packages*): se instala una vez y las herramientas nuevas llegan solas con *Synchronize packages*. Aparecen en *Actions → Show action list* y se pueden poner como botón en la barra (*clic derecho en la barra → Customize toolbar → Add*).
+
+**Iconos:** cada herramienta copia su icono a `Data/toolbar_icons` la primera vez que se ejecuta. Para ponérselo al botón: *clic derecho en la barra → Customize toolbar*, selecciona el botón → **Icon…** → elige `Garsel_….png`. Las ventanas se ven igual en cualquier ordenador: no hace falta instalar fuentes.
 
 | Script | Qué hace |
 |---|---|

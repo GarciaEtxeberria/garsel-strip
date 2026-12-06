@@ -1,7 +1,7 @@
 -- @description Garsel Align: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 1.5
+-- @version 1.6
 -- @author Garsel Audio
--- @changelog Modos VOZ y GUITARRA · BAJO. En guitarra/bajo: cuantizar a tempo (1/8, 1/16, 1/32 y fuerza), sincronizar entre pistas y DETECTAR (rojo = se va de la referencia, ámbar = se va del tempo).
+-- @changelog Icono propio en la barra de herramientas (se copia solo a Data/toolbar_icons al ejecutar).
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -26,6 +26,7 @@
 --   - Solo audio; los items MIDI se ignoran.
 
 -- AJUSTES ------------------------------------------------------------------
+do local d = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or ""; local ok, ins = pcall(dofile, d .. "Garsel_Iconos.lua"); if ok and type(ins) == "function" then pcall(ins, d) end end -- iconos de barra
 local AJUSTES = {
   voz = {
     fuerza  = 100,  -- % de corrección (100 = clavado a la referencia)

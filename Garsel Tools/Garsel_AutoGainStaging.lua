@@ -1,5 +1,6 @@
 -- @description Auto gain staging (borra silencios y ajusta ganancia)
--- @version 1.0
+-- @version 1.1
+-- @changelog Icono propio en la barra de herramientas (se copia solo a Data/toolbar_icons al ejecutar).
 -- @author Garsel Audio
 -- @about
 --   # Auto gain staging
@@ -19,6 +20,7 @@
 --   - Items MIDI se ignoran.
 
 -- AJUSTES ------------------------------------------------------------------
+do local d = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or ""; local ok, ins = pcall(dofile, d .. "Garsel_Iconos.lua"); if ok and type(ins) == "function" then pcall(ins, d) end end -- iconos de barra
 local AJUSTES = {
   borrar_silencios = true,
   umbral_db        = -50,  -- por debajo de este pico (dBFS) se considera silencio

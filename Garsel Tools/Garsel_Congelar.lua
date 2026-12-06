@@ -1,7 +1,7 @@
 -- @description Congelar pistas (clic en una pista = congelar / descongelar)
--- @version 1.2
+-- @version 1.3
 -- @author Garsel Audio
--- @changelog Ventana simplificada: solo congelar y descongelar. Sin faders ni envíos en la ventana.
+-- @changelog Icono propio en la barra de herramientas (se copia solo a Data/toolbar_icons al ejecutar).
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -9,6 +9,7 @@
 --   Usa el Freeze de REAPER (pre-fader): los plugins quedan congelados y dejan de gastar CPU,
 --   y el fader, el paneo y los envíos a efectos o buses siguen funcionando en el mezclador.
 
+do local d = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or ""; local ok, ins = pcall(dofile, d .. "Garsel_Iconos.lua"); if ok and type(ins) == "function" then pcall(ins, d) end end -- iconos de barra
 local NOMBRE = "Garsel · Congelar"
 local EXT = "GarselCongelar"
 

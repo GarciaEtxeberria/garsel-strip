@@ -1,2 +1,2 @@
-2.2
-Garsel Align 1.5: modos VOZ y GUITARRA · BAJO (fondo amarillo crema / verde crema). En guitarra y bajo: cuantizar a tempo (1/8, 1/16, 1/32 y fuerza), sincronizar las pistas con la referencia y DETECTAR (rojo = se va de la referencia, ambar = se va del tempo). Congelar sin cambios.
+2.3
+Iconos propios para los botones de la barra (Garsel Align, Auto gain staging y Congelar): se instalan solos al ejecutar cada herramienta una vez; despues se eligen en Customize toolbar > Icon.

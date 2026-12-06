@@ -32,6 +32,12 @@ tbase = f"https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/{C}/" 
 tsrc, tdesc = [], []
 for f in sorted(os.listdir(TD)) if os.path.isdir(TD) else []:
     full = os.path.join(TD, f)
+    if f == "toolbar_icons":  # iconos de barra (100/150/200 %), los copia Garsel_Iconos.lua
+        for r_, _, fs in os.walk(full):
+            for g in sorted(fs):
+                rel = os.path.relpath(os.path.join(r_, g), TD).replace(os.sep, "/")
+                tsrc.append(f'        <source file="{rel}">{tbase}{urllib.parse.quote(rel)}</source>')
+        continue
     if os.path.isdir(full) or f == "version.txt": continue
     url = tbase + urllib.parse.quote(f)
     if f.endswith(".lua"):
