@@ -1,0 +1,204 @@
+-- @noindex
+-- Garsel Audio · piel común de las ventanas de los scripts.
+-- Todo el texto sale de garsel_ui.png (letras ya dibujadas), así que se ve igual en
+-- cualquier ordenador sin instalar fuentes. Fuentes de origen: Oswald y Spectral (SIL OFL).
+-- Este archivo lo genera gen_garsel_ui.py: no editar las métricas a mano.
+
+local M = { K = 2, chars = {32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,193,201,205,211,218,209,220,199,192,200,210,225,233,237,243,250,241,252,231,224,232,242,239,191,161,186,170,176,183,8230,8211,8212,8217}, tam = {}, extra = {} }
+M.tam[12] = { h = 38, xs = {1,10,18,28,43,58,83,101,108,119,129,142,155,163,174,182,194,210,223,238,253,268,283,299,312,327,343,351,360,372,385,397,412,437,452,468,484,500,513,526,542,559,568,579,594,607,626,642,658,673,689,705,720,733,750,766,787,802,817,831,843,855,866,880,892,902,915,929,942,956,970,980,1,15,24,33,47,56,76,90,104,118,132,143,155,166,180,193,211,224,237,249,260,269,280,294,309,322,331,347,364,380,397,413,428,441,457,470,484,493,507,521,535,549,562,575,589,603,612,627,635,649,661,675,683,700,717,745}, ys = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38}, ws = {5.5,4.98,6.39,11.66,11.78,21.39,14.55,3.05,7.16,6.23,9.55,9.95,4.48,7.27,4.52,8.86,12.41,9.08,11.47,11.45,11.59,11.42,12.08,9.27,11.97,12.05,4.73,5.16,8.95,9.95,8.95,11.59,21.7,11.81,12.58,12.36,12.64,9.77,9.39,12.84,13.47,5.95,7.22,11.88,9.53,15.84,12.67,12.94,11.52,12.98,12.45,11.36,9.91,13.03,12.12,17.5,11.56,11.55,10.02,8.16,8.86,7.44,10.62,8.25,6.67,9.81,10.73,9.86,10.61,10.11,6.89,10.58,10.69,5.5,5.52,10.3,5.5,16.31,10.53,10.2,10.7,10.62,7.7,8.97,7.39,10.56,9.23,14.11,9.34,9.41,8.33,7.2,5.73,7.7,10.73,11.81,9.77,5.95,12.94,13.03,12.67,13.03,12.36,11.81,9.77,12.94,9.81,10.11,5.38,10.2,10.56,10.53,10.56,9.86,9.81,10.11,10.2,5.38,11.52,4.98,10.06,8.95,10.88,4.22,13.27,13.42,24.72,4.27}, y = {crema=0,gris=77,ambar=154,oscuro=231} }
+M.tam[14] = { h = 45, xs = {1,11,20,31,48,65,93,113,120,132,143,158,173,182,194,203,217,235,249,266,283,300,317,335,349,366,384,393,403,417,432,446,463,492,509,527,545,563,578,592,610,629,639,651,668,683,705,723,742,759,778,796,813,828,847,865,889,906,923,938,951,965,977,1,14,25,40,56,71,87,102,114,130,146,156,166,182,192,215,231,246,262,278,290,304,316,332,346,366,380,394,407,419,429,441,457,474,489,499,518,537,555,574,592,609,624,643,658,673,683,698,714,730,746,761,776,791,806,816,833,842,857,871,887,895,914,933,965}, ys = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45,45}, ws = {6.41,5.83,7.45,13.61,13.75,24.95,16.97,3.56,8.34,7.28,11.14,11.62,5.23,8.48,5.27,10.33,14.47,10.58,13.39,13.36,13.53,13.33,14.08,10.81,13.97,14.06,5.52,6.02,10.44,11.62,10.44,13.53,25.31,13.78,14.67,14.42,14.75,11.39,10.95,14.98,15.7,6.94,8.42,13.86,11.11,18.48,14.78,15.09,13.44,15.14,14.53,13.25,11.56,15.2,14.14,20.41,13.5,13.47,11.67,9.52,10.33,8.69,12.41,9.62,7.78,11.45,12.52,11.52,12.38,11.78,8.03,12.34,12.45,6.41,6.44,12.02,6.41,19.05,12.3,11.91,12.48,12.41,8.98,10.47,8.62,12.31,10.78,16.47,10.89,10.97,9.72,8.41,6.69,8.98,12.52,13.78,11.39,6.94,15.09,15.2,14.78,15.2,14.42,13.78,11.39,15.09,11.45,11.78,6.27,11.91,12.31,12.3,12.31,11.52,11.45,11.78,11.91,6.27,13.44,5.83,11.73,10.44,12.69,4.92,15.48,15.66,28.84,4.98}, y = {crema=308,gris=399,ambar=490,oscuro=581} }
+M.tam[18] = { h = 56, xs = {1,13,25,40,62,83,121,146,155,170,184,202,221,232,247,258,276,299,316,337,358,380,401,423,441,463,485,497,510,527,546,563,584,621,643,667,690,714,733,751,775,800,813,828,851,870,898,921,945,967,1,25,46,65,89,111,140,161,182,201,217,235,250,270,286,300,319,340,359,380,400,414,434,455,467,479,499,512,541,562,582,603,624,640,658,673,694,712,737,755,774,791,807,820,836,856,878,897,910,934,958,1,25,48,70,89,113,132,152,165,185,206,227,248,267,286,306,326,339,360,372,391,409,430,441,466,490,531}, ys = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112,112}, ws = {8.75,8.39,11.34,18.39,17.56,34.2,21.12,5.36,11.48,10.62,14.8,15.59,7.67,11.3,7.81,14.25,19.22,13.75,17.89,17.86,18.14,17.75,18.75,14.88,18.36,18.75,8.61,9.03,13.89,15.44,13.89,17.39,33.41,18.8,20.05,19.44,20.05,15.41,14.88,20.12,21.09,9.91,11.73,19.16,15.16,24.59,19.62,20.27,18.97,20.3,20.2,17.78,15.48,20.38,18.58,25.62,17.97,17.53,15.3,12.09,14.25,11.41,16.56,12.81,10.55,15.66,17.17,15.84,17.03,16.06,10.94,16.98,17.2,8.92,9,16.95,9.08,25.84,17.06,16.38,17.14,17.06,12.7,14.41,11.88,17.03,14.55,21.34,14.97,15.16,13.31,12.17,9.03,12.64,16.73,18.8,15.41,9.91,20.27,20.38,19.62,20.38,19.44,18.8,15.41,20.27,15.66,16.06,9.11,16.38,17.03,17.06,17.03,15.84,15.66,16.06,16.38,9.11,17.31,8.03,15.34,14.69,17.92,7.27,21.95,20.09,37.47,6.88}, y = {crema=672,gris=841,ambar=1010,oscuro=1179} }
+M.extra.panel = { x = 0, y = 1348, w = 128, h = 128 }
+M.extra.sello = { x = 130, y = 1348, w = 409, h = 44 }
+M.extra.tornillo = { x = 541, y = 1348, w = 18, h = 18 }
+
+local UI = {}
+local IMG = 900
+local K = M.K
+local mapa = {}
+for i, cp in ipairs(M.chars) do mapa[cp] = i end
+
+UI.C = {
+  crema = { 235, 225, 205 }, gris = { 143, 136, 123 }, ambar = { 239, 159, 39 }, oscuro = { 31, 30, 28 },
+  verde = { 93, 202, 165 },
+  fila_guia = { 30, 70, 60 }, fila_marca = { 70, 55, 24 }, boton = { 52, 50, 46 }, boton_sobre = { 66, 63, 57 },
+  borde = { 200, 150, 60 }, primario = { 200, 150, 60 }, primario_sobre = { 222, 170, 78 }, fondo = { 31, 30, 28 },
+}
+
+local function carpeta()
+  local src = debug.getinfo(1, "S").source:sub(2)
+  return src:match("^(.*[/\\])") or ""
+end
+
+local function col(c, a) gfx.set(c[1] / 255, c[2] / 255, c[3] / 255, a or 1) end
+UI.col = col
+
+-- puntos de código de una cadena (tolera UTF-8 roto)
+local function codigos(s)
+  local t = {}
+  local ok = pcall(function() for _, cp in utf8.codes(s) do t[#t + 1] = cp end end)
+  if not ok then t = {}; for i = 1, #s do t[#t + 1] = s:byte(i) end end
+  return t
+end
+
+local MAYUS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü", ["ç"] = "Ç" }
+function UI.mayus(s) return (s:upper():gsub("[\xC3][\xA0-\xBF]", function(c) return MAYUS[c] or c end)) end
+
+function UI.abrir(titulo, w, h, x, y)
+  gfx.ext_retina = 1
+  gfx.init(titulo, w, h, 0, x or 200, y or 200)
+  UI.S = (gfx.ext_retina and gfx.ext_retina > 0) and gfx.ext_retina or 1
+  UI.atlas = gfx.loadimg(IMG, carpeta() .. "garsel_ui.png") >= 0
+  UI.raton_antes = 0
+  return UI.atlas
+end
+
+local function blit(r, x, y, w, h)
+  local S = UI.S
+  gfx.a = 1
+  gfx.blit(IMG, 1, 0, r.x, r.y, r.w, r.h, x * S, y * S, (w or r.w / K) * S, (h or r.h / K) * S)
+end
+
+local function glifos(s, tam)
+  local m = M.tam[tam]
+  local lista = {}
+  for _, cp in ipairs(codigos(s)) do
+    local i = mapa[cp]
+    if i and m.ws[i] > 0 then
+      lista[#lista + 1] = { i = i, w = m.ws[i] / K }
+    else
+      gfx.setfont(1, "Arial", tam * UI.S)
+      local ch = utf8.char(cp)
+      lista[#lista + 1] = { ch = ch, w = gfx.measurestr(ch) / UI.S }
+    end
+  end
+  return lista
+end
+
+function UI.ancho(s, tam, track)
+  local w = 0
+  local g = glifos(s, tam)
+  for k, gl in ipairs(g) do w = w + gl.w + ((k < #g) and (track or 0) or 0) end
+  return w
+end
+
+-- opt: color, track, maxw, alinear ("izq" | "centro" | "der")
+function UI.texto(x, y, s, tam, opt)
+  opt = opt or {}
+  local m = M.tam[tam]
+  local color = opt.color or "crema"
+  local track = opt.track or 0
+  local g = glifos(s, tam)
+  if opt.maxw then
+    local total = 0
+    for k, gl in ipairs(g) do total = total + gl.w + ((k < #g) and track or 0) end
+    if total > opt.maxw then
+      local puntos = glifos("…", tam)[1]
+      local w, corte = puntos.w, 0
+      for k, gl in ipairs(g) do
+        if w + gl.w + track > opt.maxw then break end
+        w = w + gl.w + track; corte = k
+      end
+      local n = {}
+      for k = 1, corte do n[k] = g[k] end
+      n[#n + 1] = puntos
+      g = n
+    end
+  end
+  local ancho = 0
+  for k, gl in ipairs(g) do ancho = ancho + gl.w + ((k < #g) and track or 0) end
+  if opt.alinear == "centro" then x = x - ancho / 2 elseif opt.alinear == "der" then x = x - ancho end
+  local fy = m.y[color] or m.y.crema
+  local h = m.h / K
+  for _, gl in ipairs(g) do
+    if gl.i and UI.atlas then
+      blit({ x = m.xs[gl.i], y = fy + m.ys[gl.i], w = math.ceil(m.ws[gl.i]) + 1, h = m.h }, x, y)
+    else
+      gfx.setfont(1, "Arial", tam * UI.S)
+      col(UI.C[color] or UI.C.crema)
+      gfx.x, gfx.y = x * UI.S, (y + h * 0.12) * UI.S
+      gfx.drawstr(gl.ch or "?")
+    end
+    x = x + gl.w + track
+  end
+  return ancho
+end
+
+function UI.rect(x, y, w, h, c, a, lleno)
+  local S = UI.S
+  col(c, a)
+  gfx.rect(x * S, y * S, w * S, h * S, lleno == false and 0 or 1)
+end
+
+function UI.dentro(x, y, w, h) return UI.mx >= x and UI.mx < x + w and UI.my >= y and UI.my < y + h end
+
+-- empieza un fotograma: lee ratón y pinta panel con tornillos
+function UI.empezar()
+  local S = UI.S
+  UI.W, UI.H = gfx.w / S, gfx.h / S
+  UI.mx, UI.my = gfx.mouse_x / S, gfx.mouse_y / S
+  local cap = gfx.mouse_cap
+  UI.clic = (cap & 1 == 1) and (UI.raton_antes & 1 == 0)
+  UI.clic_der = (cap & 2 == 2) and (UI.raton_antes & 2 == 0)
+  UI.pulsado = cap & 1 == 1
+  UI.ctrl = cap & 4 == 4
+  UI.rueda = gfx.mouse_wheel; gfx.mouse_wheel = 0
+  if UI.atlas then
+    local p = M.extra.panel
+    local tw = p.w / K
+    for yy = 0, UI.H, tw do for xx = 0, UI.W, tw do blit(p, xx, yy) end end
+  else
+    UI.rect(0, 0, UI.W, UI.H, UI.C.fondo)
+  end
+  local t = M.extra.tornillo
+  local d = t.w / K
+  if UI.atlas then
+    for _, q in ipairs({ { 6, 6 }, { UI.W - 6 - d, 6 }, { 6, UI.H - 6 - d }, { UI.W - 6 - d, UI.H - 6 - d } }) do
+      blit(t, q[1], q[2])
+    end
+  end
+end
+
+function UI.terminar()
+  UI.raton_antes = gfx.mouse_cap
+  local ch = gfx.getchar()
+  gfx.update()
+  return ch
+end
+
+function UI.sello(cx, y)
+  local s = M.extra.sello
+  if UI.atlas then blit(s, cx - s.w / K / 2, y)
+  else UI.texto(cx, y, "GARSEL AUDIO", 12, { alinear = "centro", track = 3 }) end
+end
+
+function UI.boton(x, y, w, h, txt, primario)
+  local sobre = UI.dentro(x, y, w, h)
+  if primario then
+    UI.rect(x, y, w, h, sobre and UI.C.primario_sobre or UI.C.primario)
+  else
+    UI.rect(x, y, w, h, sobre and UI.C.boton_sobre or UI.C.boton)
+    UI.rect(x, y, w, h, UI.C.borde, 1, false)
+  end
+  local th = M.tam[14].h / K
+  UI.texto(x + w / 2, y + (h - th) / 2, txt, 14, { alinear = "centro", track = 1, color = primario and "oscuro" or "crema" })
+  return sobre and UI.clic
+end
+
+function UI.radio(cx, cy, on)
+  local S = UI.S
+  col(UI.C.verde)
+  gfx.circle(cx * S, cy * S, 7 * S, 0, 1)
+  gfx.circle(cx * S, cy * S, 6 * S, 0, 1)
+  if on then gfx.circle(cx * S, cy * S, 3 * S, 1, 1) end
+end
+
+function UI.casilla(x, y, on, apagada)
+  local a = apagada and 0.25 or 1
+  UI.rect(x, y, 13, 13, UI.C.ambar, a, false)
+  UI.rect(x + 1, y + 1, 11, 11, UI.C.ambar, a, false)
+  if on and not apagada then UI.rect(x + 3, y + 3, 7, 7, UI.C.ambar) end
+end
+
+UI.M = M
+return UI

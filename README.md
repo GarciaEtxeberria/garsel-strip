@@ -19,11 +19,13 @@ Para actualizar: **Extensions → ReaPack → Synchronize packages**.
 
 ## Garsel Tools
 
-Scripts para REAPER que se instalan desde el mismo repositorio (categoría **Garsel Tools** en *Browse packages*). Después de instalarlos aparecen en *Actions → Show action list* y se pueden poner como botón en la barra (*clic derecho en la barra → Customize toolbar → Add*).
+Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en *Browse packages*): se instala una vez y las herramientas nuevas llegan solas con *Synchronize packages*. Aparecen en *Actions → Show action list* y se pueden poner como botón en la barra (*clic derecho en la barra → Customize toolbar → Add*). Las ventanas se ven igual en cualquier ordenador: no hace falta instalar fuentes.
 
 | Script | Qué hace |
 |---|---|
-| `Garsel_CongelarFX.lua` | Ventana con todas las pistas y una casilla para congelar/descongelar sus FX (bypass de la cadena completa, conservando parámetros). Fader, pan y envíos siguen funcionando. Ojo: en pistas con instrumento virtual (INSTR) se deja de oír. |
+| `Garsel_AlinearVoces.lua` | Ventana con las pistas: eliges la guía (G) y las pistas a alinear (A). Pone stretch markers dentro de los items (estilo VocAlign), también para coros a otra altura. Si algo no queda bien, se corrige moviendo los stretch markers. |
+| `Garsel_Congelar.lua` | Ventana con todas las pistas: congela/descongela las marcadas con el Freeze de REAPER (estéreo o mono) y deja mover fader y envíos de cada pista. |
+| `Garsel_AutoGainStaging.lua` | Un clic: borra las partes sin señal de los items seleccionados (o de las pistas seleccionadas) y ajusta la ganancia de item a -18 dBFS RMS sin pasar de -6 dBFS de pico. |
 
 ## Presets
 
