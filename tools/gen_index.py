@@ -1,8 +1,7 @@
 """Genera index.xml de ReaPack apuntando a un commit concreto.
 Uso: python3 tools/gen_index.py <hash_del_commit> <version_plugin> "<changelog>" [<version_script> "<changelog_script>"]
 Incluye todo lo que haya en GarselStrip/ (el jsfx y sus data/img/IR); el .lua va como script aparte.
-Cada .lua de "Garsel Tools/" se publica como script propio en la categoria Garsel Tools,
-con nombre, version y changelog leidos de su cabecera (@description, @version, @changelog)."""
+"Garsel Tools/" se publica como un solo paquete (ver mas abajo)."""
 import os, sys, datetime, re, urllib.parse
 import xml.dom.minidom
 
@@ -26,21 +25,40 @@ NL = "\n"
 
 TD = os.path.join(ROOT, "Garsel Tools")
 tbase = f"https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/{C}/" + urllib.parse.quote("Garsel Tools") + "/"
-tools = []
+# Garsel Tools va como UN solo paquete: al instalarlo una vez, las herramientas nuevas llegan solas con Synchronize.
+# - cada .lua con @description (y sin @noindex) es una accion (main)
+# - el resto (librerias @noindex, imagenes) se instala al lado
+# - version y changelog del paquete: "Garsel Tools/version.txt" (linea 1 = version, resto = changelog)
+tsrc, tdesc = [], []
 for f in sorted(os.listdir(TD)) if os.path.isdir(TD) else []:
-    if not f.endswith(".lua"): continue
-    head = open(os.path.join(TD, f), encoding="utf-8").read(4000)
-    tag = lambda k, d="": (re.search(rf"^-- @{k}\s+(.+)$", head, re.M) or [None, d])[1].strip()
-    tools.append(f'''    <reapack name="{f}" type="script" desc="{tag("description", f)}">
-      <version name="{tag("version", "1.0")}" author="Garsel Audio" time="{now}">
-        <changelog><![CDATA[{tag("changelog", "Primera version.")}]]></changelog>
-        <source main="main">{tbase}{urllib.parse.quote(f)}</source>
-      </version>
-    </reapack>''')
-tcat = (f'''
+    full = os.path.join(TD, f)
+    if os.path.isdir(full) or f == "version.txt": continue
+    url = tbase + urllib.parse.quote(f)
+    if f.endswith(".lua"):
+        head = open(full, encoding="utf-8").read(4000)
+        m = re.search(r"^-- @description\s+(.+)$", head, re.M)
+        if "@noindex" not in head and m:
+            tsrc.append(f'        <source main="main" file="{f}">{url}</source>')
+            tdesc.append(m[1].strip())
+            continue
+    tsrc.append(f'        <source file="{f}">{url}</source>')
+tcat = ""
+if tsrc:
+    vt = open(os.path.join(TD, "version.txt"), encoding="utf-8").read().split("\n", 1)
+    tver, tcl = vt[0].strip(), (vt[1].strip() if len(vt) > 1 else "")
+    tcat = f'''
   <category name="Garsel Tools">
-{NL.join(tools)}
-  </category>''') if tools else ""
+    <reapack name="Garsel Tools" type="script" desc="Garsel Tools - herramientas para REAPER">
+      <metadata>
+        <description><![CDATA[{"; ".join(tdesc)}]]></description>
+      </metadata>
+      <version name="{tver}" author="Garsel Audio" time="{now}">
+        <changelog><![CDATA[{tcl}]]></changelog>
+{NL.join(tsrc)}
+      </version>
+    </reapack>
+  </category>'''
+tools = tsrc
 
 x = f'''<?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="Garsel Strip">
