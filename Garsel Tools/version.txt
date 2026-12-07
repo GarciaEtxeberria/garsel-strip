@@ -1,2 +1,2 @@
-2.3
-Iconos propios para los botones de la barra (Garsel Align, Auto gain staging y Congelar): se instalan solos al ejecutar cada herramienta una vez; despues se eligen en Customize toolbar > Icon.
+2.4
+Congelar 1.4: texto CONGELADA centrado en su recuadro y Freeze siempre pre-fader (fader, paneo y envios siguen funcionando con la pista congelada).

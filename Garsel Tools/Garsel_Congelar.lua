@@ -1,7 +1,7 @@
 -- @description Congelar pistas (clic en una pista = congelar / descongelar)
--- @version 1.3
+-- @version 1.4
 -- @author Garsel Audio
--- @changelog Icono propio en la barra de herramientas (se copia solo a Data/toolbar_icons al ejecutar).
+-- @changelog Texto CONGELADA centrado en su recuadro. Se asegura el Freeze pre-fader: fader, paneo y envíos siguen funcionando con la pista congelada.
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -27,14 +27,19 @@ local function texto_accion(id)
   return ok and (t or ""):lower() or ""
 end
 
-local function buscar_accion(clave, texto, candidato)
+-- busca la acción cuyo nombre contiene "texto" (y "texto2" si se da)
+local function buscar_accion(clave, texto, candidato, texto2)
+  local function vale(id)
+    local t = texto_accion(id)
+    return t:find(texto, 1, true) and (not texto2 or t:find(texto2, 1, true))
+  end
   local guardado = tonumber(reaper.GetExtState(EXT, clave))
   for _, id in ipairs({ guardado or 0, candidato }) do
-    if id > 0 and texto_accion(id):find(texto, 1, true) then return id end
+    if id > 0 and vale(id) then return id end
   end
   for id = 40000, 43000 do
     local t = texto_accion(id)
-    if t:find("track:", 1, true) and t:find(texto, 1, true) then
+    if t:find("track:", 1, true) and vale(id) then
       reaper.SetExtState(EXT, clave, tostring(id), true)
       return id
     end
@@ -42,7 +47,8 @@ local function buscar_accion(clave, texto, candidato)
 end
 
 local ACC = {
-  estereo = buscar_accion("estereo", "freeze to stereo", 41223),
+  -- "pre-fader": se congela solo el audio y los plugins; fader, paneo y envíos siguen vivos
+  estereo = buscar_accion("estereo_pre", "freeze to stereo", 41223, "pre-fader"),
   descong = buscar_accion("descong", "unfreeze tracks", 40901),
 }
 
@@ -109,8 +115,10 @@ end
 local function interruptor(x, y, on)
   if on then
     UI.rect(x, y, 104, 18, AZUL)
-    copo(x + 12, y + 9, 5, C.oscuro)
-    UI.texto(x + 60, y + 1, "CONGELADA", 12, { color = "oscuro", track = 1, alinear = "centro" })
+    local tw = UI.ancho("CONGELADA", 12, 1)
+    local x0 = x + (104 - (tw + 16)) / 2   -- copo + hueco + texto, centrado como un bloque
+    copo(x0 + 5, y + 9, 5, C.oscuro)
+    UI.texto(x0 + 16, y + 1, "CONGELADA", 12, { color = "oscuro", track = 1 })
   else
     UI.rect(x, y, 104, 18, C.gris, 0.7, false)
     UI.texto(x + 52, y + 1, "ACTIVA", 12, { color = "gris", track = 1, alinear = "centro" })
