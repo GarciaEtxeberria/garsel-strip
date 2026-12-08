@@ -1,7 +1,7 @@
 -- @description Garsel Autoalign: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 1.7
+-- @version 1.8
 -- @author Garsel Audio
--- @changelog Nuevo nombre: Autoalign (antes Garsel Align).
+-- @changelog Piel nueva (tolex crema de ampli con granate y marrón oscuro) y abajo solo DETECTAR y ALINEAR, en los dos modos.
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -751,47 +751,50 @@ local function detectar()
   else info = n .. (n == 1 and " DESCUADRE MARCADO EN ROJO" or " DESCUADRES MARCADOS EN ROJO") end
 end
 
+-- piel del Autoalign (tolex crema de ampli, granate y marrón oscuro)
+local P = dofile(DIR .. "Garsel_Autoalign_piel.lua")
+local IMG_VOZ, IMG_GUIT, IMG_PIEZAS = 903, 904, 905
 local FILA = 24
-local nt0 = reaper.CountTracks(0)
-local W0 = 340
-local H0 = 352 + math.max(3, math.min(nt0 - 1, 12)) * FILA
+
+local function pieza(nombre, x, y, alpha)
+  local r, S = P[nombre], UI.S
+  gfx.a = alpha or 1
+  gfx.blit(IMG_PIEZAS, 1, 0, r.x, r.y, r.w, r.h, (x - 2) * S, (y - 2) * S, r.w / P.K * S, r.h / P.K * S)
+end
+
 local mx, my = reaper.GetMousePosition()
-UI.abrir(NOMBRE, W0, H0, mx - 40, my + 10)
+UI.abrir(NOMBRE, P.W, P.H, mx - 40, my + 10)
+local ok1 = gfx.loadimg(IMG_VOZ, DIR .. "autoalign_fondo_voz.jpg") >= 0
+local ok2 = gfx.loadimg(IMG_GUIT, DIR .. "autoalign_fondo_guitarra.jpg") >= 0
+local ok3 = gfx.loadimg(IMG_PIEZAS, DIR .. "autoalign_piezas.png") >= 0
+if not (ok1 and ok2 and ok3) then reaper.MB("Faltan las imágenes de Garsel Autoalign. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
 
 local cerrar = false
 local desplegado = false
 local scroll_d = 0
 
-local function muestra_color(tr, x, y)
+local function muestra_color(tr, x, y, h)
   local c = reaper.GetTrackColor(tr)
-  if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); UI.rect(x, y, 4, 16, { r, gg, b }) end
+  if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); UI.rect(x, y, 4, h or 16, { r, gg, b }) end
 end
 
-local function triangulo(cx, cy, abajo)
-  local S = UI.S
-  UI.col(UI.C.borde)
-  if abajo then gfx.triangle((cx - 5) * S, (cy - 3) * S, (cx + 5) * S, (cy - 3) * S, cx * S, (cy + 3) * S)
-  else gfx.triangle((cx - 5) * S, (cy + 3) * S, (cx + 5) * S, (cy + 3) * S, cx * S, (cy - 3) * S) end
-end
-
--- selector VOZ / GUITARRA
+-- selector VOZ / GUITARRA · BAJO (botones granate / crema)
 local function selector(x, y, w, h, clic)
   local mitad = w / 2
   for k, m in ipairs({ "voz", "guitarra" }) do
     local bx = x + (k - 1) * mitad
     local activo = modo == m
     local sobre = UI.dentro(bx, y, mitad, h)
-    if activo then UI.rect(bx, y, mitad, h, UI.C.primario)
-    else UI.rect(bx, y, mitad, h, sobre and UI.C.boton_sobre or UI.C.boton) end
-    UI.rect(bx, y, mitad, h, UI.C.borde, 1, false)
+    pieza(activo and "sel_on" or "sel_off", bx, y)
+    if sobre and not activo then UI.rect(bx + 3, y + 3, mitad - 6, h - 6, { 255, 250, 235 }, 0.25) end
     local icono = (m == "voz" and "micro" or "pala") .. (activo and "_crema" or "_tinta")
     local txt = m == "voz" and "VOZ" or "GUITARRA · BAJO"
     local tw = UI.ancho(txt, 14, 1)
     local x0 = bx + (mitad - tw - 26) / 2
     UI.imagen(icono, x0, y + (h - 22) / 2, 22, 22)
-    UI.texto(x0 + 26, y + (h - 19) / 2, txt, 14, { track = 1, color = activo and UI.T.texto_primario or UI.T.texto })
+    UI.texto(x0 + 26, y + (h - 19) / 2, txt, 14, { track = 1, color = activo and "crema" or "tinta" })
     if clic and sobre and not activo then
-      modo = m; UI.tema(modo); info = nil; aviso = nil
+      modo = m; UI.tema(modo); info = nil; aviso = nil; scroll = 0
       reaper.SetProjExtState(0, EXT, "modo", modo)
     end
   end
@@ -799,19 +802,13 @@ end
 
 local function bucle()
   UI.empezar()
-  local W, H = UI.W, UI.H
+  local W, H, S = P.W, P.H, UI.S
   local clic = UI.clic
   local nt = reaper.CountTracks(0)
-  local T = UI.T
+  gfx.a = 1
+  gfx.blit(modo == "voz" and IMG_VOZ or IMG_GUIT, 1, 0, 0, 0, W * P.K, H * P.K, 0, 0, W * S, H * S)
 
-  -- título con su icono
-  local titulo = "AUTOALIGN"
-  local tw = UI.ancho(titulo, 18, 2)
-  local x0 = (W - tw - 30) / 2
-  UI.imagen((modo == "voz" and "micro" or "pala") .. "_tinta", x0, 10, 26, 26)
-  UI.texto(x0 + 30, 12, titulo, 18, { color = T.titulo, track = 2 })
-
-  selector(14, 46, W - 28, 30, clic and not desplegado)
+  selector(18, 86, W - 36, 32, clic and not desplegado)
 
   -- estado
   local guia, n_a = nil, 0
@@ -828,119 +825,110 @@ local function bucle()
   else sub = n_a .. (n_a > 1 and " PISTAS A CUADRAR" or " PISTA A CUADRAR") end
   local t0, t1 = reaper.GetSet_LoopTimeRange(false, false, 0, 0, false)
   if t1 > t0 and not aviso and not info then sub = sub .. " · SOLO SELECCIÓN" end
-  UI.texto(W / 2, 84, sub, 12, { color = (aviso or info) and T.titulo or T.suave, track = 1, alinear = "centro", maxw = W - 40 })
+  UI.texto(W / 2, 124, sub, 14, { color = (aviso or info) and "ocre" or "tinta", track = 1, alinear = "centro", maxw = W - 40 })
 
-  -- recuadro: pista de referencia (desplegable)
-  UI.texto(16, 106, "PISTA DE REFERENCIA", 12, { color = T.suave, track = 1 })
-  local bx, by, bw, bh = 14, 124, W - 28, 30
+  -- pista de referencia (desplegable)
+  local bx, by, bw, bh = 26, 172, W - 52, 30
   local sobre_caja = UI.dentro(bx, by, bw, bh)
-  UI.rect(bx, by, bw, bh, sobre_caja and UI.C.boton_sobre or UI.C.boton)
-  UI.rect(bx, by, bw, bh, UI.C.borde, 1, false)
   if guia then
     muestra_color(guia, bx + 8, by + 7)
-    UI.texto(bx + 18, by + 4, select(2, reaper.GetTrackName(guia)), 14, { maxw = bw - 50 })
+    UI.texto(bx + 18, by + 5, select(2, reaper.GetTrackName(guia)), 14, { color = "tinta", maxw = bw - 60 })
   else
-    UI.texto(bx + 12, by + 4, "Elige una pista…", 14, { color = T.suave })
+    UI.texto(bx + 12, by + 5, "Elige una pista…", 14, { color = "tinta_suave" })
   end
-  triangulo(bx + bw - 16, by + bh / 2, not desplegado)
 
   -- cuantizar a tempo (solo guitarra)
-  local yl = 168
   if modo == "guitarra" then
-    local yq = 166
-    if UI.interruptor(14, yq, cuantizar) and not desplegado then cuantizar = not cuantizar; guardar_cuant(); info = nil end
-    UI.texto(58, yq, "CUANTIZAR A TEMPO", 14, { track = 1 })
-    local a = cuantizar and 1 or 0.35
-    local gx, gy, gw, gh = 14, 196, 150, 26
+    if UI.dentro(20, 220, 46, 28) and clic and not desplegado then cuantizar = not cuantizar; guardar_cuant(); info = nil end
+    pieza(cuantizar and "tog_on" or "tog_off", 24, 222)
+    local a = cuantizar and 1 or 0.45
     for k, r in ipairs({ 8, 16, 32 }) do
-      local bx2 = gx + (k - 1) * gw / 3
+      local gx = 24 + (k - 1) * 52
       local act = rejilla == r
-      if act then UI.rect(bx2, gy, gw / 3, gh, UI.C.primario, a)
-      else UI.rect(bx2, gy, gw / 3, gh, UI.C.boton, a) end
-      UI.rect(bx2, gy, gw / 3, gh, UI.C.borde, a, false)
-      UI.texto(bx2 + gw / 6, gy + 4, "1/" .. r, 14, { alinear = "centro", color = act and T.texto_primario or T.texto, alpha = a })
-      if cuantizar and UI.clic and not desplegado and UI.dentro(bx2, gy, gw / 3, gh) then rejilla = r; guardar_cuant() end
+      pieza(act and "rej_on" or "rej_off", gx, 256, a)
+      UI.texto(gx + 25, 260, "1/" .. r, 14, { alinear = "centro", color = act and "crema" or "tinta", alpha = a })
+      if cuantizar and clic and not desplegado and UI.dentro(gx, 256, 50, 28) then rejilla = r; guardar_cuant() end
     end
-    UI.texto(180, gy + 6, "FUERZA", 12, { color = T.suave, track = 1, alpha = a })
-    local sx, sw2 = 226, W - 226 - 58
-    local v = fuerza_q / 100
+    local sx0, sx1 = 248, 318
     if cuantizar and not desplegado then
-      local nv = UI.deslizador("fq", sx, gy + 4, sw2, v, a)
-      if math.floor(nv * 100 + 0.5) ~= fuerza_q then fuerza_q = math.floor(nv * 100 + 0.5); guardar_cuant() end
-    else UI.deslizador("fq_off", sx, gy + 4, sw2, v, a) end
-    UI.texto(W - 16, gy + 4, fuerza_q .. "%", 14, { alinear = "der", alpha = a })
-    yl = 236
+      if clic and UI.dentro(sx0 - 8, 258, sx1 - sx0 + 16, 24) then UI.arrastre = "fq" end
+      if not UI.pulsado and UI.arrastre == "fq" then UI.arrastre = nil end
+      if UI.arrastre == "fq" then
+        local nv = math.floor(math.max(0, math.min(1, (UI.mx - sx0) / (sx1 - sx0))) * 100 + 0.5)
+        if nv ~= fuerza_q then fuerza_q = nv; guardar_cuant() end
+      end
+    end
+    pieza("mando", sx0 + (sx1 - sx0) * fuerza_q / 100 - 8, 259, a)
+    UI.texto(W - 22, 260, fuerza_q .. "%", 14, { alinear = "der", color = "tinta", alpha = a })
   end
 
   -- pistas a cuadrar (todas menos la referencia)
-  UI.texto(16, yl, "PISTAS A CUADRAR", 12, { color = T.suave, track = 1 })
-  local top, bottom = yl + 20, H - 92
+  local L = modo == "voz" and P.lista_voz or P.lista_guitarra
+  local lx, top, lw, lh = L[1], L[2], L[3], L[4]
   local lista = {}
   for i = 0, nt - 1 do
     local tr = reaper.GetTrack(0, i)
     if reaper.GetTrackGUID(tr) ~= guia_g then lista[#lista + 1] = tr end
   end
-  local vis = math.floor((bottom - top) / FILA)
+  local vis = math.floor(lh / FILA)
   if not desplegado and UI.rueda ~= 0 then scroll = math.max(0, scroll - UI.rueda / 120) end
   scroll = math.min(scroll, math.max(0, #lista - vis))
   local y = top
   for k = math.floor(scroll) + 1, math.min(#lista, math.floor(scroll) + vis) do
     local tr = lista[k]
     local g = reaper.GetTrackGUID(tr)
-    if marcadas[g] then UI.rect(12, y, W - 24, FILA - 2, UI.C.fila_marca) end
-    UI.casilla(20, y + 5, marcadas[g])
-    muestra_color(tr, 42, y + 3)
+    local on = marcadas[g]
+    if on then UI.rect(lx, y, lw, FILA, { 196, 160, 120 }, 0.35)
+    elseif k % 2 == 0 then UI.rect(lx, y, lw, FILA, { 150, 120, 80 }, 0.1) end
+    pieza(on and "chk_on" or "chk_off", lx + 6, y + 4)
+    muestra_color(tr, lx + 28, y + 4)
     local _, nm = reaper.GetTrackName(tr)
-    local x_nom = 52 + reaper.GetTrackDepth(tr) * 10
-    UI.texto(x_nom, y + 1, nm, 14, { maxw = W - x_nom - 62 })
-    UI.texto(W - 20, y + 4, #items_de(tr) .. " it.", 12, { color = T.suave, alinear = "der" })
-    if clic and not desplegado and UI.dentro(12, y, W - 24, FILA) then
-      marcadas[g] = (not marcadas[g]) or nil; aviso = nil; info = nil
+    local x_nom = lx + 38 + reaper.GetTrackDepth(tr) * 10
+    UI.texto(x_nom, y + 2, nm, 14, { color = "tinta", maxw = lx + lw - x_nom - 44 })
+    UI.texto(lx + lw - 8, y + 5, #items_de(tr) .. " it.", 12, { color = "tinta_suave", alinear = "der" })
+    if clic and not desplegado and UI.dentro(lx, y, lw, FILA) then
+      marcadas[g] = (not on) or nil; aviso = nil; info = nil
     end
     y = y + FILA
   end
   if #lista > vis then
-    local h = (bottom - top) * vis / #lista
-    local yb = top + (bottom - top - h) * scroll / math.max(1, #lista - vis)
-    UI.rect(W - 8, yb, 3, h, UI.C.barra, 0.6)
+    local h = lh * vis / #lista
+    local yb = top + (lh - h) * scroll / math.max(1, #lista - vis)
+    UI.rect(lx + lw - 3, yb, 3, h, { 98, 30, 32 }, 0.7)
   end
 
-  -- botones y sello
+  -- DETECTAR y ALINEAR
+  local B = P.botones
   local activo = not desplegado
-  if modo == "voz" then
-    local b1 = (W - 36) * 2 / 3
-    if UI.boton(14, H - 80, b1, 32, "ALINEAR", true) and activo and clic then
-      if alinear() then cerrar = true end
+  for k = 0, 1 do
+    local x0 = B[1] + k * B[5]
+    if activo and UI.dentro(x0, B[2], B[3], B[4]) then
+      UI.rect(x0 + 3, B[2] + 3, B[3] - 6, B[4] - 6, { 255, 250, 235 }, UI.pulsado and 0.08 or 0.2)
+      if clic then
+        if k == 0 then aviso = nil; detectar()
+        elseif alinear() then cerrar = true end
+      end
     end
-    if UI.boton(22 + b1, H - 80, W - 36 - b1, 32, "CERRAR", false) and activo and clic then cerrar = true end
-  else
-    local b = (W - 44) / 3
-    if UI.boton(14, H - 80, b, 32, "DETECTAR", false) and activo and clic then aviso = nil; detectar() end
-    if UI.boton(22 + b, H - 80, b, 32, "ALINEAR", true) and activo and clic then
-      if alinear() then cerrar = true end
-    end
-    if UI.boton(30 + 2 * b, H - 80, b, 32, "CERRAR", false) and activo and clic then cerrar = true end
   end
-  UI.sello(W / 2, H - 36)
 
   -- lista desplegable de la referencia (encima de todo)
   if desplegado then
     local dy = by + bh
-    local max_f = math.max(3, math.floor((H - dy - 20) / FILA))
+    local max_f = math.max(3, math.floor((H - dy - 40) / FILA))
     local nf = math.min(nt, max_f)
     if UI.rueda ~= 0 then scroll_d = math.max(0, math.min(nt - nf, scroll_d - UI.rueda / 120)) end
-    UI.rect(bx, dy, bw, nf * FILA + 4, UI.C.lista)
-    UI.rect(bx, dy, bw, nf * FILA + 4, UI.C.borde, 1, false)
+    UI.rect(bx, dy, bw, nf * FILA + 4, { 242, 234, 210 })
+    UI.rect(bx, dy, bw, nf * FILA + 4, { 62, 40, 30 }, 1, false)
     local yy = dy + 2
     for i = math.floor(scroll_d), math.floor(scroll_d) + nf - 1 do
       local tr = reaper.GetTrack(0, i)
       if not tr then break end
       local g = reaper.GetTrackGUID(tr)
       local sobre = UI.dentro(bx, yy, bw, FILA)
-      if g == guia_g then UI.rect(bx + 1, yy, bw - 2, FILA, UI.C.fila_guia)
-      elseif sobre then UI.rect(bx + 1, yy, bw - 2, FILA, UI.C.boton_sobre) end
+      if g == guia_g then UI.rect(bx + 1, yy, bw - 2, FILA, { 98, 30, 32 }, 0.25)
+      elseif sobre then UI.rect(bx + 1, yy, bw - 2, FILA, { 196, 160, 120 }, 0.35) end
       muestra_color(tr, bx + 8, yy + 4)
-      UI.texto(bx + 18 + reaper.GetTrackDepth(tr) * 10, yy + 2, select(2, reaper.GetTrackName(tr)), 14, { maxw = bw - 40 })
+      UI.texto(bx + 18 + reaper.GetTrackDepth(tr) * 10, yy + 2, select(2, reaper.GetTrackName(tr)), 14, { color = "tinta", maxw = bw - 40 })
       if clic and sobre then
         guia_g = g; marcadas[g] = nil; aviso = nil; info = nil; desplegado = false; clic = false
       end

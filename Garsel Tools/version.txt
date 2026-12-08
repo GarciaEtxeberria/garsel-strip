@@ -1,2 +1,2 @@
-2.5
-Nuevos nombres: Autoalign (antes Align), Autogain (antes Rider) y Freezer (antes Congelar). Autogain 3.1: piel nueva (metal cepillado, placa amarilla, pantalla verde), un solo boton START e icono de barra nuevo.
+2.6
+Autoalign 1.8: piel nueva (tolex crema de ampli con granate y marron oscuro) y abajo solo DETECTAR y ALINEAR, en los dos modos.
