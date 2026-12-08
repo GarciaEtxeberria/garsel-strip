@@ -1,7 +1,7 @@
--- @description Congelar pistas (clic en una pista = congelar / descongelar)
--- @version 1.4
+-- @description Garsel Freezer: congelar pistas (clic en una pista = congelar / descongelar)
+-- @version 1.5
 -- @author Garsel Audio
--- @changelog Texto CONGELADA centrado en su recuadro. Se asegura el Freeze pre-fader: fader, paneo y envíos siguen funcionando con la pista congelada.
+-- @changelog Nuevo nombre: Freezer (antes Congelar).
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -10,7 +10,7 @@
 --   y el fader, el paneo y los envíos a efectos o buses siguen funcionando en el mezclador.
 
 do local d = debug.getinfo(1, "S").source:sub(2):match("^(.*[/\\])") or ""; local ok, ins = pcall(dofile, d .. "Garsel_Iconos.lua"); if ok and type(ins) == "function" then pcall(ins, d) end end -- iconos de barra
-local NOMBRE = "Garsel · Congelar"
+local NOMBRE = "Garsel · Freezer"
 local EXT = "GarselCongelar"
 
 -- acción de un clic en la barra: se ilumina y se cierra al volver a pulsar
@@ -140,7 +140,7 @@ local function bucle()
   local nt = reaper.CountTracks(0)
   if nt ~= ultimo_n or reaper.time_precise() - ultimo_refresco > 3 then refrescar_congeladas() end
 
-  UI.texto(W / 2, 14, "CONGELAR", 18, { color = "ambar", track = 2, alinear = "centro" })
+  UI.texto(W / 2, 14, "FREEZER", 18, { color = "ambar", track = 2, alinear = "centro" })
   local n_c = 0
   for i = 0, nt - 1 do if congeladas[guid(reaper.GetTrack(0, i))] then n_c = n_c + 1 end end
   local sub = estado ~= "" and estado or (n_c .. (n_c == 1 and " CONGELADA" or " CONGELADAS") .. " · CLIC PARA CAMBIAR")

@@ -25,11 +25,16 @@ def congelar(d, s, est):
             for b in (a+2.4, a-2.4):
                 d.line([(ex, ey), (ex+math.cos(b)*6*s, ey+math.sin(b)*6*s)], fill=col, width=int(2.5*s))
 def gain(d, s, est):
-    d.rectangle([14*s, 40*s, 22*s, 54*s], fill=VERDE); d.rectangle([28*s, 28*s, 36*s, 54*s], fill=VERDE)
-    d.rectangle([42*s, 20*s, 50*s, 54*s], fill=AMBAR)
-    x = 9
-    while x < 55:
-        d.line([(x*s, 26*s), (min(x+4, 55)*s, 26*s)], fill=NAR, width=int(2*s)); x += 7
+    # Autogain: pantalla verde con la línea objetivo ámbar y la curva azul con puntos
+    d.rounded_rectangle([8*s, 12*s, 56*s, 52*s], radius=5*s, fill=(150,152,152), outline=(20,20,20), width=int(1.5*s))
+    d.rounded_rectangle([12*s, 16*s, 52*s, 48*s], radius=3*s, fill=(30,52,44))
+    x = 14
+    while x < 50:
+        d.line([(x*s, 25*s), (min(x+3, 50)*s, 25*s)], fill=AMBAR, width=int(2*s)); x += 6
+    pts = [(15, 40), (23, 40), (28, 27), (35, 27), (40, 35), (49, 33)]
+    d.line([(x*s, y*s) for x, y in pts], fill=AZUL, width=int(2.5*s), joint="curve")
+    for x, y in pts[::1]:
+        d.ellipse([(x-2.6)*s, (y-2.6)*s, (x+2.6)*s, (y+2.6)*s], fill=AZUL)
 ICONOS = {"Garsel_AlinearVoces": alinear, "Garsel_Congelar": congelar, "Garsel_AutoGainStaging": gain}
 def estado(fn, est, px):
     S = 4; big = 64*S

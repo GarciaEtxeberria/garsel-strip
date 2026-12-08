@@ -1,7 +1,7 @@
--- @description Garsel Align: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 1.6
+-- @description Garsel Autoalign: alinear voces, guitarras y bajos (a una referencia y a tempo)
+-- @version 1.7
 -- @author Garsel Audio
--- @changelog Icono propio en la barra de herramientas (se copia solo a Data/toolbar_icons al ejecutar).
+-- @changelog Nuevo nombre: Autoalign (antes Garsel Align).
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -49,7 +49,7 @@ local AJUSTES = {
 }
 -----------------------------------------------------------------------------
 
-local NOMBRE = "Garsel · Alinear voces"
+local NOMBRE = "Garsel · Autoalign"
 local EXT = "GarselAlinearVoces"
 
 ---------------------------------------------------------------------------
@@ -805,7 +805,7 @@ local function bucle()
   local T = UI.T
 
   -- título con su icono
-  local titulo = "GARSEL ALIGN"
+  local titulo = "AUTOALIGN"
   local tw = UI.ancho(titulo, 18, 2)
   local x0 = (W - tw - 30) / 2
   UI.imagen((modo == "voz" and "micro" or "pala") .. "_tinta", x0, 10, 26, 26)
