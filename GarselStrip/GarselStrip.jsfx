@@ -342,238 +342,244 @@ strcpy(117,"KICK - Natural Range");
 strcpy(118,"KICK - Pura Tempo @150");
 strcpy(119,"KICK - Pura Tempo @170");
 strcpy(120,"KICK - Pura Tempo @190");
-strcpy(121,"SNARE - Kyle Black Range");
-strcpy(122,"SNARE - Pura Tempo @150");
-strcpy(123,"SNARE - Pura Tempo @170");
-strcpy(124,"SNARE - Pura Tempo @190");
-strcpy(125,"TOMS - Cleanup");
-strcpy(126,"TOMS - Hard Cut");
-strcpy(127,"GTR - Hi-Gain Gate");
-strcpy(128,"GTR - Chug Tight");
-strcpy(129,"VOX - Breath Cleanup");
-strcpy(130,"FX - Hard Chop");
-strcpy(402,"Default|>KICK|KICK - Natural Range|KICK - Pura Tempo @150|KICK - Pura Tempo @170|<KICK - Pura Tempo @190|>SNARE|SNARE - Kyle Black Range|SNARE - Pura Tempo @150|SNARE - Pura Tempo @170|<SNARE - Pura Tempo @190|>TOMS|TOMS - Cleanup|<TOMS - Hard Cut|>GTR|GTR - Hi-Gain Gate|<GTR - Chug Tight|>VOX|<VOX - Breath Cleanup|>FX|<FX - Hard Chop");
-strcpy(132,"KICK - Feldmann Brit N");
-strcpy(133,"SNARE - American Crack");
-strcpy(134,"ROOM - Y Crush");
-strcpy(135,"DRUM BUS - Console Glue");
-strcpy(136,"BASS - Cavallo Tube DI");
-strcpy(137,"BASS - American Grit");
-strcpy(138,"GTR - Brit Crunch Push");
-strcpy(139,"VOX - Clean Lift");
-strcpy(140,"VOX - Feldmann Brit N");
-strcpy(141,"VOX - Pura Thick");
-strcpy(142,"MIX BUS - Console Sum");
-strcpy(403,"Default|>KICK|<KICK - Feldmann Brit N|>SNARE|<SNARE - American Crack|>ROOM|<ROOM - Y Crush|>DRUM BUS|<DRUM BUS - Console Glue|>BASS|BASS - Cavallo Tube DI|<BASS - American Grit|>GTR|<GTR - Brit Crunch Push|>VOX|VOX - Clean Lift|VOX - Feldmann Brit N|<VOX - Pura Thick|>MIX BUS|<MIX BUS - Console Sum");
-strcpy(144,"KICK - TLA Basketball Cut");
-strcpy(145,"KICK - Feldmann Scoop Air");
-strcpy(146,"KICK - Wade Metal Click");
-strcpy(147,"SNARE - Crack");
-strcpy(148,"TOMS - Mynett Floor");
-strcpy(149,"TOMS - Mynett Rack");
-strcpy(150,"OH - Bright Tame");
-strcpy(151,"ROOM - Mynett Dark");
-strcpy(152,"BASS - Feldmann Growl");
-strcpy(153,"GTR - CLA 8k Bright");
-strcpy(154,"GTR - Pop Punk Wall");
-strcpy(155,"GTR - Mynett Metal Tight");
-strcpy(156,"LEAD - Feldmann Lead");
-strcpy(157,"VOX - Andrews Natural");
-strcpy(158,"VOX - Wade Air");
-strcpy(159,"VOX - Feldmann Lead");
-strcpy(160,"SCREAM - Wade 5k");
-strcpy(161,"BGV - Background Dark");
-strcpy(162,"FX - Phone Bridge");
-strcpy(404,"Default|>KICK|KICK - TLA Basketball Cut|KICK - Feldmann Scoop Air|<KICK - Wade Metal Click|>SNARE|<SNARE - Crack|>TOMS|TOMS - Mynett Floor|<TOMS - Mynett Rack|>OH|<OH - Bright Tame|>ROOM|<ROOM - Mynett Dark|>BASS|<BASS - Feldmann Growl|>GTR|GTR - CLA 8k Bright|GTR - Pop Punk Wall|<GTR - Mynett Metal Tight|>LEAD|<LEAD - Feldmann Lead|>VOX|VOX - Andrews Natural|VOX - Wade Air|<VOX - Feldmann Lead|>SCREAM|<SCREAM - Wade 5k|>BGV|<BGV - Background Dark|>FX|<FX - Phone Bridge");
-strcpy(164,"SNARE - Snap @170");
-strcpy(165,"SNARE - Pura Parallel");
-strcpy(166,"ROOM - Smash");
-strcpy(167,"DRUM BUS - Paramore Smack");
-strcpy(168,"DRUM BUS - Feldmann Parallel");
-strcpy(169,"BASS - CLA 4:1 Seven dB");
-strcpy(170,"BASS - Pick Punch");
-strcpy(171,"GTR - TLA Spank");
-strcpy(172,"VOX - Track Light");
-strcpy(173,"VOX - CLA Classic 4:1 Fast");
-strcpy(174,"VOX - Feldmann FET 4:1");
-strcpy(175,"VOX - Neck Deep All Buttons");
-strcpy(176,"SCREAM - Wade Limiter Grit");
-strcpy(177,"BGV - Neck Deep Doubles");
-strcpy(178,"GANG - Crush");
-strcpy(405,"Default|>SNARE|SNARE - Snap @170|<SNARE - Pura Parallel|>ROOM|<ROOM - Smash|>DRUM BUS|DRUM BUS - Paramore Smack|<DRUM BUS - Feldmann Parallel|>BASS|BASS - CLA 4:1 Seven dB|<BASS - Pick Punch|>GTR|<GTR - TLA Spank|>VOX|VOX - Track Light|VOX - CLA Classic 4:1 Fast|VOX - Feldmann FET 4:1|<VOX - Neck Deep All Buttons|>SCREAM|<SCREAM - Wade Limiter Grit|>BGV|<BGV - Neck Deep Doubles|>GANG|<GANG - Crush");
-strcpy(180,"KICK - Thump");
-strcpy(181,"SNARE - Fat Low");
-strcpy(182,"TOMS - Punch");
-strcpy(183,"OH - Tame");
-strcpy(184,"ROOM - TLA Pummel");
-strcpy(185,"DRUM BUS - Grit");
-strcpy(186,"BASS - Dirty Even");
-strcpy(187,"GTR - Crunch Spank");
-strcpy(188,"VOX - Whibley Warm Rock");
-strcpy(189,"VOX - Edge 20:1");
-strcpy(190,"BGV - Glue");
-strcpy(191,"FX - Nuke");
+strcpy(121,"SNARE - Ghost Notes");
+strcpy(122,"SNARE - Kyle Black Range");
+strcpy(123,"SNARE - Pura Tempo @150");
+strcpy(124,"SNARE - Pura Tempo @170");
+strcpy(125,"SNARE - Pura Tempo @190");
+strcpy(126,"TOMS - Cleanup");
+strcpy(127,"TOMS - Hard Cut");
+strcpy(128,"GTR - Hi-Gain Gate");
+strcpy(129,"GTR - Chug Tight");
+strcpy(130,"VOX - Breath Cleanup");
+strcpy(131,"FX - Hard Chop");
+strcpy(402,"Default|>KICK|KICK - Natural Range|KICK - Pura Tempo @150|KICK - Pura Tempo @170|<KICK - Pura Tempo @190|>SNARE|SNARE - Ghost Notes|SNARE - Kyle Black Range|SNARE - Pura Tempo @150|SNARE - Pura Tempo @170|<SNARE - Pura Tempo @190|>TOMS|TOMS - Cleanup|<TOMS - Hard Cut|>GTR|GTR - Hi-Gain Gate|<GTR - Chug Tight|>VOX|<VOX - Breath Cleanup|>FX|<FX - Hard Chop");
+strcpy(133,"KICK - Feldmann Brit N");
+strcpy(134,"SNARE - American Crack");
+strcpy(135,"ROOM - Y Crush");
+strcpy(136,"DRUM BUS - Console Glue");
+strcpy(137,"BASS - Cavallo Tube DI");
+strcpy(138,"BASS - American Grit");
+strcpy(139,"GTR - Brit Crunch Push");
+strcpy(140,"GTR - American Heavy");
+strcpy(141,"VOX - Clean Lift");
+strcpy(142,"VOX - Feldmann Brit N");
+strcpy(143,"VOX - Pura Thick");
+strcpy(144,"MIX BUS - Console Sum");
+strcpy(403,"Default|>KICK|<KICK - Feldmann Brit N|>SNARE|<SNARE - American Crack|>ROOM|<ROOM - Y Crush|>DRUM BUS|<DRUM BUS - Console Glue|>BASS|BASS - Cavallo Tube DI|<BASS - American Grit|>GTR|GTR - Brit Crunch Push|<GTR - American Heavy|>VOX|VOX - Clean Lift|VOX - Feldmann Brit N|<VOX - Pura Thick|>MIX BUS|<MIX BUS - Console Sum");
+strcpy(146,"KICK - TLA Basketball Cut");
+strcpy(147,"KICK - Feldmann Scoop Air");
+strcpy(148,"KICK - Wade Metal Click");
+strcpy(149,"SNARE - Fat Body");
+strcpy(150,"SNARE - Crack");
+strcpy(151,"TOMS - Mynett Floor");
+strcpy(152,"TOMS - Mynett Rack");
+strcpy(153,"OH - Bright Tame");
+strcpy(154,"ROOM - Mynett Dark");
+strcpy(155,"BASS - Feldmann Growl");
+strcpy(156,"GTR - CLA 8k Bright");
+strcpy(157,"GTR - Pop Punk Wall");
+strcpy(158,"GTR - Mynett Metal Tight");
+strcpy(159,"LEAD - Feldmann Lead");
+strcpy(160,"VOX - Andrews Natural");
+strcpy(161,"VOX - Wade Air");
+strcpy(162,"VOX - Feldmann Lead");
+strcpy(163,"SCREAM - Wade 5k");
+strcpy(164,"BGV - Background Dark");
+strcpy(165,"FX - Phone Bridge");
+strcpy(404,"Default|>KICK|KICK - TLA Basketball Cut|KICK - Feldmann Scoop Air|<KICK - Wade Metal Click|>SNARE|SNARE - Fat Body|<SNARE - Crack|>TOMS|TOMS - Mynett Floor|<TOMS - Mynett Rack|>OH|<OH - Bright Tame|>ROOM|<ROOM - Mynett Dark|>BASS|<BASS - Feldmann Growl|>GTR|GTR - CLA 8k Bright|GTR - Pop Punk Wall|<GTR - Mynett Metal Tight|>LEAD|<LEAD - Feldmann Lead|>VOX|VOX - Andrews Natural|VOX - Wade Air|<VOX - Feldmann Lead|>SCREAM|<SCREAM - Wade 5k|>BGV|<BGV - Background Dark|>FX|<FX - Phone Bridge");
+strcpy(167,"SNARE - Snap @170");
+strcpy(168,"SNARE - Pura Parallel");
+strcpy(169,"ROOM - Smash");
+strcpy(170,"DRUM BUS - Paramore Smack");
+strcpy(171,"DRUM BUS - Feldmann Parallel");
+strcpy(172,"BASS - Pick Punch");
+strcpy(173,"BASS - CLA 4:1 Seven dB");
+strcpy(174,"GTR - TLA Spank");
+strcpy(175,"VOX - Track Light");
+strcpy(176,"VOX - CLA Classic 4:1 Fast");
+strcpy(177,"VOX - Feldmann FET 4:1");
+strcpy(178,"VOX - Neck Deep All Buttons");
+strcpy(179,"SCREAM - Wade Limiter Grit");
+strcpy(180,"BGV - Neck Deep Doubles");
+strcpy(181,"GANG - Crush");
+strcpy(405,"Default|>SNARE|SNARE - Snap @170|<SNARE - Pura Parallel|>ROOM|<ROOM - Smash|>DRUM BUS|DRUM BUS - Paramore Smack|<DRUM BUS - Feldmann Parallel|>BASS|BASS - Pick Punch|<BASS - CLA 4:1 Seven dB|>GTR|<GTR - TLA Spank|>VOX|VOX - Track Light|VOX - CLA Classic 4:1 Fast|VOX - Feldmann FET 4:1|<VOX - Neck Deep All Buttons|>SCREAM|<SCREAM - Wade Limiter Grit|>BGV|<BGV - Neck Deep Doubles|>GANG|<GANG - Crush");
+strcpy(183,"KICK - Thump");
+strcpy(184,"SNARE - Fat Low");
+strcpy(185,"TOMS - Punch");
+strcpy(186,"OH - Tame");
+strcpy(187,"ROOM - TLA Pummel");
+strcpy(188,"DRUM BUS - Grit");
+strcpy(189,"BASS - Dirty Even");
+strcpy(190,"GTR - Crunch Spank");
+strcpy(191,"VOX - Whibley Warm Rock");
+strcpy(192,"VOX - Edge 20:1");
+strcpy(193,"BGV - Glue");
+strcpy(194,"FX - Nuke");
 strcpy(406,"Default|>KICK|<KICK - Thump|>SNARE|<SNARE - Fat Low|>TOMS|<TOMS - Punch|>OH|<OH - Tame|>ROOM|<ROOM - TLA Pummel|>DRUM BUS|<DRUM BUS - Grit|>BASS|<BASS - Dirty Even|>GTR|<GTR - Crunch Spank|>VOX|VOX - Whibley Warm Rock|<VOX - Edge 20:1|>BGV|<BGV - Glue|>FX|<FX - Nuke");
-strcpy(193,"KICK - Kyle Black Click");
-strcpy(194,"SNARE - Crack");
-strcpy(195,"ROOM - Slam");
-strcpy(196,"DRUM BUS - Punch");
-strcpy(197,"BASS - Modern Tight");
-strcpy(198,"GTR - Rhythm Tight");
-strcpy(199,"LEAD - Mynett Solo");
-strcpy(200,"VOX - Modern Fast");
-strcpy(201,"VOX - CLA Spit Limiter");
-strcpy(202,"SCREAM - Grit Limiter");
-strcpy(203,"BGV - Stack Tight");
-strcpy(204,"FX - Squash");
-strcpy(407,"Default|>KICK|<KICK - Kyle Black Click|>SNARE|<SNARE - Crack|>ROOM|<ROOM - Slam|>DRUM BUS|<DRUM BUS - Punch|>BASS|<BASS - Modern Tight|>GTR|<GTR - Rhythm Tight|>LEAD|<LEAD - Mynett Solo|>VOX|VOX - Modern Fast|<VOX - CLA Spit Limiter|>SCREAM|<SCREAM - Grit Limiter|>BGV|<BGV - Stack Tight|>FX|<FX - Squash");
-strcpy(206,"KICK - Mynett Group");
-strcpy(207,"KICK - Metal Tight");
-strcpy(208,"SNARE - Standard 4:1");
-strcpy(209,"SNARE - Heavy 8:1");
-strcpy(210,"TOMS - Mynett 6:1");
-strcpy(211,"DRUM BUS - Mynett 2:1");
-strcpy(212,"DRUM BUS - CLA 4:1 Slow Attack");
-strcpy(213,"BASS - Solid 4:1");
-strcpy(214,"BASS - Pick Smack");
-strcpy(215,"GTR - Rhythm Even");
-strcpy(216,"GTR - Feldmann Squash 12dB");
-strcpy(217,"MIX BUS - Feldmann 3:1");
-strcpy(218,"FX - Overeasy Squash");
-strcpy(408,"Default|>KICK|KICK - Mynett Group|<KICK - Metal Tight|>SNARE|SNARE - Standard 4:1|<SNARE - Heavy 8:1|>TOMS|<TOMS - Mynett 6:1|>DRUM BUS|DRUM BUS - Mynett 2:1|<DRUM BUS - CLA 4:1 Slow Attack|>BASS|BASS - Solid 4:1|<BASS - Pick Smack|>GTR|GTR - Rhythm Even|<GTR - Feldmann Squash 12dB|>MIX BUS|<MIX BUS - Feldmann 3:1|>FX|<FX - Overeasy Squash");
-strcpy(220,"KICK - Attack");
-strcpy(221,"SNARE - Fat Sustain");
-strcpy(222,"ROOM - Brit Smash");
-strcpy(223,"DRUM BUS - Pura Parallel 2:1");
-strcpy(224,"BASS - Even");
-strcpy(225,"BASS - Brit Grind");
-strcpy(226,"VOX - Gentle");
-strcpy(227,"VOX - Standard");
-strcpy(228,"VOX - Mynett Metal 6dB");
-strcpy(229,"VOX - Forward");
-strcpy(230,"SCREAM - Wade Control");
-strcpy(231,"SCREAM - Architects Crush");
-strcpy(232,"BGV - Even");
-strcpy(233,"MIX BUS - Gentle 2dB");
-strcpy(409,"Default|>KICK|<KICK - Attack|>SNARE|<SNARE - Fat Sustain|>ROOM|<ROOM - Brit Smash|>DRUM BUS|<DRUM BUS - Pura Parallel 2:1|>BASS|BASS - Even|<BASS - Brit Grind|>VOX|VOX - Gentle|VOX - Standard|VOX - Mynett Metal 6dB|<VOX - Forward|>SCREAM|SCREAM - Wade Control|<SCREAM - Architects Crush|>BGV|<BGV - Even|>MIX BUS|<MIX BUS - Gentle 2dB");
-strcpy(235,"OH - Smooth");
-strcpy(236,"DRUM BUS - Opto Glue");
-strcpy(237,"BASS - Andrews 1dB");
-strcpy(238,"BASS - Mynett Opto 5dB");
-strcpy(239,"GTR - Clean Even");
-strcpy(240,"GTR - CLA Rhythm Opto");
-strcpy(241,"VOX - Andrews Light Opto");
-strcpy(242,"VOX - Pura After 76");
-strcpy(243,"VOX - Smooth Leveler");
-strcpy(244,"VOX - Ballad Warm");
-strcpy(245,"BGV - Oohs Soft");
-strcpy(246,"BGV - Stack Level");
-strcpy(247,"MIX BUS - Opto Gentle");
-strcpy(410,"Default|>OH|<OH - Smooth|>DRUM BUS|<DRUM BUS - Opto Glue|>BASS|BASS - Andrews 1dB|<BASS - Mynett Opto 5dB|>GTR|GTR - Clean Even|<GTR - CLA Rhythm Opto|>VOX|VOX - Andrews Light Opto|VOX - Pura After 76|VOX - Smooth Leveler|<VOX - Ballad Warm|>BGV|BGV - Oohs Soft|<BGV - Stack Level|>MIX BUS|<MIX BUS - Opto Gentle");
-strcpy(249,"KICK - Rock");
-strcpy(250,"KICK - Pop Punk Bright");
-strcpy(251,"SNARE - Blink Thick");
-strcpy(252,"SNARE - Crack Drive");
-strcpy(253,"TOMS - Boom");
-strcpy(254,"OH - Air");
-strcpy(255,"BASS - Feldmann Small Speaker");
-strcpy(256,"BASS - Warm Push");
-strcpy(257,"GTR - Classic Crunch Mid");
-strcpy(258,"GTR - Clean Sparkle");
-strcpy(259,"VOX - Whibley Body Air");
-strcpy(260,"VOX - Hawkins Woofy Cut");
-strcpy(261,"VOX - Warm Lead");
-strcpy(262,"BGV - Soft Background");
-strcpy(263,"MIX BUS - Air Lift");
-strcpy(411,"Default|>KICK|KICK - Rock|<KICK - Pop Punk Bright|>SNARE|SNARE - Blink Thick|<SNARE - Crack Drive|>TOMS|<TOMS - Boom|>OH|<OH - Air|>BASS|BASS - Feldmann Small Speaker|<BASS - Warm Push|>GTR|GTR - Classic Crunch Mid|<GTR - Clean Sparkle|>VOX|VOX - Whibley Body Air|VOX - Hawkins Woofy Cut|<VOX - Warm Lead|>BGV|<BGV - Soft Background|>MIX BUS|<MIX BUS - Air Lift");
-strcpy(265,"KICK - Wade Lo-Fi 14%");
-strcpy(266,"SNARE - MGK Lo-Fi");
-strcpy(267,"SNARE - Mynett Crunch");
-strcpy(268,"ROOM - Destroyed");
-strcpy(269,"DRUM BUS - MGK Tape");
-strcpy(270,"BASS - Cavallo Tube Harmonics");
-strcpy(271,"BASS - Feldmann Drive");
-strcpy(272,"BASS - Grind Blend");
-strcpy(273,"BASS - Fuzz Bridge");
-strcpy(274,"VOX - Subtle Edge");
-strcpy(275,"VOX - Andrews Saturator 35%");
-strcpy(276,"VOX - Hawkins Light Crunch");
-strcpy(277,"VOX - Feldmann Phone Bridge");
-strcpy(278,"SCREAM - Parallel Rage");
-strcpy(279,"MIX BUS - MGK 11%");
+strcpy(196,"KICK - Kyle Black Click");
+strcpy(197,"SNARE - Crack");
+strcpy(198,"ROOM - Slam");
+strcpy(199,"DRUM BUS - Punch");
+strcpy(200,"BASS - Modern Tight");
+strcpy(201,"GTR - Rhythm Tight");
+strcpy(202,"LEAD - Mynett Solo");
+strcpy(203,"VOX - CLA Spit Limiter");
+strcpy(204,"VOX - Modern Fast");
+strcpy(205,"SCREAM - Grit Limiter");
+strcpy(206,"BGV - Stack Tight");
+strcpy(207,"FX - Squash");
+strcpy(407,"Default|>KICK|<KICK - Kyle Black Click|>SNARE|<SNARE - Crack|>ROOM|<ROOM - Slam|>DRUM BUS|<DRUM BUS - Punch|>BASS|<BASS - Modern Tight|>GTR|<GTR - Rhythm Tight|>LEAD|<LEAD - Mynett Solo|>VOX|VOX - CLA Spit Limiter|<VOX - Modern Fast|>SCREAM|<SCREAM - Grit Limiter|>BGV|<BGV - Stack Tight|>FX|<FX - Squash");
+strcpy(209,"KICK - Mynett Group");
+strcpy(210,"KICK - Metal Tight");
+strcpy(211,"SNARE - Standard 4:1");
+strcpy(212,"SNARE - Heavy 8:1");
+strcpy(213,"TOMS - Mynett 6:1");
+strcpy(214,"DRUM BUS - Mynett 2:1");
+strcpy(215,"DRUM BUS - CLA 4:1 Slow Attack");
+strcpy(216,"BASS - Solid 4:1");
+strcpy(217,"BASS - Pick Smack");
+strcpy(218,"GTR - Rhythm Even");
+strcpy(219,"GTR - Feldmann Squash 12dB");
+strcpy(220,"VOX - Smooth 4:1");
+strcpy(221,"MIX BUS - Feldmann 3:1");
+strcpy(222,"FX - Overeasy Squash");
+strcpy(408,"Default|>KICK|KICK - Mynett Group|<KICK - Metal Tight|>SNARE|SNARE - Standard 4:1|<SNARE - Heavy 8:1|>TOMS|<TOMS - Mynett 6:1|>DRUM BUS|DRUM BUS - Mynett 2:1|<DRUM BUS - CLA 4:1 Slow Attack|>BASS|BASS - Solid 4:1|<BASS - Pick Smack|>GTR|GTR - Rhythm Even|<GTR - Feldmann Squash 12dB|>VOX|<VOX - Smooth 4:1|>MIX BUS|<MIX BUS - Feldmann 3:1|>FX|<FX - Overeasy Squash");
+strcpy(224,"KICK - Attack");
+strcpy(225,"SNARE - Punch 6:1");
+strcpy(226,"SNARE - Fat Sustain");
+strcpy(227,"ROOM - Brit Smash");
+strcpy(228,"DRUM BUS - Pura Parallel 2:1");
+strcpy(229,"BASS - Even");
+strcpy(230,"BASS - Brit Grind");
+strcpy(231,"VOX - Gentle");
+strcpy(232,"VOX - Standard");
+strcpy(233,"VOX - Mynett Metal 6dB");
+strcpy(234,"VOX - Forward");
+strcpy(235,"SCREAM - Wade Control");
+strcpy(236,"SCREAM - Architects Crush");
+strcpy(237,"BGV - Even");
+strcpy(238,"MIX BUS - Gentle 2dB");
+strcpy(409,"Default|>KICK|<KICK - Attack|>SNARE|SNARE - Punch 6:1|<SNARE - Fat Sustain|>ROOM|<ROOM - Brit Smash|>DRUM BUS|<DRUM BUS - Pura Parallel 2:1|>BASS|BASS - Even|<BASS - Brit Grind|>VOX|VOX - Gentle|VOX - Standard|VOX - Mynett Metal 6dB|<VOX - Forward|>SCREAM|SCREAM - Wade Control|<SCREAM - Architects Crush|>BGV|<BGV - Even|>MIX BUS|<MIX BUS - Gentle 2dB");
+strcpy(240,"OH - Smooth");
+strcpy(241,"DRUM BUS - Opto Glue");
+strcpy(242,"BASS - Andrews 1dB");
+strcpy(243,"BASS - Mynett Opto 5dB");
+strcpy(244,"GTR - CLA Rhythm Opto");
+strcpy(245,"GTR - Clean Even");
+strcpy(246,"VOX - Andrews Light Opto");
+strcpy(247,"VOX - Pura After 76");
+strcpy(248,"VOX - Smooth Leveler");
+strcpy(249,"VOX - Ballad Warm");
+strcpy(250,"BGV - Oohs Soft");
+strcpy(251,"BGV - Stack Level");
+strcpy(252,"MIX BUS - Opto Gentle");
+strcpy(410,"Default|>OH|<OH - Smooth|>DRUM BUS|<DRUM BUS - Opto Glue|>BASS|BASS - Andrews 1dB|<BASS - Mynett Opto 5dB|>GTR|GTR - CLA Rhythm Opto|<GTR - Clean Even|>VOX|VOX - Andrews Light Opto|VOX - Pura After 76|VOX - Smooth Leveler|<VOX - Ballad Warm|>BGV|BGV - Oohs Soft|<BGV - Stack Level|>MIX BUS|<MIX BUS - Opto Gentle");
+strcpy(254,"KICK - Rock");
+strcpy(255,"KICK - Pop Punk Bright");
+strcpy(256,"SNARE - Blink Thick");
+strcpy(257,"SNARE - Crack Drive");
+strcpy(258,"TOMS - Boom");
+strcpy(259,"OH - Air");
+strcpy(260,"BASS - Warm Push");
+strcpy(261,"BASS - Feldmann Small Speaker");
+strcpy(262,"BASS - Metal Clank Mid");
+strcpy(263,"GTR - Classic Crunch Mid");
+strcpy(264,"GTR - Clean Sparkle");
+strcpy(265,"VOX - Whibley Body Air");
+strcpy(266,"VOX - Hawkins Woofy Cut");
+strcpy(267,"VOX - Warm Lead");
+strcpy(268,"BGV - Soft Background");
+strcpy(269,"MIX BUS - Air Lift");
+strcpy(411,"Default|>KICK|KICK - Rock|<KICK - Pop Punk Bright|>SNARE|SNARE - Blink Thick|<SNARE - Crack Drive|>TOMS|<TOMS - Boom|>OH|<OH - Air|>BASS|BASS - Warm Push|BASS - Feldmann Small Speaker|<BASS - Metal Clank Mid|>GTR|GTR - Classic Crunch Mid|<GTR - Clean Sparkle|>VOX|VOX - Whibley Body Air|VOX - Hawkins Woofy Cut|<VOX - Warm Lead|>BGV|<BGV - Soft Background|>MIX BUS|<MIX BUS - Air Lift");
+strcpy(271,"KICK - Wade Lo-Fi 14%");
+strcpy(272,"SNARE - MGK Lo-Fi");
+strcpy(273,"SNARE - Mynett Crunch");
+strcpy(274,"ROOM - Destroyed");
+strcpy(275,"DRUM BUS - MGK Tape");
+strcpy(276,"BASS - Cavallo Tube Harmonics");
+strcpy(277,"BASS - Feldmann Drive");
+strcpy(278,"BASS - Grind Blend");
+strcpy(279,"BASS - Fuzz Bridge");
+strcpy(280,"VOX - Subtle Edge");
+strcpy(281,"VOX - Andrews Saturator 35%");
+strcpy(282,"VOX - Hawkins Light Crunch");
+strcpy(283,"VOX - Feldmann Phone Bridge");
+strcpy(284,"SCREAM - Parallel Rage");
+strcpy(285,"MIX BUS - MGK 11%");
 strcpy(412,"Default|>KICK|<KICK - Wade Lo-Fi 14%|>SNARE|SNARE - MGK Lo-Fi|<SNARE - Mynett Crunch|>ROOM|<ROOM - Destroyed|>DRUM BUS|<DRUM BUS - MGK Tape|>BASS|BASS - Cavallo Tube Harmonics|BASS - Feldmann Drive|BASS - Grind Blend|<BASS - Fuzz Bridge|>VOX|VOX - Subtle Edge|VOX - Andrews Saturator 35%|VOX - Hawkins Light Crunch|<VOX - Feldmann Phone Bridge|>SCREAM|<SCREAM - Parallel Rage|>MIX BUS|<MIX BUS - MGK 11%");
-strcpy(281,"VOX - Feldmann 5k5");
-strcpy(282,"VOX - Standard 6k5");
-strcpy(283,"VOX - Bright 8k");
-strcpy(284,"VOX - Mynett Metal 9k3");
-strcpy(285,"SCREAM - Wade Bus");
-strcpy(286,"BGV - Wade Heavy Doubles");
-strcpy(287,"BGV - Stack Bus");
-strcpy(288,"GANG - Tame");
-strcpy(289,"OH - Cymbal Tame");
-strcpy(290,"SNARE - Mynett Ring 4k5");
-strcpy(291,"GTR - Fizz Tame");
+strcpy(287,"VOX - Feldmann 5k5");
+strcpy(288,"VOX - Standard 6k5");
+strcpy(289,"VOX - Bright 8k");
+strcpy(290,"VOX - Mynett Metal 9k3");
+strcpy(291,"SCREAM - Wade Bus");
+strcpy(292,"BGV - Wade Heavy Doubles");
+strcpy(293,"BGV - Stack Bus");
+strcpy(294,"GANG - Tame");
+strcpy(295,"OH - Cymbal Tame");
+strcpy(296,"SNARE - Mynett Ring 4k5");
+strcpy(297,"GTR - Fizz Tame");
 strcpy(413,"Default|>VOX|VOX - Feldmann 5k5|VOX - Standard 6k5|VOX - Bright 8k|<VOX - Mynett Metal 9k3|>SCREAM|<SCREAM - Wade Bus|>BGV|BGV - Wade Heavy Doubles|<BGV - Stack Bus|>GANG|<GANG - Tame|>OH|<OH - Cymbal Tame|>SNARE|<SNARE - Mynett Ring 4k5|>GTR|<GTR - Fizz Tame");
-strcpy(293,"CLASSIC - Clean DI Plus");
-strcpy(294,"CLASSIC - Pop Punk Pick");
-strcpy(295,"CLASSIC - Feldmann Drive");
-strcpy(296,"CLASSIC - Punk Drive");
-strcpy(297,"CLASSIC - Grit Blend");
-strcpy(298,"MODERN - Tight");
-strcpy(299,"MODERN - Smooth");
-strcpy(300,"MODERN - Growl");
-strcpy(301,"MODERN - Warm");
-strcpy(302,"MODERN - Metalcore Clank");
-strcpy(303,"CAB - Hoppus 8x10");
-strcpy(304,"CAB - 4x12 Guitar Grind");
-strcpy(305,"FX - Extreme Fuzz");
-strcpy(414,"Default|>CLASSIC|CLASSIC - Clean DI Plus|CLASSIC - Pop Punk Pick|CLASSIC - Feldmann Drive|CLASSIC - Punk Drive|<CLASSIC - Grit Blend|>MODERN|MODERN - Tight|MODERN - Smooth|MODERN - Growl|MODERN - Warm|<MODERN - Metalcore Clank|>CAB|CAB - Hoppus 8x10|<CAB - 4x12 Guitar Grind|>FX|<FX - Extreme Fuzz");
-strcpy(307,"BASS - Clean Pick");
-strcpy(308,"BASS - Finger Round");
-strcpy(309,"BASS - Andrews Light");
-strcpy(310,"BASS - Pop Punk Standard");
-strcpy(311,"BASS - Cavallo Small Speaker");
-strcpy(312,"BASS - Feldmann Growl");
-strcpy(313,"BASS - MGK Modern");
-strcpy(314,"BASS - Split Clean Sub");
-strcpy(315,"BASS - Modern Grind");
-strcpy(316,"BASS - Mynett Metalcore Clank");
-strcpy(317,"BASS - Hardcore Dirty");
-strcpy(318,"BASS - Extreme Grit");
-strcpy(415,"Default|>BASS|BASS - Clean Pick|BASS - Finger Round|BASS - Andrews Light|BASS - Pop Punk Standard|BASS - Cavallo Small Speaker|BASS - Feldmann Growl|BASS - MGK Modern|BASS - Split Clean Sub|BASS - Modern Grind|BASS - Mynett Metalcore Clank|BASS - Hardcore Dirty|<BASS - Extreme Grit");
-strcpy(320,"DRUM BUS - Natural");
-strcpy(321,"DRUM BUS - Ballad Soft");
-strcpy(322,"DRUM BUS - Dookie Room");
-strcpy(323,"DRUM BUS - 2000s Polish");
-strcpy(324,"DRUM BUS - CLA Punch");
-strcpy(325,"DRUM BUS - Pura Parallel");
-strcpy(326,"DRUM BUS - Feldmann Parallel");
-strcpy(327,"DRUM BUS - MGK Modern");
-strcpy(328,"DRUM BUS - Metalcore Tight");
-strcpy(329,"DRUM BUS - Metalcore Slammed");
-strcpy(330,"DRUM BUS - Snare Salt");
-strcpy(331,"DRUM BUS - Clip Loud");
-strcpy(332,"DRUM BUS - Smash Extreme");
-strcpy(416,"Default|>DRUM BUS|DRUM BUS - Natural|DRUM BUS - Ballad Soft|DRUM BUS - Dookie Room|DRUM BUS - 2000s Polish|DRUM BUS - CLA Punch|DRUM BUS - Pura Parallel|DRUM BUS - Feldmann Parallel|DRUM BUS - MGK Modern|DRUM BUS - Metalcore Tight|DRUM BUS - Metalcore Slammed|DRUM BUS - Snare Salt|DRUM BUS - Clip Loud|<DRUM BUS - Smash Extreme");
-strcpy(334,"BGV - Tight Doubles");
-strcpy(335,"BGV - TLA Width");
-strcpy(336,"BGV - Wade Triple Chorus");
-strcpy(337,"BGV - Wade Oohs");
-strcpy(338,"BGV - Big Chorus Stack");
-strcpy(339,"GANG - Small Room");
-strcpy(340,"GANG - Neck Deep Long Delay");
-strcpy(341,"GANG - Bar Crowd");
-strcpy(342,"GANG - Hey Shouts");
-strcpy(343,"GANG - Hardcore Shouts");
-strcpy(344,"GANG - Stadium");
-strcpy(345,"GANG - Extreme Mob");
-strcpy(417,"Default|>BGV|BGV - Tight Doubles|BGV - TLA Width|BGV - Wade Triple Chorus|BGV - Wade Oohs|<BGV - Big Chorus Stack|>GANG|GANG - Small Room|GANG - Neck Deep Long Delay|GANG - Bar Crowd|GANG - Hey Shouts|GANG - Hardcore Shouts|GANG - Stadium|<GANG - Extreme Mob");
+strcpy(299,"CLASSIC - Clean DI Plus");
+strcpy(300,"CLASSIC - Pop Punk Pick");
+strcpy(301,"CLASSIC - Feldmann Drive");
+strcpy(302,"CLASSIC - Punk Drive");
+strcpy(303,"CLASSIC - Grit Blend");
+strcpy(304,"MODERN - Smooth");
+strcpy(305,"MODERN - Warm");
+strcpy(306,"MODERN - Tight");
+strcpy(307,"MODERN - Growl");
+strcpy(308,"MODERN - Metalcore Clank");
+strcpy(309,"CAB - Hoppus 8x10");
+strcpy(310,"CAB - 4x12 Guitar Grind");
+strcpy(311,"FX - Extreme Fuzz");
+strcpy(414,"Default|>CLASSIC|CLASSIC - Clean DI Plus|CLASSIC - Pop Punk Pick|CLASSIC - Feldmann Drive|CLASSIC - Punk Drive|<CLASSIC - Grit Blend|>MODERN|MODERN - Smooth|MODERN - Warm|MODERN - Tight|MODERN - Growl|<MODERN - Metalcore Clank|>CAB|CAB - Hoppus 8x10|<CAB - 4x12 Guitar Grind|>FX|<FX - Extreme Fuzz");
+strcpy(313,"BASS - Andrews Light");
+strcpy(314,"BASS - Clean Pick");
+strcpy(315,"BASS - Finger Round");
+strcpy(316,"BASS - Pop Punk Standard");
+strcpy(317,"BASS - Cavallo Small Speaker");
+strcpy(318,"BASS - Feldmann Growl");
+strcpy(319,"BASS - Split Clean Sub");
+strcpy(320,"BASS - MGK Modern");
+strcpy(321,"BASS - Modern Grind");
+strcpy(322,"BASS - Hardcore Dirty");
+strcpy(323,"BASS - Mynett Metalcore Clank");
+strcpy(324,"BASS - Extreme Grit");
+strcpy(415,"Default|>BASS|BASS - Andrews Light|BASS - Clean Pick|BASS - Finger Round|BASS - Pop Punk Standard|BASS - Cavallo Small Speaker|BASS - Feldmann Growl|BASS - Split Clean Sub|BASS - MGK Modern|BASS - Modern Grind|BASS - Hardcore Dirty|BASS - Mynett Metalcore Clank|<BASS - Extreme Grit");
+strcpy(326,"DRUM BUS - Ballad Soft");
+strcpy(327,"DRUM BUS - Natural");
+strcpy(328,"DRUM BUS - Dookie Room");
+strcpy(329,"DRUM BUS - 2000s Polish");
+strcpy(330,"DRUM BUS - CLA Punch");
+strcpy(331,"DRUM BUS - Snare Salt");
+strcpy(332,"DRUM BUS - Pura Parallel");
+strcpy(333,"DRUM BUS - Feldmann Parallel");
+strcpy(334,"DRUM BUS - MGK Modern");
+strcpy(335,"DRUM BUS - Clip Loud");
+strcpy(336,"DRUM BUS - Metalcore Tight");
+strcpy(337,"DRUM BUS - Metalcore Slammed");
+strcpy(338,"DRUM BUS - Smash Extreme");
+strcpy(416,"Default|>DRUM BUS|DRUM BUS - Ballad Soft|DRUM BUS - Natural|DRUM BUS - Dookie Room|DRUM BUS - 2000s Polish|DRUM BUS - CLA Punch|DRUM BUS - Snare Salt|DRUM BUS - Pura Parallel|DRUM BUS - Feldmann Parallel|DRUM BUS - MGK Modern|DRUM BUS - Clip Loud|DRUM BUS - Metalcore Tight|DRUM BUS - Metalcore Slammed|<DRUM BUS - Smash Extreme");
+strcpy(340,"BGV - Tight Doubles");
+strcpy(341,"BGV - TLA Width");
+strcpy(342,"BGV - Wade Triple Chorus");
+strcpy(343,"BGV - Wade Oohs");
+strcpy(344,"BGV - Big Chorus Stack");
+strcpy(345,"GANG - Small Room");
+strcpy(346,"GANG - Hey Shouts");
+strcpy(347,"GANG - Neck Deep Long Delay");
+strcpy(348,"GANG - Bar Crowd");
+strcpy(349,"GANG - Stadium");
+strcpy(350,"GANG - Hardcore Shouts");
+strcpy(351,"GANG - Extreme Mob");
+strcpy(417,"Default|>BGV|BGV - Tight Doubles|BGV - TLA Width|BGV - Wade Triple Chorus|BGV - Wade Oohs|<BGV - Big Chorus Stack|>GANG|GANG - Small Room|GANG - Hey Shouts|GANG - Neck Deep Long Delay|GANG - Bar Crowd|GANG - Stadium|GANG - Hardcore Shouts|<GANG - Extreme Mob");
 gs_load(15,MPNS);gs_load(17,MPRN);
-strcpy(347,"TRIM - -6 dB");
-strcpy(348,"TRIM - -3 dB");
-strcpy(349,"TRIM - +3 dB");
-strcpy(350,"TRIM - +6 dB");
-strcpy(351,"POLARITY - Flip");
+strcpy(353,"TRIM - -6 dB");
+strcpy(354,"TRIM - -3 dB");
+strcpy(355,"TRIM - +3 dB");
+strcpy(356,"TRIM - +6 dB");
+strcpy(357,"POLARITY - Flip");
 gs_load(16,MPR);
 strcpy(418,"Default|>TRIM|TRIM - -6 dB|TRIM - -3 dB|TRIM - +3 dB|<TRIM - +6 dB|>POLARITY|<POLARITY - Flip");
 RPN=21; strcpy(51,"Default");
@@ -2049,6 +2055,15 @@ function q12_recalc() local(d tilt)
   tilt=this.zs3*6;
   this.q12_rbj(this.q12_TON,2,2500,0.6,tilt,srate); this.q12_rbj(this.q12_TON+5,1,250,0.6,-tilt*0.5,srate);
   this.q12_outg=10^(this.zs6/20); this.q12_mixw=this.zs5/100;
+  
+  
+  this.q12_FQ=this.zs7>=10;
+  this.q12_FQ ? (
+    this.q12_fqp=this.zs7/100;
+    this.q12_fc= this.q12_fqp<=0.2 ? 100 : this.q12_fqp<=0.4 ? 100*3^((this.q12_fqp-0.2)/0.2) : this.q12_fqp<=0.6 ? 300*(10/3)^((this.q12_fqp-0.4)/0.2) : this.q12_fqp<=0.8 ? 1000*3^((this.q12_fqp-0.6)/0.2) : 3000*(8/3)^((this.q12_fqp-0.8)/0.2);
+    this.q12_rbj(this.q12_BP,3,this.q12_fc/1.6,0.7071,0,srate); this.q12_rbj(this.q12_BP+5,4,min(this.q12_fc*1.6,srate*0.45),0.7071,0,srate);
+  );
+  this.q12_senvr=exp(-1/(0.25*srate));
 );
 function q12_gsq_osd(x,s) local(k u y z)
 (
@@ -2083,7 +2098,7 @@ ext_tail_size=-1;
 
 
 this.q12_OS=this.MB+1000;  
-this.q12_PRE=this.MB+1100; this.q12_POST=this.MB+1200; this.q12_TON=this.MB+1300; this.q12_ST=this.MB+2000;
+this.q12_PRE=this.MB+1100; this.q12_POST=this.MB+1200; this.q12_TON=this.MB+1300; this.q12_BP=this.MB+1400; this.q12_ST=this.MB+2000;
 this.q12_OSF=4; this.q12_SR4=srate*this.q12_OSF;
 this.q12_rbj(this.q12_OS,4,srate*0.45,0.5412,0,this.q12_SR4); this.q12_rbj(this.q12_OS+5,4,srate*0.45,1.3066,0,this.q12_SR4);
 
@@ -2101,7 +2116,7 @@ memset(this.q12_ST,0,200); this.q12_ag=1; this.q12_ein=this.q12_eout=0;
 this.q12_recalc();
 );
 function q12_setup(b) (
- this.zs1=pu(b,12,0); this.zs2=pu(b,12,1); this.zs3=pu(b,12,2); this.zs5=pu(b,12,3); this.zs6=pu(b,12,4);
+ this.zs1=pu(b,12,0); this.zs2=pu(b,12,1); this.zs3=pu(b,12,2); this.zs5=pu(b,12,3); this.zs6=pu(b,12,4); this.zs7=pu(b,12,5);
 
 
 
@@ -2118,9 +2133,19 @@ function q12_run() (
 
 
 this.q12_dl=xl; this.q12_dr=xr;
-this.q12_wl=this.q12_chan(xl,this.q12_ST); this.q12_wr=this.q12_chan(xr,this.q12_ST+20);
+this.q12_FQ ? (
+  this.q12_bl=this.q12_bq(this.q12_bq(xl,this.q12_BP,this.q12_ST+60),this.q12_BP+5,this.q12_ST+62); this.q12_br=this.q12_bq(this.q12_bq(xr,this.q12_BP,this.q12_ST+64),this.q12_BP+5,this.q12_ST+66);
+  this.q12_rl=xl-this.q12_bl; this.q12_rr=xr-this.q12_br;
+  this.q12_sen=max(abs(this.q12_bl),abs(this.q12_br))*this.q12_PREG;
+  this.q12_wl=this.q12_chan(this.q12_bl,this.q12_ST); this.q12_wr=this.q12_chan(this.q12_br,this.q12_ST+20);
+) : (
+  this.q12_sen=max(abs(xl),abs(xr))*this.q12_PREG;
+  this.q12_wl=this.q12_chan(xl,this.q12_ST); this.q12_wr=this.q12_chan(xr,this.q12_ST+20);
+);
+this.q12_senv = this.q12_sen>this.q12_senv ? this.q12_sen : this.q12_senv*this.q12_senvr;          
 
 this.q12_dcl+=(this.q12_wl-this.q12_dcl)*0.0007; this.q12_dcr+=(this.q12_wr-this.q12_dcr)*0.0007; this.q12_wl-=this.q12_dcl; this.q12_wr-=this.q12_dcr;
+this.q12_FQ ? ( this.q12_wl+=this.q12_gsq_osd(this.q12_rl,this.q12_GSQD+16); this.q12_wr+=this.q12_gsq_osd(this.q12_rr,this.q12_GSQD+24); );   
 this.q12_wl=this.q12_bq(this.q12_bq(this.q12_wl,this.q12_TON,this.q12_ST+40),this.q12_TON+5,this.q12_ST+42); this.q12_wr=this.q12_bq(this.q12_bq(this.q12_wr,this.q12_TON,this.q12_ST+44),this.q12_TON+5,this.q12_ST+46);
 
 0 ? (   
@@ -2132,6 +2157,8 @@ this.q12_wl=this.q12_bq(this.q12_bq(this.q12_wl,this.q12_TON,this.q12_ST+40),thi
 this.q12_dl=this.q12_gsq_osd(this.q12_dl,this.q12_GSQD); this.q12_dr=this.q12_gsq_osd(this.q12_dr,this.q12_GSQD+8);
 xl=(this.q12_dl+(this.q12_wl-this.q12_dl)*this.q12_mixw)*this.q12_outg;
 xr=(this.q12_dr+(this.q12_wr-this.q12_dr)*this.q12_mixw)*this.q12_outg;
+
+max(abs(xl),abs(xr))>=0.999 ? this.q12_clipc=floor(0.3*srate) : this.q12_clipc>0 ? this.q12_clipc-=1;
 );
 // ===== modulo tipo 13 (convertido) =====
 function q13_init() (
@@ -3569,6 +3596,11 @@ function S_block(i) ( i==0?s0.mod_block():i==1?s1.mod_block():i==2?s2.mod_block(
 function S_lat(i) ( i==0?s0.lat:i==1?s1.lat:i==2?s2.lat:i==3?s3.lat:i==4?s4.lat:i==5?s5.lat:i==6?s6.lat:s7.lat; );
 function G_q2_lvl(i) ( i==0?s0.q2_lvl:i==1?s1.q2_lvl:i==2?s2.q2_lvl:i==3?s3.q2_lvl:i==4?s4.q2_lvl:i==5?s5.q2_lvl:i==6?s6.q2_lvl:s7.q2_lvl; );
 function G_q2_isopen(i) ( i==0?s0.q2_isopen:i==1?s1.q2_isopen:i==2?s2.q2_isopen:i==3?s3.q2_isopen:i==4?s4.q2_isopen:i==5?s5.q2_isopen:i==6?s6.q2_isopen:s7.q2_isopen; );
+function G_q2_g(i) ( i==0?s0.q2_g:i==1?s1.q2_g:i==2?s2.q2_g:i==3?s3.q2_g:i==4?s4.q2_g:i==5?s5.q2_g:i==6?s6.q2_g:s7.q2_g; );
+function G_q2_holdc(i) ( i==0?s0.q2_holdc:i==1?s1.q2_holdc:i==2?s2.q2_holdc:i==3?s3.q2_holdc:i==4?s4.q2_holdc:i==5?s5.q2_holdc:i==6?s6.q2_holdc:s7.q2_holdc; );
+function G_q2_HOLD(i) ( i==0?s0.q2_HOLD:i==1?s1.q2_HOLD:i==2?s2.q2_HOLD:i==3?s3.q2_HOLD:i==4?s4.q2_HOLD:i==5?s5.q2_HOLD:i==6?s6.q2_HOLD:s7.q2_HOLD; );
+function G_q12_senv(i) ( i==0?s0.q12_senv:i==1?s1.q12_senv:i==2?s2.q12_senv:i==3?s3.q12_senv:i==4?s4.q12_senv:i==5?s5.q12_senv:i==6?s6.q12_senv:s7.q12_senv; );
+function G_q12_clipc(i) ( i==0?s0.q12_clipc:i==1?s1.q12_clipc:i==2?s2.q12_clipc:i==3?s3.q12_clipc:i==4?s4.q12_clipc:i==5?s5.q12_clipc:i==6?s6.q12_clipc:s7.q12_clipc; );
 function G_q3_vu_e(i) ( i==0?s0.q3_vu_e:i==1?s1.q3_vu_e:i==2?s2.q3_vu_e:i==3?s3.q3_vu_e:i==4?s4.q3_vu_e:i==5?s5.q3_vu_e:i==6?s6.q3_vu_e:s7.q3_vu_e; );
 function G_q5_gg(i) ( i==0?s0.q5_gg:i==1?s1.q5_gg:i==2?s2.q5_gg:i==3?s3.q5_gg:i==4?s4.q5_gg:i==5?s5.q5_gg:i==6?s6.q5_gg:s7.q5_gg; );
 function G_q6_gg(i) ( i==0?s0.q6_gg:i==1?s1.q6_gg:i==2?s2.q6_gg:i==3?s3.q6_gg:i==4?s4.q6_gg:i==5?s5.q6_gg:i==6?s6.q6_gg:s7.q6_gg; );
@@ -3599,11 +3631,22 @@ function VU_needle(sx,cx,cy,w,h,db) local(fw,fh,y0,px,py,pr,tt,a,r0,r1,c,s) (
   gfx_line(X(sx+(px+c*r0)/2),Y(TOP+(py+s*r0)/2),X(sx+(px+c*r1)/2),Y(TOP+(py+s*r1)/2),1);
   gfx_line(X(sx+(px+c*r0)/2)+1,Y(TOP+(py+s*r0)/2),X(sx+(px+c*r1)/2)+1,Y(TOP+(py+s*r1)/2),1);
 );
-function METER(i,t,id) ( t==5 ? -G_q5_gg(i) : t==6 ? -G_q6_gg(i) : t==7 ? -G_q7_gg(i) : t==8 ? 20*log10(max(G_q8_gr(i),0.0001)) : t==10 ? 20*log10(max(G_q10_gr(i),0.0001)) : t==13 ? -max(G_q13_grl(i),G_q13_grr(i)) : t==15 ? -G_q15_gs(i) : t==16 ? -G_q16_gg(i) : t==17 ? -(0.6*G_q17_gs(i)+0.4*G_q17_gs2(i)) : -20; );
-function IND(i,t,id) ( t==2 ? ( id==1 ? G_q2_isopen(i) : !G_q2_isopen(i) ) : t==9 ? max(G_q9_ggl(i),G_q9_ggr(i))>=id : t==15 ? G_q15_gl(i)>1 : 0; );
+function VU_needle_r(sx,cx,cy,w,h,x) local(fw,fh,y0,px,py,pr,tt,a,r0,r1,c,s) (
+  // vumetro en espejo (PREAMP, 08-12): x = 0..20 de izquierda a derecha
+  fw=w-60; fh=h-60; y0=cy-fh/2; px=cx; py=y0+fh+34; pr=fh*0.98;
+  tt=(10^(min(max(-x,-20),0.8)/20)-0.1)/0.9; a=(47-94*tt-90)*$pi/180; c=cos(a); s=sin(a);
+  r0=34/max(-s,0.2)+6; r1=pr*0.93;
+  gfx_set(0,0,0,0.25); gfx_line(X(sx+(px+c*r0+5)/2),Y(TOP+(py+s*r0+4)/2),X(sx+(px+c*r1+5)/2),Y(TOP+(py+s*r1+4)/2),1);
+  gfx_set(0.07,0.06,0.05,1);
+  gfx_line(X(sx+(px+c*r0)/2),Y(TOP+(py+s*r0)/2),X(sx+(px+c*r1)/2),Y(TOP+(py+s*r1)/2),1);
+  gfx_line(X(sx+(px+c*r0)/2)+1,Y(TOP+(py+s*r0)/2),X(sx+(px+c*r1)/2)+1,Y(TOP+(py+s*r1)/2),1);
+);
+function METER(i,t,id) ( t==12 ? -12*max(0.06+0.3*slider(sbase(i)+6),min(1,G_q12_senv(i)/2.5)) : t==5 ? -G_q5_gg(i) : t==6 ? -G_q6_gg(i) : t==7 ? -G_q7_gg(i) : t==8 ? 20*log10(max(G_q8_gr(i),0.0001)) : t==10 ? 20*log10(max(G_q10_gr(i),0.0001)) : t==13 ? -max(G_q13_grl(i),G_q13_grr(i)) : t==15 ? -G_q15_gs(i) : t==16 ? -G_q16_gg(i) : t==17 ? -(0.6*G_q17_gs(i)+0.4*G_q17_gs2(i)) : -20; );
+function IND(i,t,id) ( t==2 ? ( id==1 ? G_q2_isopen(i) && G_q2_holdc(i)>=G_q2_HOLD(i) : id==3 ? G_q2_isopen(i) && G_q2_holdc(i)<G_q2_HOLD(i) : !G_q2_isopen(i) ) :
+  t==12 ? ( id==16 ? G_q12_clipc(i)>0 : G_q12_senv(i) >= (id==11 ? 0.3 : id==12 ? 0.6 : id==13 ? 1 : id==14 ? 1.6 : 2.5) ) : t==9 ? max(G_q9_ggl(i),G_q9_ggr(i))>=id : t==15 ? G_q15_gl(i)>1 : 0; );
 function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
   t==3 ? (   // PREAMP: aguja del VU (nivel que entra en la distorsion, 0 VU = -18 dBFS)
-    VU_needle(sx, 300, 350, 480, 300, 20*log10(max(G_q3_vu_e(i),0.000001))+18);
+    VU_needle_r(sx, 300, 350, 480, 300, 20*log10(max(G_q3_vu_e(i),0.000001))+18+20);   // 08-12: 0 a la izquierda, 20 a la derecha
   );
   t==14 ? (   // JIMMY: piloto junto a CHARACTER: rojo apagado en CLASSIC, naranja encendido en MODERN (solo entonces actua)
     gfx_set(0.16,0.09,0.03,1); gfx_circle(X(sx+165),Y(TOP+145),6*sc,1,1);
@@ -3611,12 +3654,38 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     : ( gfx_set(1,0.55,0.1,0.22); gfx_circle(X(sx+165),Y(TOP+145),9*sc,1,1); gfx_set(1,0.58,0.12,1); gfx_circle(X(sx+165),Y(TOP+145),3.6*sc,1,1);
         gfx_set(1,0.9,0.7,0.9); gfx_circle(X(sx+164),Y(TOP+144),1.2*sc,1,1); );
   );
-  t==2 ? (   // GATE: medidor de entrada (60 segmentos, -60..0 dB)
-    lv=20*log10(max(G_q2_lvl(i),0.000001)); n=floor(60*min(max((lv+60)/60,0),1));
-    k=0; loop(60, y=1080-k*(830/60);
-      k<46 ? gfx_set(0.24,0.86,0.31,1) : k<54 ? gfx_set(0.94,0.78,0.16,1) : gfx_set(0.92,0.2,0.16,1);
+  t==2 ? (   // GATE (08-12): medidor de entrada y de GR (48 segmentos, 0..-60 dB) y lecturas THR / GR
+    lv=20*log10(max(G_q2_lvl(i),0.000001)); n=floor(48*min(max((lv+60)/60,0),1));
+    k=0; loop(48, y=820-k*(560/48);
+      k<36 ? gfx_set(0.24,0.86,0.31,1) : k<43 ? gfx_set(0.94,0.78,0.16,1) : gfx_set(0.92,0.2,0.16,1);
       k>=n ? gfx_a=0.16;
-      gfx_rect(X(sx+34),Y(TOP+(y-830/60+3)/2),(46/2)*sc,(830/60-4)/2*sc); k+=1;);
+      gfx_rect(X(sx+34),Y(TOP+(y-560/48+3)/2),(46/2)*sc,(560/48-4)/2*sc); k+=1;);
+    c=min(-20*log10(max(G_q2_g(i),0.000001)),60); n=floor(48*c/60+0.5);
+    k=0; loop(48, y=260+k*(560/48);
+      k<n ? gfx_set(1,0.59,0.16,1) : gfx_set(0.16,0.09,0.03,1);
+      gfx_rect(X(sx+124),Y(TOP+y/2),(28/2)*sc,(560/48-3)/2*sc); k+=1;);
+    gfx_setfont(1,"Arial",max(7,11*sc),'b'); gfx_set(1,0.75,0.31,1);
+    sprintf(#gt,"THR %.1f",pu(sbase(i),2,0)); gfx_measurestr(#gt,lv,yy); gfx_x=X(sx+61.5)-lv/2; gfx_y=Y(TOP+437)-yy/2; gfx_drawstr(#gt);
+    sprintf(#gt,"GR %d",-floor(c+0.5)); gfx_measurestr(#gt,lv,yy); gfx_x=X(sx+131)-lv/2; gfx_y=Y(TOP+437)-yy/2; gfx_drawstr(#gt);
+  );
+  t==13 ? (   // DE-ESSER (08-12): barra de reduccion 0..12 dB con numero y marca de FREQ en la regla
+    c=max(G_q13_grl(i),G_q13_grr(i)); n=floor(min(c,12)+0.5);
+    k=0; loop(12, y=250+k*(306/12);
+      k<n ? gfx_set(1,0.67,0.2,1) : gfx_set(0.17,0.12,0.05,1);
+      gfx_rect(X(sx+(y+2)/2),Y(TOP+140),((306/12-4)/2)*sc,14*sc); k+=1;);
+    gfx_setfont(1,"Arial",max(7,11*sc),'b'); gfx_set(1,0.75,0.31,1);
+    sprintf(#gt,"-%d",floor(c+0.5)); gfx_measurestr(#gt,lv,yy); gfx_x=X(sx+202)-lv/2; gfx_y=Y(TOP+191)-yy/2; gfx_drawstr(#gt);
+    lv=pu(sbase(i),13,3); y=80+log(max(lv,1500)/1500)/log(8)*440;
+    gfx_set(0.77,0.62,0.29,1); gfx_triangle(X(sx+(y-12)/2),Y(TOP+253),X(sx+(y+12)/2),Y(TOP+253),X(sx+y/2),Y(TOP+263));
+    gfx_set(0.94,0.92,0.86,1); gfx_setfont(1,"Arial",max(7,10*sc));
+    sprintf(#gt,"%.1fk",lv/1000); gfx_measurestr(#gt,c,yy); gfx_x=X(sx+y/2)-c/2; gfx_y=Y(TOP+245)-yy; gfx_drawstr(#gt);
+  );
+  t==12 ? (   // DRIVE (08-12): lectura de la banda de FREQ (FULL = todo el espectro)
+    lv=pu(sbase(i),12,5)/100; gfx_setfont(1,"Arial",max(7,11*sc),'b'); gfx_set(1,0.75,0.31,1);
+    lv<0.1 ? strcpy(#gt,"FULL") : (
+      c= lv<=0.2 ? 100 : lv<=0.4 ? 100*3^((lv-0.2)/0.2) : lv<=0.6 ? 300*(10/3)^((lv-0.4)/0.2) : lv<=0.8 ? 1000*3^((lv-0.6)/0.2) : 3000*(8/3)^((lv-0.8)/0.2);
+      c<1000 ? sprintf(#gt,"%d Hz",floor(c+0.5)) : sprintf(#gt,"%.1f kHz",c/1000); );
+    gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
 function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png"); );
@@ -3724,6 +3793,8 @@ INITOK=1;
 file_mem(0,URK,8*256); file_mem(0,URKF,8); file_mem(0,UMD,16*256); file_mem(0,UMDF,128);
 file_avail(0)!=0 ? file_var(0,cpu_nc);   // modo de la pantalla: 0 sin elegir, -1 CORE, >0 hilos del PC
 file_avail(0)!=0 ? ( zsi=0; loop(NS+1, file_string(0, zsi<NS ? PNM+zsi : 910); zsi+=1;); );
+// 08-12-2026: marca de version. Si una sesion antigua no la trae, sus DRIVE se ponen con FREQ = FULL (suenan como antes)
+file_avail(0)<0 ? ( drvver=1; file_var(0,drvver); ) : file_avail(0)>0 ? file_var(0,drvver) : drvneed=1;
 
 @slider
 !SMI ? ( zbi=0; loop(8, sm_snap(zbi); zbi+=1;); SMI=1; );
@@ -3731,6 +3802,7 @@ setup_all();
 
 @block
 cpu_t0=time_precise(); cpu_n=0;
+drvneed ? ( zbi=0; loop(NS, (slider(sbase(zbi))|0)==12 ? ( slider(sbase(zbi)+5+5)=0; aut(sbase(zbi)+5+5); ); zbi+=1;); drvneed=0; );
 gfx_dirty ? ( gfx_dirty=0; setup_all(); );
 ksr!=srate ? (
   ksr=srate; zbi=0; loop(8, S_inval(zbi); zbi+=1;); setup_all();
@@ -3973,7 +4045,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.3",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.3"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.6",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.6"); gfx_set(1,1,1,1);
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
 // (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
@@ -4048,7 +4120,9 @@ sbov>0 ? (
                    slider(hov)=(ggiv-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]); aut(hov); gfx_dirty=1; ) :
       hkind==6 ? ( ggst=PSTEP[ggt*32+ggpk]; ggn=floor((PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk])/max(ggst,1)+0.5);
                    slider(hov)= slider(hov)>=1-0.5/max(ggn,1) ? 0 : min(1,slider(hov)+1/max(ggn,1)); aut(hov); gfx_dirty=1; ) :
-      hkind==2 && ggt==14 && ggpk==17 ? ( slider(sbase(hslot)+5+16)>=0.5 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; ); ) :   // JIMMY CHARACTER: solo en MODERN; arrastrar o clic
+      hkind==2 && ggt==14 && ggpk==17 ? ( slider(sbase(hslot)+5+16)>=0.5 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/3; ); ) :   // JIMMY CHARACTER: solo en MODERN; arrastrar o clic
+      hkind==2 && ggt==3 && ggpk==0 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/5; ) :   // PREAMP CONSOLE: 6 pasos; arrastrar arriba/abajo o clic
+      hkind==2 && ggt==12 && ggpk==0 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/4; ) :   // DRIVE MODE: 5 pasos; arrastrar arriba/abajo o clic
       hkind==2 ? ( ggst=PSTEP[ggt*32+ggpk]; ggn=floor((PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk])/max(ggst,1)+0.5);
                    slider(hov)= slider(hov)>=1-0.5/max(ggn,1) ? 0 : min(1,slider(hov)+1/max(ggn,1)); aut(hov); gfx_dirty=1; ) :
       (ggtnow-lastclick<0.35 && hov==lasthov) ? ( slider(hov)=PDEF[ggt*32+ggpk]; aut(hov);
@@ -4114,12 +4188,12 @@ sbov>0 ? (
     dragkind==3 ? ( ggt=slider(sbase(dragslot))|0; ggpk=dragk-sbase(dragslot)-5;
       ggu=pu(sbase(dragslot),ggt,ggpk)+ggd/((dragEP[9]-dragEP[3])/2*sc)*(dragEP[11]-dragEP[10])*((mouse_cap&8)?0.1:1);
       slider(dragk)=max(0,min(1,(ggu-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]))); )
-    : dragkind==12 ? ( dacc+=ggd; abs(dacc)>=18*sc ? ( slider(dragk)=max(0,min(1,slider(dragk)+(dacc>0?1:-1)/3)); dacc=0; dmov=1; ); dtot+=abs(ggd); dtot>4 ? dmov=1; )
+    : dragkind==12 ? ( dacc+=ggd; abs(dacc)>=18*sc ? ( slider(dragk)=max(0,min(1,slider(dragk)+(dacc>0?1:-1)*dstep)); dacc=0; dmov=1; ); dtot+=abs(ggd); dtot>4 ? dmov=1; )
     : dragkind==9 ? K9set(sbase(dragslot),dragEP,K9u(sbase(dragslot),dragEP)+ggd/250*((mouse_cap&8)?0.1:1))
     : slider(dragk)=max(0,min(1,(slider(dragk)^(1/dragEP[8])+ggd/250*((mouse_cap&8)?0.1:1))^dragEP[8]));
     aut(dragk); gfx_dirty=1;
   );
-) : ( dragk>0 && dragkind==12 && !dmov ? ( slider(dragk)= slider(dragk)>=0.84 ? 0 : min(1,slider(dragk)+1/3); aut(dragk); gfx_dirty=1; );
+) : ( dragk>0 && dragkind==12 && !dmov ? ( slider(dragk)= slider(dragk)>=1-dstep/2 ? 0 : min(1,slider(dragk)+dstep); aut(dragk); gfx_dirty=1; );
        drag=0; dragk=-1; );
 // ayuda de presets: dibujo (encima de todo)
 PHELP ? (
