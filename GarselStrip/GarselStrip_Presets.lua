@@ -1,12 +1,16 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 1.2
+-- @version 1.3
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
---   Presets en: <REAPER>/Effects/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
+--   Presets del usuario en: <REAPER>/Effects/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
+--   Ediciones de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Effects/GarselStrip/editions/<MODULO>/<edicion>/<nombre>.gsp
+--   Las ediciones son de solo lectura: Save siempre guarda en presets/, nunca en editions/.
 
 local PB, MNU = 70000, 80000
 local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER"}
 local ROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/presets"
+local EDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/editions"   -- solo lectura (lo gestiona ReaPack)
+local EDLABEL = "GARSEL EDICIONES"
 local SEP = package.config:sub(1,1)
 reaper.gmem_attach("GarselStrip")
 
@@ -71,8 +75,12 @@ end
 local function refresh()
   for k, nm in pairs(NAMES) do
     local p = ROOT .. "/" .. nm; local items = {}
+    -- primero las ediciones (submenu aparte); luego los presets del usuario
+    local ep = EDROOT .. "/" .. nm
+    local e = build(ep, 1, items)   -- nil si no hay ediciones (o la carpeta no existe)
     local m = reaper.file_exists(p) and build(p, 0, items) or nil
     if not m then mkdirs(p) end
+    if e then m = ">" .. EDLABEL .. "|" .. e .. (m and ("|" .. m) or "") end
     ITEMS[k] = items; put_str(MNU + k * 6000, m or "")
   end
 end

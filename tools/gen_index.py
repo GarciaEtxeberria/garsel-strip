@@ -4,6 +4,7 @@ Incluye todo lo que haya en GarselStrip/ (el jsfx y sus data/img/IR); el .lua va
 "Garsel Tools/" se publica como un solo paquete (ver mas abajo)."""
 import os, sys, datetime, re, urllib.parse
 import xml.dom.minidom
+from xml.sax.saxutils import escape
 
 C, VER, CL = sys.argv[1], sys.argv[2], sys.argv[3]
 SVER = sys.argv[4] if len(sys.argv) > 4 else "1.1"
@@ -20,7 +21,8 @@ for r, _, fs in os.walk(PK):
         if p not in ("GarselStrip.jsfx", "GarselStrip_Presets.lua"): files.append(p)
 files.sort()
 src = [f'        <source file="GarselStrip.jsfx">{base}GarselStrip.jsfx</source>']
-src += [f'        <source file="{p}">{base}{p}</source>' for p in files]
+# las rutas pueden llevar espacios o acentos (ediciones de presets): URL codificada y atributo escapado
+src += [f'        <source file="{escape(p, {chr(34): "&quot;"})}">{base}{urllib.parse.quote(p)}</source>' for p in files]
 NL = "\n"
 
 TD = os.path.join(ROOT, "Garsel Tools")

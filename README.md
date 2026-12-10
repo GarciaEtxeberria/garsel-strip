@@ -31,7 +31,14 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 ## Presets
 
-Los presets de usuario se guardan en `<REAPER>/Effects/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`).
+- **Tus presets**: se guardan con *Save* en `<REAPER>/Effects/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`). ReaPack nunca toca esta carpeta.
+- **Ediciones de Garsel Audio**: salen en el menú de presets dentro de **GARSEL EDICIONES** y llegan solas con *Synchronize packages*. Son de solo lectura: si cambias una y le das a *Save* (con el mismo nombre o con otro), se guarda como preset tuyo y la edición queda igual.
+
+### Publicar una edición (para el autor)
+
+1. En el plugin, guarda los presets con *Save* en una carpeta con el nombre de la edición (p. ej. `Pop Punk`).
+2. Copia esa carpeta de `presets/<MÓDULO>/` a `GarselStrip/editions/<MÓDULO>/` en este repo (mismo nombre de módulo).
+3. Commit + push, `python3 tools/gen_index.py <hash> <versión nueva> "<changelog>" <versión Presets.lua> "<changelog Presets.lua>"`, commit + push del `index.xml`. La versión del plugin tiene que subir para que *Synchronize* traiga los archivos.
 
 ## Contenido
 
@@ -39,6 +46,7 @@ Los presets de usuario se guardan en `<REAPER>/Effects/GarselStrip/presets/<MÓD
 - `GarselStrip/data/`: constantes (se cargan al abrir)
 - `GarselStrip/img/`: caras de los módulos y del rack
 - `GarselStrip/IR/`: respuestas de impulso del CABINET de JIMMY BASS
+- `GarselStrip/editions/`: ediciones de presets de Garsel Audio (solo lectura)
 - `GarselStrip/GarselStrip_Presets.lua`: gestor de presets
 - `Garsel Tools/`: scripts de utilidad para REAPER
 
