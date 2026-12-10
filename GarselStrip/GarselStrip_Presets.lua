@@ -1,6 +1,6 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 1.4
+-- @version 1.5
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Effects/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 --   Ediciones de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Effects/GarselStrip/editions/<MODULO>/<edicion>/<nombre>.gsp
@@ -10,7 +10,7 @@ local PB, MNU = 70000, 80000
 local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER"}
 local ROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/presets"
 local EDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/editions"   -- solo lectura (lo gestiona ReaPack)
-local EDLABEL = "GARSEL EDITIONS"
+local EDLABEL = "SIGNATURE"
 local SEP = package.config:sub(1,1)
 reaper.gmem_attach("GarselStrip")
 
