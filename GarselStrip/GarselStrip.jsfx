@@ -589,19 +589,27 @@ strcpy(418,"Default|>TRIM|TRIM - -6 dB|TRIM - -3 dB|TRIM - +3 dB|<TRIM - +6 dB|>
 strcpy(361,"VOX - Brit Presence");
 strcpy(362,"VOX - American Bite");
 strcpy(363,"VOX - Scream Cut");
-strcpy(364,"BGV - Tuck Behind");
-strcpy(365,"KICK - API Punch");
-strcpy(366,"KICK - Neve Thump");
-strcpy(367,"SNARE - Crack");
-strcpy(368,"SNARE - Fat Body");
-strcpy(369,"BASS - Warm Growl");
-strcpy(370,"BASS - Pick Clank");
-strcpy(371,"GTR - Pop Punk Wall");
-strcpy(372,"GTR - Metal Tight");
-strcpy(373,"GTR - Emo Clean Sparkle");
-strcpy(374,"DRUM BUS - Console");
-strcpy(375,"MIX BUS - Color");
-strcpy(419,"Default|>VOX|VOX - Brit Presence|VOX - American Bite|<VOX - Scream Cut|>BGV|<BGV - Tuck Behind|>KICK|KICK - API Punch|<KICK - Neve Thump|>SNARE|SNARE - Crack|<SNARE - Fat Body|>BASS|BASS - Warm Growl|<BASS - Pick Clank|>GTR|GTR - Pop Punk Wall|GTR - Metal Tight|<GTR - Emo Clean Sparkle|>DRUM BUS|<DRUM BUS - Console|>MIX BUS|<MIX BUS - Color");
+strcpy(364,"VOX - Subtle Neve Air");
+strcpy(365,"BGV - Tuck Behind");
+strcpy(366,"KICK - API Punch");
+strcpy(367,"KICK - Neve Thump");
+strcpy(368,"KICK - Subtle API Thump");
+strcpy(369,"KICK - Subtle Metal Click");
+strcpy(370,"SNARE - Crack");
+strcpy(371,"SNARE - Fat Body");
+strcpy(372,"SNARE - Subtle API Crack");
+strcpy(373,"BASS - Warm Growl");
+strcpy(374,"BASS - Pick Clank");
+strcpy(375,"BASS - Subtle Neve Weight");
+strcpy(376,"GTR - Pop Punk Wall");
+strcpy(377,"GTR - Metal Tight");
+strcpy(378,"GTR - Emo Clean Sparkle");
+strcpy(379,"GTR - Subtle API Bite");
+strcpy(380,"GTR - Subtle Metal Tight");
+strcpy(381,"GTR - Subtle Lead Presence");
+strcpy(382,"DRUM BUS - Console");
+strcpy(383,"MIX BUS - Color");
+strcpy(419,"Default|>VOX|VOX - Brit Presence|VOX - American Bite|VOX - Scream Cut|<VOX - Subtle Neve Air|>BGV|<BGV - Tuck Behind|>KICK|KICK - API Punch|KICK - Neve Thump|KICK - Subtle API Thump|<KICK - Subtle Metal Click|>SNARE|SNARE - Crack|SNARE - Fat Body|<SNARE - Subtle API Crack|>BASS|BASS - Warm Growl|BASS - Pick Clank|<BASS - Subtle Neve Weight|>GTR|GTR - Pop Punk Wall|GTR - Metal Tight|GTR - Emo Clean Sparkle|GTR - Subtle API Bite|GTR - Subtle Metal Tight|<GTR - Subtle Lead Presence|>DRUM BUS|<DRUM BUS - Console|>MIX BUS|<MIX BUS - Color");
 RPN=21; strcpy(51,"Default");
 RPT=5300000; RPO=5309000; memset(RPT,0,200); memset(RPO,-1,100);
 strcpy(52,"DRUMS - Kick Pop Punk");
@@ -4363,7 +4371,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.9",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.9"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.10",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.10"); gfx_set(1,1,1,1);
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
 // (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
