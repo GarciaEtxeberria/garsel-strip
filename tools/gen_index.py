@@ -73,7 +73,7 @@ x = f'''<?xml version="1.0" encoding="utf-8"?>
   <category name="GarselStrip">
     <reapack name="GarselStrip.jsfx" type="effect" desc="Garsel Strip">
       <metadata>
-        <description><![CDATA[Rack de channel strip serie 500: 8 ranuras, 18 modulos. Uso educativo, sin uso comercial.]]></description>
+        <description><![CDATA[Rack de channel strip serie 500: 8 ranuras, 19 modulos. Uso educativo, sin uso comercial.]]></description>
       </metadata>
       <version name="{VER}" author="Garsel Audio" time="{now}">
         <changelog><![CDATA[{CL}]]></changelog>

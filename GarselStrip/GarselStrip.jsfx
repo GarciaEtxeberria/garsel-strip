@@ -281,6 +281,7 @@ filename:24,data/RPT.txt
 filename:25,data/q11_mem.txt
 filename:26,data/q3_mem.txt
 filename:27,data/q4_mem.txt
+filename:28,data/q19_mem.txt
 in_pin:left input
 in_pin:right input
 out_pin:left output
@@ -585,6 +586,22 @@ strcpy(356,"TRIM - +6 dB");
 strcpy(357,"POLARITY - Flip");
 gs_load(16,MPR);
 strcpy(418,"Default|>TRIM|TRIM - -6 dB|TRIM - -3 dB|TRIM - +3 dB|<TRIM - +6 dB|>POLARITY|<POLARITY - Flip");
+strcpy(361,"VOX - Brit Presence");
+strcpy(362,"VOX - American Bite");
+strcpy(363,"VOX - Scream Cut");
+strcpy(364,"BGV - Tuck Behind");
+strcpy(365,"KICK - API Punch");
+strcpy(366,"KICK - Neve Thump");
+strcpy(367,"SNARE - Crack");
+strcpy(368,"SNARE - Fat Body");
+strcpy(369,"BASS - Warm Growl");
+strcpy(370,"BASS - Pick Clank");
+strcpy(371,"GTR - Pop Punk Wall");
+strcpy(372,"GTR - Metal Tight");
+strcpy(373,"GTR - Emo Clean Sparkle");
+strcpy(374,"DRUM BUS - Console");
+strcpy(375,"MIX BUS - Color");
+strcpy(419,"Default|>VOX|VOX - Brit Presence|VOX - American Bite|<VOX - Scream Cut|>BGV|<BGV - Tuck Behind|>KICK|KICK - API Punch|<KICK - Neve Thump|>SNARE|SNARE - Crack|<SNARE - Fat Body|>BASS|BASS - Warm Growl|<BASS - Pick Clank|>GTR|GTR - Pop Punk Wall|GTR - Metal Tight|<GTR - Emo Clean Sparkle|>DRUM BUS|<DRUM BUS - Console|>MIX BUS|<MIX BUS - Color");
 RPN=21; strcpy(51,"Default");
 RPT=5300000; RPO=5309000; memset(RPT,0,200); memset(RPO,-1,100);
 strcpy(52,"DRUMS - Kick Pop Punk");
@@ -3603,10 +3620,135 @@ function q18_run() (
 this.q18_gcur+=this.q18_gstep;
 xl*=this.q18_gcur; xr*=this.q18_gcur;
 );
-function mod_init() ( this.typ==2 ? this.q2_init() : this.typ==3 ? this.q3_init() : this.typ==4 ? this.q4_init() : this.typ==5 ? this.q5_init() : this.typ==6 ? this.q6_init() : this.typ==7 ? this.q7_init() : this.typ==8 ? this.q8_init() : this.typ==9 ? this.q9_init() : this.typ==10 ? this.q10_init() : this.typ==11 ? this.q11_init() : this.typ==12 ? this.q12_init() : this.typ==13 ? this.q13_init() : this.typ==14 ? this.q14_init() : this.typ==15 ? this.q15_init() : this.typ==16 ? this.q16_init() : this.typ==17 ? this.q17_init() : this.typ==18 ? this.q18_init(); );
-function mod_setup(b) ( this.typ==1 ? this.smk_setup(b) : this.typ==2 ? this.q2_setup(b) : this.typ==3 ? this.q3_setup(b) : this.typ==4 ? this.q4_setup(b) : this.typ==5 ? this.q5_setup(b) : this.typ==6 ? this.q6_setup(b) : this.typ==7 ? this.q7_setup(b) : this.typ==8 ? this.q8_setup(b) : this.typ==9 ? this.q9_setup(b) : this.typ==10 ? this.q10_setup(b) : this.typ==11 ? this.q11_setup(b) : this.typ==12 ? this.q12_setup(b) : this.typ==13 ? this.q13_setup(b) : this.typ==14 ? this.q14_setup(b) : this.typ==15 ? this.q15_setup(b) : this.typ==16 ? this.q16_setup(b) : this.typ==17 ? this.q17_setup(b) : this.typ==18 ? this.q18_setup(b); );
-function mod_block() ( this.typ==2 ? this.q2_block() : this.typ==3 ? this.q3_block() : this.typ==4 ? this.q4_block() : this.typ==5 ? this.q5_block() : this.typ==6 ? this.q6_block() : this.typ==7 ? this.q7_block() : this.typ==8 ? this.q8_block() : this.typ==9 ? this.q9_block() : this.typ==10 ? this.q10_block() : this.typ==11 ? this.q11_block() : this.typ==12 ? this.q12_block() : this.typ==13 ? this.q13_block() : this.typ==14 ? this.q14_block() : this.typ==15 ? this.q15_block() : this.typ==16 ? this.q16_block() : this.typ==17 ? this.q17_block() : this.typ==18 ? this.q18_block(); );
-function mod_run() ( this.typ==1 ? this.smk_run() : this.typ==2 ? this.q2_run() : this.typ==3 ? this.q3_run() : this.typ==4 ? this.q4_run() : this.typ==5 ? this.q5_run() : this.typ==6 ? this.q6_run() : this.typ==7 ? this.q7_run() : this.typ==8 ? this.q8_run() : this.typ==9 ? this.q9_run() : this.typ==10 ? this.q10_run() : this.typ==11 ? this.q11_run() : this.typ==12 ? this.q12_run() : this.typ==13 ? this.q13_run() : this.typ==14 ? this.q14_run() : this.typ==15 ? this.q15_run() : this.typ==16 ? this.q16_run() : this.typ==17 ? this.q17_run() : this.typ==18 ? this.q18_run(); );
+// ===== modulo tipo 19: NEVAPI v1 (12-12-2026) - clon medido del BLENDEQ (Analog Obsession) =====
+// 4 bandas con dos circuitos por banda en paralelo: N (britanico) y A (americano); BLEND mezcla las dos salidas
+// (medido: la mezcla es la suma lineal exacta de las dos ramas). Mid 1 y Mid 2 son el mismo circuito.
+// Cada rama = 2 biquads cuyos parametros siguen la ganancia con polinomios ajustados a 470 renders del original
+// (error < 0,1 dB en los puntos medidos). HPF/LPF 2o orden Q 0,8 antes del previo; INPUT = previo N <- 50/50 -> A
+// (tablas de transferencia medidas cada 5 %), TRIM empuja el previo, OUTPUT y MIX lineales. Previo a 2x.
+// P: 0 LOW FREQ | 1 LOW GAIN | 2 LOW BLEND | 3 MID1 FREQ | 4 MID1 GAIN | 5 MID1 BLEND | 6 MID2 FREQ | 7 MID2 GAIN
+//    8 MID2 BLEND | 9 HIGH FREQ | 10 HIGH GAIN | 11 HIGH BLEND | 12 HPF Hz | 13 LPF Hz | 14 INPUT | 15 TRIM dB
+//    16 OUTPUT dB | 17 LINK | 18 MIX %
+function q19_rbj(p,t,f,q,g) local(A,w,c,s,al,sq,b0,b1,b2,a0,a1,a2)
+(
+  f=min(f,srate*0.49); q=max(q,0.05); A=10^(g/40); w=2*$pi*f/srate; c=cos(w); s=sin(w); al=s/(2*q);
+  t==0 ? ( b0=1+al*A; b1=-2*c; b2=1-al*A; a0=1+al/A; a1=-2*c; a2=1-al/A; ) :
+  t==1 ? ( sq=2*sqrt(A)*al; b0=A*((A+1)-(A-1)*c+sq); b1=2*A*((A-1)-(A+1)*c); b2=A*((A+1)-(A-1)*c-sq); a0=(A+1)+(A-1)*c+sq; a1=-2*((A-1)+(A+1)*c); a2=(A+1)+(A-1)*c-sq; ) :
+  t==2 ? ( sq=2*sqrt(A)*al; b0=A*((A+1)+(A-1)*c+sq); b1=-2*A*((A-1)+(A+1)*c); b2=A*((A+1)+(A-1)*c-sq); a0=(A+1)-(A-1)*c+sq; a1=2*((A-1)-(A+1)*c); a2=(A+1)-(A-1)*c-sq; ) :
+  t==3 ? ( b0=(1+c)/2; b1=-(1+c); b2=(1+c)/2; a0=1+al; a1=-2*c; a2=1-al; ) :
+         ( b0=(1-c)/2; b1=1-c; b2=(1-c)/2; a0=1+al; a1=-2*c; a2=1-al; );
+  p[0]=b0/a0; p[1]=b1/a0; p[2]=b2/a0; p[3]=a1/a0; p[4]=a2/a0;
+);
+function q19_bq(x,p,s) local(y)
+( y=p[0]*x+s[0]; s[0]=p[1]*x-p[3]*y+s[1]; s[1]=p[2]*x-p[4]*y; y; );
+// ganancia del mando -> ganancia efectiva (ley del potenciometro medida, tramos lineales)
+function q19_remap(b,m,g) local(t,k,x0,x1)
+(
+  t=this.q19_mem+2200+(b*2+m)*11; k=0;
+  while(k<9 && g>this.q19_mem[2300+k+1]) (k+=1);
+  x0=this.q19_mem[2300+k]; x1=this.q19_mem[2300+k+1];
+  t[k]+(t[k+1]-t[k])*(g-x0)/(x1-x0);
+);
+// coeficientes de una rama (banda b, frecuencia fi, modo m) para la ganancia g -> 2 biquads en p
+function q19_branch(p,b,fi,m,g) local(PB,u,sg,nt,k,lf,lq,gg,t0,t1,j)
+(
+  g=this.q19_remap(b==2?2:b==0?0:1,m,g);
+  u=abs(g)/18; sg=g>0?1:-1; nt= g>0 ? 3 : 2;
+  PB=this.q19_mem+1000+((b*6+fi)*2+m)*32+(g>0?0:18);
+  t0= b==0 ? 1 : b==1 ? 0 : 2;  t1= b==0 ? 0 : b==1 ? 2 : 0;
+  j=0; loop(2,
+    k=j*3*nt;
+    lf= nt==3 ? PB[k]+PB[k+1]*u+PB[k+2]*u*u : PB[k]+PB[k+1]*u;
+    lq= nt==3 ? PB[k+3]+PB[k+4]*u+PB[k+5]*u*u : PB[k+2]+PB[k+3]*u;
+    gg= nt==3 ? PB[k+6]*u+PB[k+7]*u*u+PB[k+8]*u*u*u : PB[k+4]*u+PB[k+5]*u*u;
+    this.q19_rbj(p+j*5, j==0?t0:t1, exp(lf), exp(lq), sg*gg);
+    j+=1;);
+);
+function q19_recalc() local(b,fi,g,bl,lk,i,n,a)
+(
+  lk=this.zs18>0.5;
+  b=0; loop(4,
+    i= b==0 ? 0 : b==1 ? 3 : b==2 ? 6 : 9;
+    fi=pu(this.q19_sb,19,i); g=pu(this.q19_sb,19,i+1); bl= lk ? pu(this.q19_sb,19,2)/100 : pu(this.q19_sb,19,i+2)/100;
+    this.q19_on[b]= abs(g)>0.01; this.q19_bl[b]=bl;
+    this.q19_on[b] ? (
+      bl<1 ? this.q19_branch(this.q19_C+b*20,    b==3?2:b==0?0:1, fi, 0, g);
+      bl>0 ? this.q19_branch(this.q19_C+b*20+10, b==3?2:b==0?0:1, fi, 1, g);
+    );
+    b+=1;);
+  // filtros (medidos: HPF f = Hz - 18,5 ; LPF f = Hz ; los dos de 2o orden con Q 0,8)
+  this.q19_rbj(this.q19_F,3,max(this.zs13-18.5,1),0.8,0);
+  this.q19_rbj(this.q19_F+5,4,this.zs14,0.8,0);
+  // previo: tablas medidas Input (cada 5 % con Trim 0; cada 10 % con los demas, intermedias interpoladas) x Trim (-24,-12,0,12,24 dB), interpolacion bilineal
+  this.q19_ia=min(19,floor(this.zs15/5)); this.q19_iw=(this.zs15-this.q19_ia*5)/5;
+  this.q19_it=min(3,floor((this.zs16+24)/12)); this.q19_tw=(this.zs16+24-this.q19_it*12)/12;
+  // compensacion de nivel del previo (Input/Trim): que cambiar de N a A o subir el Trim no cambie el volumen (decision de la serie, el original si cambia)
+  n=this.q19_mem+31000+this.q19_it*21+this.q19_ia; a=n[0]+(n[1]-n[0])*this.q19_iw; n+=21; a+=(n[0]+(n[1]-n[0])*this.q19_iw-a)*this.q19_tw;
+  this.q19_outg=10^(this.zs17/20)*a; this.q19_mixw=this.zs19/100;
+);
+function q19_tab(n,v) local(T,k,fr)
+(
+  T=this.q19_mem+3000+n*201;
+  v>=1 ? T[200]+(v-1)*this.q19_mem[30000+n] : v<=-1 ? T[0]+(v+1)*this.q19_mem[30200+n] : (
+    k=(v+1)*100; fr=k-floor(k); k=floor(k); T[k]+(T[k+1]-T[k])*fr; );
+);
+function q19_amp(x) local(n,a,b)
+(
+  n=this.q19_it*21+this.q19_ia;
+  a=this.q19_tab(n,x); this.q19_iw>0 ? a+=(this.q19_tab(n+1,x)-a)*this.q19_iw;
+  this.q19_tw>0 ? ( b=this.q19_tab(n+21,x); this.q19_iw>0 ? b+=(this.q19_tab(n+22,x)-b)*this.q19_iw; a+=(b-a)*this.q19_tw; );
+  a;
+);
+function q19_init() (
+  this.q19_mem=this.MB+10000;
+  gs_load(28,this.q19_mem);
+  this.q19_C=this.MB+1000; this.q19_S=this.MB+1200; this.q19_F=this.MB+1400; this.q19_FS=this.MB+1420; this.q19_on=this.MB+1450; this.q19_bl=this.MB+1460;
+  this.q19_UPL=this.MB+2000; this.q19_UPR=this.MB+2100; this.q19_DNL=this.MB+2200; this.q19_DNR=this.MB+2400;
+  this.q19_DLL=this.MB+2600; this.q19_DLR=this.MB+2700;
+  memset(this.MB+1000,0,1800);
+  this.lat=31;
+);
+function q19_setup(b) (
+  this.q19_sb=b;
+  this.zs13=pu(b,19,12); this.zs14=pu(b,19,13); this.zs15=pu(b,19,14); this.zs16=pu(b,19,15);
+  this.zs17=pu(b,19,16); this.zs18=pu(b,19,17); this.zs19=pu(b,19,18);
+  // LINK: las cuatro perillas BLEND siguen al BLEND de LOW (como en el original)
+  this.zs18>0.5 ? ( slider(b+5+5)!=slider(b+5+2) ? ( slider(b+5+5)=slider(b+5+2); sliderchange(slider(b+5+5)); );
+                    slider(b+5+8)!=slider(b+5+2) ? ( slider(b+5+8)=slider(b+5+2); sliderchange(slider(b+5+8)); );
+                    slider(b+5+11)!=slider(b+5+2) ? ( slider(b+5+11)=slider(b+5+2); sliderchange(slider(b+5+11)); ); );
+  this.q19_recalc();
+);
+function q19_block() ( 0 );
+function q19_band(x,b,ch) local(c,s,yn,ya,bl)
+(
+  c=this.q19_C+b*20; s=this.q19_S+b*16+ch*8; bl=this.q19_bl[b];
+  bl<1 ? ( yn=this.q19_bq(this.q19_bq(x,c,s),c+5,s+2); );
+  bl>0 ? ( ya=this.q19_bq(this.q19_bq(x,c+10,s+4),c+15,s+6); );
+  bl<=0 ? yn : bl>=1 ? ya : yn+(ya-yn)*bl;
+);
+function q19_run() local(x0,x1) (
+  this.q19_dl=xl; this.q19_dr=xr;
+  xl=this.q19_bq(this.q19_bq(xl,this.q19_F,this.q19_FS),this.q19_F+5,this.q19_FS+2);
+  xr=this.q19_bq(this.q19_bq(xr,this.q19_F,this.q19_FS+4),this.q19_F+5,this.q19_FS+6);
+  this.q19_on[0] ? ( xl=this.q19_band(xl,0,0); xr=this.q19_band(xr,0,1); );
+  this.q19_on[1] ? ( xl=this.q19_band(xl,1,0); xr=this.q19_band(xr,1,1); );
+  this.q19_on[2] ? ( xl=this.q19_band(xl,2,0); xr=this.q19_band(xr,2,1); );
+  this.q19_on[3] ? ( xl=this.q19_band(xl,3,0); xr=this.q19_band(xr,3,1); );
+  // previo a 2x (mismos filtros de media banda que RUPERT)
+  x0=this.q11_hb_up(xl,this.q19_UPL); x1=this.q11_hb_b;
+  xl=this.q11_hb_dn(this.q19_amp(x0),this.q19_amp(x1),this.q19_DNL);
+  x0=this.q11_hb_up(xr,this.q19_UPR); x1=this.q11_hb_b;
+  xr=this.q11_hb_dn(this.q19_amp(x0),this.q19_amp(x1),this.q19_DNR);
+  this.q19_dl=this.q11_dly(this.q19_dl,this.q19_DLL); this.q19_dr=this.q11_dly(this.q19_dr,this.q19_DLR);
+  // recorte duro a la salida (medido: el original recorta a 0 dBFS de su escala = 1,0595 aqui por la normalizacion de nivel)
+  xl=max(-1.0595,min(1.0595,xl*this.q19_outg)); xr=max(-1.0595,min(1.0595,xr*this.q19_outg));
+  xl=(this.q19_dl+(xl-this.q19_dl)*this.q19_mixw);
+  xr=(this.q19_dr+(xr-this.q19_dr)*this.q19_mixw);
+);
+function mod_init() ( this.typ==2 ? this.q2_init() : this.typ==3 ? this.q3_init() : this.typ==4 ? this.q4_init() : this.typ==5 ? this.q5_init() : this.typ==6 ? this.q6_init() : this.typ==7 ? this.q7_init() : this.typ==8 ? this.q8_init() : this.typ==9 ? this.q9_init() : this.typ==10 ? this.q10_init() : this.typ==11 ? this.q11_init() : this.typ==12 ? this.q12_init() : this.typ==13 ? this.q13_init() : this.typ==14 ? this.q14_init() : this.typ==15 ? this.q15_init() : this.typ==16 ? this.q16_init() : this.typ==17 ? this.q17_init() : this.typ==18 ? this.q18_init() : this.typ==19 ? this.q19_init(); );
+function mod_setup(b) ( this.typ==1 ? this.smk_setup(b) : this.typ==2 ? this.q2_setup(b) : this.typ==3 ? this.q3_setup(b) : this.typ==4 ? this.q4_setup(b) : this.typ==5 ? this.q5_setup(b) : this.typ==6 ? this.q6_setup(b) : this.typ==7 ? this.q7_setup(b) : this.typ==8 ? this.q8_setup(b) : this.typ==9 ? this.q9_setup(b) : this.typ==10 ? this.q10_setup(b) : this.typ==11 ? this.q11_setup(b) : this.typ==12 ? this.q12_setup(b) : this.typ==13 ? this.q13_setup(b) : this.typ==14 ? this.q14_setup(b) : this.typ==15 ? this.q15_setup(b) : this.typ==16 ? this.q16_setup(b) : this.typ==17 ? this.q17_setup(b) : this.typ==18 ? this.q18_setup(b) : this.typ==19 ? this.q19_setup(b); );
+function mod_block() ( this.typ==2 ? this.q2_block() : this.typ==3 ? this.q3_block() : this.typ==4 ? this.q4_block() : this.typ==5 ? this.q5_block() : this.typ==6 ? this.q6_block() : this.typ==7 ? this.q7_block() : this.typ==8 ? this.q8_block() : this.typ==9 ? this.q9_block() : this.typ==10 ? this.q10_block() : this.typ==11 ? this.q11_block() : this.typ==12 ? this.q12_block() : this.typ==13 ? this.q13_block() : this.typ==14 ? this.q14_block() : this.typ==15 ? this.q15_block() : this.typ==16 ? this.q16_block() : this.typ==17 ? this.q17_block() : this.typ==18 ? this.q18_block() : this.typ==19 ? this.q19_block(); );
+function mod_run() ( this.typ==1 ? this.smk_run() : this.typ==2 ? this.q2_run() : this.typ==3 ? this.q3_run() : this.typ==4 ? this.q4_run() : this.typ==5 ? this.q5_run() : this.typ==6 ? this.q6_run() : this.typ==7 ? this.q7_run() : this.typ==8 ? this.q8_run() : this.typ==9 ? this.q9_run() : this.typ==10 ? this.q10_run() : this.typ==11 ? this.q11_run() : this.typ==12 ? this.q12_run() : this.typ==13 ? this.q13_run() : this.typ==14 ? this.q14_run() : this.typ==15 ? this.q15_run() : this.typ==16 ? this.q16_run() : this.typ==17 ? this.q17_run() : this.typ==18 ? this.q18_run() : this.typ==19 ? this.q19_run(); );
 function slot_setup(i) instance(CO ST typ ltyp on ag dlt b)
 (
   this.MB=SLOTB+i*SLOTMEM; CO=this.MB; ST=CO+1000; b=sbase(i);
@@ -3740,7 +3882,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -4221,7 +4363,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.8",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.8"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.9",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.9"); gfx_set(1,1,1,1);
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
 // (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
@@ -4300,6 +4442,7 @@ sbov>0 ? (
                    slider(hov)= slider(hov)>=1-0.5/max(ggn,1) ? 0 : min(1,slider(hov)+1/max(ggn,1)); aut(hov); gfx_dirty=1; ) :
       hkind==2 && ggt==14 && ggpk==17 ? ( slider(sbase(hslot)+5+16)>=0.5 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/3; ); ) :   // JIMMY CHARACTER: solo en MODERN; arrastrar o clic
       hkind==2 && ggt==3 && ggpk==0 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/5; ) :   // PREAMP CONSOLE: 6 pasos; arrastrar arriba/abajo o clic
+      hkind==2 && ggt==19 && (ggpk==0 || ggpk==3 || ggpk==6 || ggpk==9) ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep= ggpk==0 ? 1/3 : ggpk==9 ? 1/4 : 1/5; ) :   // NEVAPI: FREQ por pasos; arrastrar o clic
       hkind==2 && ggt==12 && ggpk==0 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/4; ) :   // DRIVE MODE: 5 pasos; arrastrar arriba/abajo o clic
       hkind==2 ? ( ggst=PSTEP[ggt*32+ggpk]; ggn=floor((PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk])/max(ggst,1)+0.5);
                    slider(hov)= slider(hov)>=1-0.5/max(ggn,1) ? 0 : min(1,slider(hov)+1/max(ggn,1)); aut(hov); gfx_dirty=1; ) :
@@ -4354,7 +4497,7 @@ sbov>0 ? (
             ) : inr(ggsx+78,TOP+906+28,32,32) ? ( slider(ggb+3)=slider(ggb+3)>0.5?0:1; aut(ggb+3); gfx_dirty=1;
             ) : inr(ggsx+120,TOP+906+28,52,32) ? ( slider(ggb+2)=slider(ggb+2)>0.5?0:1; aut(ggb+2); gfx_dirty=1; );
           ) : ggi==NUSED && inr(ggsx+110,TOP+55,80,80) ? (
-            gai=ggi; gasel=gfx_showmenu(">PRE|GATE|<DE-ESSER|>COLOUR|PREAMP|<DRIVE|>COMP|7611 NEW|7611 OLD|7611 BLACK|VCA ONE|EL8|<L2A|>EQ|SERIE E|<RUPERT|>GLUE|DRUMS GLUE|BASS GLUE|<GANG GLUE|>OTHERS|JIMMY BASS|SMACK|<TRIMMER"); DGSEL=gasel; DGN+=1;
+            gai=ggi; gasel=gfx_showmenu(">PRE|GATE|<DE-ESSER|>COLOUR|PREAMP|<DRIVE|>COMP|7611 NEW|7611 OLD|7611 BLACK|VCA ONE|EL8|<L2A|>EQ|SERIE E|RUPERT|<NEVAPI|>GLUE|DRUMS GLUE|BASS GLUE|<GANG GLUE|>OTHERS|JIMMY BASS|SMACK|<TRIMMER"); DGSEL=gasel; DGN+=1;
             gasel>0 ? ( gat=ADDT[gasel]; gat>0 ? ( mod_default(gai,gat); S_inval(gai); gfx_dirty=1; ); );
           );
           ggi+=1;);
