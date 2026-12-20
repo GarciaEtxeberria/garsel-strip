@@ -253,6 +253,7 @@ slider249:1<0,1,1>-Power
 slider250:0<0,200,1>-Rack Preset
 slider251:0<0,255,1>-Locks
 slider252:0<0,1,1>-Quality ECO
+slider253:0<-24,24,0.1>-LEARN dB
 filename:0,img/rack/chassis.png
 filename:1,img/rack/panel_off.png
 filename:2,img/rack/bar.png
@@ -295,8 +296,127 @@ function Y(v) ( oy+v*sc );
 function EB(E,f,sx,yy) local(w,h) ( w=E[5]; h=E[6];
   gfx_blit(E[4],1,0, E[12]+(f%8)*w, E[13]+floor(f/8)*h, w,h, X(sx+(E[2]-w/2)/2), Y(TOP+(yy-h/2)/2), w/2*sc, h/2*sc); );
 function inr(x0,y0,w,h) ( mx>=x0 && mx<x0+w && my>=y0 && my<y0+h );
+function hlp_t1(k) (
+  k==3 ? ( #hlpa="SMACK: compresion que aplasta y da pegada."; #hlpb="Mas = mas compresion y mas cuerpo."; 1; ) :
+  k==2 ? ( #hlpa="EXCITE: realce de agudos: brillo y ataque."; #hlpb="Al subirlo quita un poco de graves."; 1; ) :
+  k==4 ? ( #hlpa="TIGHT: graves-medios (zona de 120 Hz)."; #hlpb="+ mas apretado y seco, - mas gordo."; 1; ) :
+  k==5 ? ( #hlpa="EDGE: velocidad del compresor del SMACK."; #hlpb="+ mas rapido (aplasta el golpe), - deja pasar el ataque."; 1; ) :
+  k==6 ? ( #hlpa="BOOM: graves del resultado."; #hlpb="100 = intactos; bajalo para quitar graves."; 1; ) :
+  k==7 ? ( #hlpa="RING: medios del resultado."; #hlpb="100 = intactos; bajalo para quitar resonancia."; 1; ) :
+  k==8 ? ( #hlpa="SHINE: agudos del resultado."; #hlpb="100 = intactos; bajalo para oscurecer."; 1; ) :
+  k==0 ? ( #hlpa="IN: nivel de entrada."; #hlpb="Mas = empuja mas al compresor y al EXCITE."; 1; ) :
+  k==1 ? ( #hlpa="GAIN: ganancia antes del proceso (se suma a IN)."; #hlpb=""; 1; ) :
+  k==9 ? ( #hlpa="TRIM: baja la salida (0 a -24 dB)."; #hlpb="Para compensar lo que sube el SMACK."; 1; ) :
+  k==10 ? ( #hlpa="OUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  k==11 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t3(k) (
+  k==0 ? ( #hlpa="CONSOLE: el tipo de consola que imita."; #hlpb="British E, British G, American A, British N, Y, Tube."; 1; ) :
+  k==1 ? ( #hlpa="DRIVE: cuanto se empuja el previo."; #hlpb="Mas = mas armonicos y saturacion."; 1; ) :
+  k==2 ? ( #hlpa="INPUT: nivel que entra al previo."; #hlpb=""; 1; ) :
+  k==3 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  k==4 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t9(k) (
+  k==5 ? ( #hlpa="KNEE: como entra la compresion."; #hlpb="HARD = de golpe, SOFT = poco a poco."; 1; ) :
+  k==6 ? ( #hlpa="DETECTOR: que escucha el compresor."; #hlpb="HP: ignora graves. BAND: reacciona mas a las eses. LINK: enlaza L y R."; 1; ) :
+  k==10 ? ( #hlpa="TYPE: color de la distorsion."; #hlpb="AUDIO HP quita graves; DIST 2 armonicos pares; DIST 3 impares."; 1; ) :
+  k==9 ? ( #hlpa="BRIT: modo britanico (todos los botones del 1176)."; #hlpb="Compresion mas agresiva y con mas color."; 1; ) :
+  k==19 ? ( #hlpa="PUNCH: deja pasar mas el golpe."; #hlpb="Mas = mas ataque con la misma compresion."; 1; ) :
+  k==18 ? ( #hlpa="DET HP: frecuencia del filtro del detector."; #hlpb="Mas alta = los graves aprietan menos."; 1; ) :
+  k==7 ? ( #hlpa="XT: variante del detector. B = normal."; #hlpb="A y C: empieza a comprimir algo mas tarde y aprieta algo mas."; 1; ) :
+  k==8 ? ( #hlpa="ALGO: CLASSIC o ALT."; #hlpb="ALT: ataque y suelta mucho mas rapidos y rodilla suave (mas denso)."; 1; ) :
+  0;
+);
+function hlp_t12(k) (
+  k==0 ? ( #hlpa="MODE: TAPE, TUBE, IRON, DRIVE o FUZZ."; #hlpb="Clic o arrastra arriba/abajo para cambiar."; 1; ) :
+  k==5 ? ( #hlpa="FREQ: FULL = distorsiona todo."; #hlpb="Con frecuencia: solo esa banda; el resto queda limpio."; 1; ) :
+  k==1 ? ( #hlpa="DRIVE: cantidad de saturacion (0-36 dB)."; #hlpb="Las valvulas brillan mas cuanta mas saturacion."; 1; ) :
+  k==2 ? ( #hlpa="TONE: DARK oscurece, BRIGHT abrillanta."; #hlpb=""; 1; ) :
+  k==3 ? ( #hlpa="MIX: 40-50 % sutil, 60-70 % color, 100 % todo."; #hlpb=""; 1; ) :
+  k==4 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb="El piloto CLIP avisa si la salida pasa de 0 dB."; 1; ) :
+  0;
+);
+function hlp_t14(k) (
+  k==16 ? ( #hlpa="VOICE: CLASSIC (previo clasico) o MODERN."; #hlpb="MODERN activa el selector CHARACTER."; 1; ) :
+  k==17 ? ( #hlpa="CHARACTER (solo MODERN): TIGHT, SMOOTH, GROWL, WARM."; #hlpb="TIGHT/SMOOTH vacian medios; GROWL/WARM los adelantan."; 1; ) :
+  k==0 ? ( #hlpa="INPUT: nivel que entra al previo."; #hlpb="Mas = mas saturacion."; 1; ) :
+  k==1 ? ( #hlpa="DRIVE: distorsion del previo."; #hlpb="El volumen se iguala solo al subirlo."; 1; ) :
+  k==6 ? ( #hlpa="LEVEL: volumen del previo."; #hlpb=""; 1; ) :
+  k==5 ? ( #hlpa="PRESENCE: brillo y ataque de las cuerdas."; #hlpb=""; 1; ) :
+  k==8 ? ( #hlpa="BLEND: limpio contra previo."; #hlpb="0 = limpio, 100 = todo previo."; 1; ) :
+  k==9 ? ( #hlpa="FINGERS: sonido de tocar con dedos."; #hlpb="Suaviza el ataque y redondea."; 1; ) :
+  k==10 ? ( #hlpa="LOW BOOST: refuerzo de graves."; #hlpb="La frecuencia se elige con LOW FREQ."; 1; ) :
+  k==11 ? ( #hlpa="LOW FREQ: frecuencia del LOW BOOST (70-210 Hz)."; #hlpb=""; 1; ) :
+  k==14 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  k==12 ? ( #hlpa="CABINET: pantalla 1x12, 2x10, 4x12 u 8x10."; #hlpb="Suena solo con el boton IR encendido."; 1; ) :
+  k==18 ? ( #hlpa="IR: enciende o apaga la pantalla."; #hlpb="Apagado = sonido de linea (DI)."; 1; ) :
+  0;
+);
+function hlp_t15(k) (
+  k==0 ? ( #hlpa="STYLE: POP / POP PUNK / METAL."; #hlpb="Cambia compresion, filtros y caracter del grit."; 1; ) :
+  k==1 ? ( #hlpa="GLUE: compresion de bus que pega el bajo."; #hlpb="0 = sin color; mas = bajo mas firme y al frente."; 1; ) :
+  k==2 ? ( #hlpa="LOW COMP: compresor solo para los graves."; #hlpb="Fondo estable. El LED LOW COMP se enciende al apretar."; 1; ) :
+  k==3 ? ( #hlpa="GRIT: distorsion en medios y agudos."; #hlpb="Los graves quedan limpios (por debajo de SPLIT)."; 1; ) :
+  k==10 ? ( #hlpa="GRIT PRES.: brillo de la distorsion."; #hlpb="- mas oscura, + mas mordida."; 1; ) :
+  k==4 ? ( #hlpa="WEIGHT: cuerpo y peso en los graves."; #hlpb=""; 1; ) :
+  k==5 ? ( #hlpa="MUD: limpia el barro de los medios-graves."; #hlpb="Mas = bajo mas definido."; 1; ) :
+  k==6 ? ( #hlpa="CLANK: realza el ataque metalico de las cuerdas."; #hlpb="Ayuda a que el bajo se oiga en mezclas densas."; 1; ) :
+  k==11 ? ( #hlpa="SPLIT: donde se separan graves limpios y grit."; #hlpb="AUTO = segun el STYLE."; 1; ) :
+  k==12 ? ( #hlpa="FAT: anade una octava abajo (subgrave)."; #hlpb="Se suma a la salida; con poco basta."; 1; ) :
+  k==15 ? ( #hlpa="GRIT TYPE: CLASSIC (previo clasico) o MODERN."; #hlpb="MODERN: el caracter cambia con el STYLE."; 1; ) :
+  k==8 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  k==9 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  0;
+);
+function hlp_t19(k) (
+  k==2 ? ( #hlpa="BLEND LOW: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
+  k==5 ? ( #hlpa="BLEND MID 1: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
+  k==8 ? ( #hlpa="BLEND MID 2: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
+  k==11 ? ( #hlpa="BLEND HIGH: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
+  k==14 ? ( #hlpa="INPUT: color del previo."; #hlpb="Lado N = britanico, lado A = americano."; 1; ) :
+  k==15 ? ( #hlpa="TRIM: empuja el previo."; #hlpb="Mas = mas saturacion."; 1; ) :
+  k==17 ? ( #hlpa="LINK: las 4 BLEND siguen a la de LOW."; #hlpb=""; 1; ) :
+  0;
+);
+function hlp_get(t,k) (
+  #hlpb="";
+  (t==1 || t==3 || t==9 || t==12 || t==14 || t==15 || t==19) ? ( #hlpb=""; t==1 ? hlp_t1(k) : t==3 ? hlp_t3(k) : t==9 ? hlp_t9(k) : t==12 ? hlp_t12(k) : t==14 ? hlp_t14(k) : t==15 ? hlp_t15(k) : hlp_t19(k); ) :
+  (t==16 && k==1) ? ( #hlpa="COMP: compresor de bateria."; #hlpb="Mas = mas pegada. La aguja marca lo que comprime."; 1; ) :
+  (t==16 && k==3) ? ( #hlpa="ATTACK: golpe de cada pegada."; #hlpb="+ realza el ataque, - lo suaviza."; 1; ) :
+  (t==16 && k==5) ? ( #hlpa="SATURATION: saturacion de cinta."; #hlpb="Da calor y densidad al conjunto."; 1; ) :
+  (t==16 && k==11) ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  (t==16 && k==12) ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  (t==16 && k==13) ? ( #hlpa="TONE: inclina el tono."; #hlpb="- mas oscuro, + mas brillante."; 1; ) :
+  (t==16 && k==14) ? ( #hlpa="SALT: chispa en la caja."; #hlpb="Realza el chasquido de caja y platos."; 1; ) :
+  (t==16 && k==18) ? ( #hlpa="STANDARD: compresion normal."; #hlpb="SLAMMED: aplastada a tope (para paralelo)."; 1; ) :
+  (t==16 && k==20) ? ( #hlpa="ROOM: cantidad de sala."; #hlpb="DRY = sin sala, WET = solo sala."; 1; ) :
+  (t==16 && k==21) ? ( #hlpa="TYPE: SHORT pequena, MED media, LONG grande."; #hlpb="Clic en el nombre o arrastra la palanca."; 1; ) :
+  (t==16 && k==22) ? ( #hlpa="PRE: la sala entra antes del compresor (se pega)."; #hlpb="POST (LED rojo): la sala va al final, mas limpia."; 1; ) :
+  (t==17 && k==0) ? ( #hlpa="SOFT / MEDIUM / HARD: cuanto aprieta el modulo."; #hlpb="HARD = mas compresion y coro mas marcado."; 1; ) :
+  (t==17 && k==1) ? ( #hlpa="GLUE: compresor que pega las voces del grupo."; #hlpb="Mas = voces mas juntas y al frente."; 1; ) :
+  (t==17 && k==4) ? ( #hlpa="WIDTH: abre el grupo en estereo."; #hlpb="0 = centrado, 10 = muy ancho."; 1; ) :
+  (t==17 && k==5) ? ( #hlpa="HPF: quita graves por debajo de esta frecuencia."; #hlpb="Limpia el barro de muchas voces juntas."; 1; ) :
+  (t==17 && k==6) ? ( #hlpa="TONE: inclina el tono."; #hlpb="- mas oscuro, + mas brillante."; 1; ) :
+  (t==17 && k==8) ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  (t==17 && k==9) ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  (t==17 && k==13) ? ( #hlpa="OCT DOWN: anade una voz una octava abajo."; #hlpb="Da cuerpo y peso al grupo."; 1; ) :
+  (t==17 && k==14) ? ( #hlpa="OCT UP: anade una voz una octava arriba."; #hlpb="Da brillo; con poco basta."; 1; ) :
+  (t==17 && k==15) ? ( #hlpa="DELAY: enciende el eco (verde = encendido)."; #hlpb="Eco a corchea que rebota izq-dcha con el tempo."; 1; ) :
+  (t==17 && k==16) ? ( #hlpa="LEVEL: cantidad de eco del delay."; #hlpb=""; 1; ) :
+  (t==17 && k==17) ? ( #hlpa="CROWD: convierte la voz en un grupo."; #hlpb="Mas = mas voces, mas abiertas y desafinadas."; 1; ) :
+  (t==17 && k==18) ? ( #hlpa="ROOM: cantidad de sala."; #hlpb="DRY = sin sala, WET = solo sala."; 1; ) :
+  (t==17 && k==19) ? ( #hlpa="TYPE: SHORT pequena, MED media, LONG grande."; #hlpb="Clic en el nombre o arrastra la palanca."; 1; ) :
+  (t==17 && k==20) ? ( #hlpa="PRE: la sala entra antes del compresor (se pega)."; #hlpb="POST (LED rojo): la sala va al final, mas limpia."; 1; ) :
+  0;
+);
 // ================= GARSEL STRIP: caja serie 500 (GS-8) =================
-NS=8; PS=31; PWR=249; RPS=250; LKS=251; QLS=252; LKT=8339000; CMB=8340000; CLT=8339100; CM_on=0; inpk=0; outpk=0;
+NS=8; PS=31; PWR=249; RPS=250; LKS=251; QLS=252;
+LRS=253; lrn_i=0;   // 18-12 LEARN (V4). @init se repite al dar a Play: el estado solo se pone la primera vez
+!lrn_once ? ( lrn_once=1; lrn_st=0; lrn_gc=gmem[49985]; lrn_hv=-1; );
+ LKT=8339000; CMB=8340000; CLT=8339100; CM_on=0; inpk=0; outpk=0;
 // geometria del diseno (pixeles de la caja)
 LEFT=30; TOP=184; SW=300; SH=900; SGAP=6; RIGHT=210; BH=1250; BW8=2706;
 function innerw(n) ( n*306+18 );
@@ -865,9 +985,9 @@ function q3_recalc() local(t p i dd k u)
   this.q3_gdrv=this.q3_gtab-this.q3_mem[48+t*7];
   i=0; loop(5, p=90+t*20+i*4; this.q3_rbj(this.q3_SEC+i*5,this.q3_mem[p],this.q3_mem[p+1],this.q3_mem[p+2],this.q3_mem[p+3]); i+=1;);
   
-  t==4 ? this.q3_rbj(this.q3_SEC+25,2,4000,0.7071,1.19*(this.zs2/18)^1.9) : t==2 ? this.q3_rbj(this.q3_SEC+25,1,180,0.7071,2.3*(this.zs2/18)^1.7) : this.q3_rbj(this.q3_SEC+25,0,1000,1,0);  // 12-12: US A engorda graves con el Drive (banco frente a VMR)
+  t==4 ? this.q3_rbj(this.q3_SEC+25,2,4000,0.7071,1.19*(this.zs2/18)^1.9) : t==2 ? this.q3_rbj(this.q3_SEC+25,1,180,0.7071,1.4*(this.zs2/18)^2.3) : this.q3_rbj(this.q3_SEC+25,0,1000,1,0);  // 19-12: US A graves con el Drive (antes 2.3*^1.7: sobraban ~0,9 dB a 100 Hz frente a VMR)
   this.q3_TUBE = t==5; this.q3_TS=this.q3_TK*(10^(this.zs2/20))^this.q3_TQ; this.q3_TY0=this.q3_TBB/(1+abs(this.q3_TBB)^this.q3_TP)^(1/this.q3_TP); this.q3_TD=1/(1+abs(this.q3_TBB)^this.q3_TP)^(1/this.q3_TP+1);
-  this.q3_ing=10^(this.zs3/20); this.q3_outg=10^((this.zs4+this.q3_gdrv-((this.zs1|0)==2 ? 0.6*(this.zs2/18)^1.7 : 0))/20); this.q3_mixw=this.zs5/100;
+  this.q3_ing=10^(this.zs3/20); this.q3_outg=10^((this.zs4+this.q3_gdrv-((this.zs1|0)==2 ? 0.4*(this.zs2/18)^1.7 : 0))/20); this.q3_mixw=this.zs5/100;
 );
 function q3_init() (
 this.q3_mem=this.MB;
@@ -2734,10 +2854,6 @@ function q15_hb_dn(ve,vo,s) local(p i acc b)
 );
 function q15_dly(x,s) local(p y)
 ( p=s[0]; y=s[1+p]; s[1+p]=x; s[0]=(p+1)%31; y; );
-function q15_vdl_w(x,s,n)
-( s[1+s[0]]=x; s[0]=(s[0]+1)%n; );
-function q15_vdl_r(s,n,d) local(p f i0 i1)
-( p=s[0]-1-d; p<0 ? p+=n; p<0 ? p+=n; i0=floor(p); f=p-i0; i1=i0+1; i1>=n ? i1-=n; s[1+i0]*(1-f)+s[1+i1]*f; );
 function q15_modern_core(ch)
 (
   ch==0 ? ( 
@@ -2850,7 +2966,7 @@ function q15_gritm(x,s,u,d) local(i a b)
 function q15_recalc() local(s k)
 (
   s=this.zs1|0;
-  
+  this.q15_BA=min(this.zs2/2,1);   // 19-12: con GLUE a 0 no hay filtros de bus ni Technique (todo a 0 = sin color)
   
   this.q15_XO   = s==0 ? 250 : s==1 ? 220 : 180;      
   this.zs13>0 ? this.q15_XO=max(this.zs13,100);         
@@ -2896,15 +3012,17 @@ function q15_recalc() local(s k)
   this.q15_MGIN=10^((this.q15_mtaper(this.q15_MU)+this.q15_MGPRE)/20); this.q15_MB0=this.q15_mclip(this.q15_MB); this.q15_rbj(this.q15_CMS,1,this.q15_MSF,this.q15_MSQ,this.q15_mbass(this.q15_MU));
   this.q15_GRITW = min(this.zs4/3,1)*(0.55+0.45*min(this.zs4/6,1));
   this.q15_WEI = this.zs5/10;
-  this.q15_DUCK = this.zs8*1.2;  this.q15_dAtk=this.q15_cf(2); this.q15_dRel=this.q15_cf(90);
   this.q15_mixw=this.zs10/100; this.q15_outg=this.q15_db2(this.zs11); this.q15_agk=1-exp(-1/(0.4*srate));
   
-  this.q15_FAT=this.zs14/10; this.q15_FD1=0.011*srate; this.q15_FD2=0.017*srate;
+  this.q15_FAT=this.zs14/10; this.q15_SUBG=1.4*this.q15_FAT;   // 19-12: FAT = subarmonico (octava abajo) que se SUMA a la salida
+  this.q15_rbj(this.q15_SBP,3,45,0.7071,0); this.q15_rbj(this.q15_SBP+5,4,150,0.7071,0); this.q15_rbj(this.q15_SBP+10,4,150,0.7071,0);
+  this.q15_rbj(this.q15_SBP+15,4,90,0.5412,0); this.q15_rbj(this.q15_SBP+20,4,90,1.3066,0); this.q15_rbj(this.q15_SBP+25,3,25,0.7071,0);
+  this.q15_sEA=this.q15_cf(1); this.q15_sER=this.q15_cf(60); this.q15_sGK=this.q15_cf(10);
   
   this.q15_TQ=this.zs15|0;
-  this.q15_TQ==1 ? ( this.q15_rbj(this.q15_TQP,0,200,0.9,2); this.q15_rbj(this.q15_TQH,0,1800,0.9,-2.5); this.q15_TQA=-0.5; );
-  this.q15_TQ==2 ? ( this.q15_rbj(this.q15_TQP,0,650,1.0,1.5); this.q15_rbj(this.q15_TQH,0,1400,0.9,2.5); this.q15_TQA=0.5; );
-  this.q15_TQ==3 ? ( this.q15_rbj(this.q15_TQP,0,500,0.8,-3.5); this.q15_rbj(this.q15_TQH,0,2500,0.8,3.5); this.q15_TQA=0.8; );
+  this.q15_TQ==1 ? ( this.q15_rbj(this.q15_TQP,0,200,0.9,2*this.q15_BA); this.q15_rbj(this.q15_TQH,0,1800,0.9,-2.5*this.q15_BA); this.q15_TQA=-0.5*this.q15_BA; );
+  this.q15_TQ==2 ? ( this.q15_rbj(this.q15_TQP,0,650,1.0,1.5*this.q15_BA); this.q15_rbj(this.q15_TQH,0,1400,0.9,2.5*this.q15_BA); this.q15_TQA=0.5*this.q15_BA; );
+  this.q15_TQ==3 ? ( this.q15_rbj(this.q15_TQP,0,500,0.8,-3.5*this.q15_BA); this.q15_rbj(this.q15_TQH,0,2500,0.8,3.5*this.q15_BA); this.q15_TQA=0.8*this.q15_BA; );
   this.q15_TQ==0 ? this.q15_TQA=0;
   this.q15_tfA=this.q15_cf(0.5); this.q15_tfR=this.q15_cf(15); this.q15_tsA=this.q15_cf(8); this.q15_tsR=this.q15_cf(60);
 );
@@ -2966,7 +3084,7 @@ this.lat=31; this.q15_pdcx=0; this.q15_pdcx=2;
 
 this.q15_UG0=this.MB+300100; this.q15_UG1=this.MB+300200; this.q15_DG0=this.MB+300300; this.q15_DG1=this.MB+300500;           
 this.q15_DH0=this.MB+300700; this.q15_DH1=this.MB+300750; this.q15_DL0=this.MB+300800; this.q15_DL1=this.MB+300850; this.q15_DD0=this.MB+300900; this.q15_DD1=this.MB+300950;   
-this.q15_FATB=this.MB+301000; this.q15_FATN=2048;                                        
+this.q15_SBP=this.MB+320000; this.q15_SBS=this.MB+320040; memset(this.q15_SBS,0,16); this.q15_sff=1; this.q15_sarm=this.q15_se=this.q15_sg=0;                                        
 
 
 this.q15_CMP=this.MB+500000; this.q15_CMQ=this.MB+500040; this.q15_CMS=this.MB+500100; this.q15_SMD=this.MB+500200; memset(this.q15_SMD,0,120);
@@ -3008,6 +3126,7 @@ function q15_run() (
 
 this.q15_dl=xl; this.q15_dr=xr;
 this.q15_x0=this.q15_bq(this.q15_bq(xl,this.q15_HPF,this.q15_ST),this.q15_HPF+5,this.q15_ST+2); this.q15_x1=this.q15_bq(this.q15_bq(xr,this.q15_HPF,this.q15_ST+4),this.q15_HPF+5,this.q15_ST+6);
+this.q15_x0=xl+(this.q15_x0-xl)*this.q15_BA; this.q15_x1=xr+(this.q15_x1-xr)*this.q15_BA;
 
 this.q15_lo0=this.q15_bq(this.q15_bq(this.q15_x0,this.q15_XLP,this.q15_ST+8),this.q15_XLP+5,this.q15_ST+10);  this.q15_lo1=this.q15_bq(this.q15_bq(this.q15_x1,this.q15_XLP,this.q15_ST+12),this.q15_XLP+5,this.q15_ST+14);
 this.q15_hi0=this.q15_bq(this.q15_bq(this.q15_x0,this.q15_XHP,this.q15_ST+16),this.q15_XHP+5,this.q15_ST+18); this.q15_hi1=this.q15_bq(this.q15_bq(this.q15_x1,this.q15_XHP,this.q15_ST+20),this.q15_XHP+5,this.q15_ST+22);
@@ -3016,11 +3135,7 @@ this.q15_hi0=this.q15_bq(this.q15_bq(this.q15_x0,this.q15_XHP,this.q15_ST+16),th
 this.q15_L=20*log10(max(abs(this.q15_lo0),abs(this.q15_lo1))+0.000000001); this.q15_o=this.q15_L-this.q15_LTH;
 this.q15_t = this.q15_o>0 ? this.q15_LSL*this.q15_o : 0;
 this.q15_gl += (this.q15_t-this.q15_gl)*(this.q15_t>this.q15_gl?this.q15_lA:this.q15_lR);
-this.q15_DUCK>0 ? (
-  this.q15_k=max(abs(0),abs(0)); this.q15_kd=20*log10(this.q15_k+0.000000001)+30; this.q15_kd=max(this.q15_kd,0)*0.5; this.q15_kd=min(this.q15_kd,this.q15_DUCK);
-  this.q15_gd += (this.q15_kd-this.q15_gd)*(this.q15_kd>this.q15_gd?this.q15_dAtk:this.q15_dRel);
-) : this.q15_gd=0;
-this.q15_lgain=this.q15_db2(-(this.q15_gl+this.q15_gd)); this.q15_lo0*=this.q15_lgain; this.q15_lo1*=this.q15_lgain; this.q15_grmax=max(this.q15_grmax,this.q15_gl);
+this.q15_lgain=this.q15_db2(-this.q15_gl);   // 19-12: Kick Duck quitado this.q15_lo0*=this.q15_lgain; this.q15_lo1*=this.q15_lgain; this.q15_grmax=max(this.q15_grmax,this.q15_gl);
 
 this.q15_WEI>0 ? (
   this.q15_w0=this.q15_bq(this.q15_lo0,this.q15_WHP,this.q15_ST+24); this.q15_w1=this.q15_bq(this.q15_lo1,this.q15_WHP,this.q15_ST+26);
@@ -3046,12 +3161,11 @@ this.zs4>0 ? (
   this.q15_hi0=this.q15_hi0+(this.q15_g0*this.q15_gm-this.q15_hi0)*this.q15_GRITW; this.q15_hi1=this.q15_hi1+(this.q15_g1*this.q15_gm-this.q15_hi1)*this.q15_GRITW;
 );
 
-this.q15_vdl_w((this.q15_hi0+this.q15_hi1)*0.5,this.q15_FATB,this.q15_FATN);
-this.q15_FAT>0 ? ( this.q15_sd=(this.q15_vdl_r(this.q15_FATB,this.q15_FATN,this.q15_FD1)-this.q15_vdl_r(this.q15_FATB,this.q15_FATN,this.q15_FD2))*0.5*this.q15_FAT; this.q15_hi0+=this.q15_sd; this.q15_hi1-=this.q15_sd; );
 this.q15_y0=this.q15_lo0+this.q15_hi0; this.q15_y1=this.q15_lo1+this.q15_hi1;
 this.q15_TQ>0 ? ( this.q15_y0=this.q15_bq(this.q15_bq(this.q15_y0,this.q15_TQP,this.q15_TQS),this.q15_TQH,this.q15_TQS+2); this.q15_y1=this.q15_bq(this.q15_bq(this.q15_y1,this.q15_TQP,this.q15_TQS+4),this.q15_TQH,this.q15_TQS+6); );
 
-this.q15_y0=this.q15_bq(this.q15_bq(this.q15_bq(this.q15_y0,this.q15_MUD,this.q15_ST+44),this.q15_CLK,this.q15_ST+46),this.q15_LPF,this.q15_ST+48); this.q15_y1=this.q15_bq(this.q15_bq(this.q15_bq(this.q15_y1,this.q15_MUD,this.q15_ST+50),this.q15_CLK,this.q15_ST+52),this.q15_LPF,this.q15_ST+54);
+this.q15_y0=this.q15_bq(this.q15_bq(this.q15_y0,this.q15_MUD,this.q15_ST+44),this.q15_CLK,this.q15_ST+46); this.q15_y1=this.q15_bq(this.q15_bq(this.q15_y1,this.q15_MUD,this.q15_ST+50),this.q15_CLK,this.q15_ST+52);
+this.q15_y0+=(this.q15_bq(this.q15_y0,this.q15_LPF,this.q15_ST+48)-this.q15_y0)*this.q15_BA; this.q15_y1+=(this.q15_bq(this.q15_y1,this.q15_LPF,this.q15_ST+54)-this.q15_y1)*this.q15_BA;
 
 this.q15_L=20*log10(max(abs(this.q15_y0),abs(this.q15_y1))+0.000000001); this.q15_o=this.q15_L-this.q15_GTH;
 this.q15_t = this.q15_o<=-3 ? 0 : this.q15_o>=3 ? this.q15_GSL*this.q15_o : this.q15_GSL*(this.q15_o+3)*(this.q15_o+3)/12;
@@ -3066,9 +3180,99 @@ this.q15_ggain=this.q15_db2(-this.q15_gs); this.q15_y0*=this.q15_ggain; this.q15
 ) : this.q15_ag=1;
 this.q15_dl=this.q15_gsq_lr(this.q15_dl,this.q15_GSQD+16); this.q15_dr=this.q15_gsq_lr(this.q15_dr,this.q15_GSQD+24);
 this.q15_dl=this.q15_dly(this.q15_dl,this.q15_DD0); this.q15_dr=this.q15_dly(this.q15_dr,this.q15_DD1);
-xl=(this.q15_dl+(this.q15_y0-this.q15_dl)*this.q15_mixw)*this.q15_outg;
-xr=(this.q15_dr+(this.q15_y1-this.q15_dr)*this.q15_mixw)*this.q15_outg;
+// subarmonico: banda 45-150 Hz -> divisor de octava (cambia de signo cada dos pasos por cero) -> paso bajo 90 Hz
+this.q15_sb=this.q15_bq(this.q15_bq(this.q15_bq((this.q15_dl+this.q15_dr)*0.5,this.q15_SBP,this.q15_SBS),this.q15_SBP+5,this.q15_SBS+2),this.q15_SBP+10,this.q15_SBS+4);
+this.q15_sa=abs(this.q15_sb); this.q15_se+=(this.q15_sa-this.q15_se)*(this.q15_sa>this.q15_se?this.q15_sEA:this.q15_sER);
+this.q15_sb < -0.2*this.q15_se ? this.q15_sarm=1;
+this.q15_sarm && this.q15_sb>=0 ? ( this.q15_sff=-this.q15_sff; this.q15_sarm=0; );
+this.q15_sg+=((this.q15_se>0.0003)-this.q15_sg)*this.q15_sGK;
+this.q15_sub=this.q15_bq(this.q15_bq(this.q15_bq(this.q15_sb*this.q15_sff*this.q15_sg,this.q15_SBP+15,this.q15_SBS+6),this.q15_SBP+20,this.q15_SBS+8),this.q15_SBP+25,this.q15_SBS+10)*this.q15_SUBG;
+xl=(this.q15_dl+(this.q15_y0-this.q15_dl)*this.q15_mixw+this.q15_sub)*this.q15_outg;
+xr=(this.q15_dr+(this.q15_y1-this.q15_dr)*this.q15_mixw+this.q15_sub)*this.q15_outg;
 );
+
+// ===== GARSEL ROOM (motor FDN ajustado a 3 rooms de referencia; 19-12) =====
+// OJO: EEL2 no distingue mayusculas (m == M): no usar variables locales con el mismo nombre que un parametro
+// memoria a partir de M: 0-79 amortiguacion, 80-99 tono, 100-151 estados, 160 d[8], 170 g[8], 180 o[8], 200-243 escalares y constantes
+// M+256 difusores (4x2048), M+8448 predelay (8192), M+16640 lineas (8x16384)  -> total 147712
+function rm_rbj(p,kind,f,q,g) local(A,w,c,s,al,sq,a0) (
+  A=10^(g/40); w=2*$pi*min(f,srate*0.49)/srate; c=cos(w); s=sin(w); al=s/(2*q); sq=2*sqrt(A)*al;
+  kind==0 ? ( p[0]=(1+c)/2; p[1]=-(1+c); p[2]=(1+c)/2; a0=1+al; p[3]=-2*c; p[4]=1-al; ) :
+  kind==1 ? ( p[0]=(1-c)/2; p[1]=1-c; p[2]=(1-c)/2; a0=1+al; p[3]=-2*c; p[4]=1-al; ) :
+  kind==2 ? ( p[0]=A*((A+1)-(A-1)*c+sq); p[1]=2*A*((A-1)-(A+1)*c); p[2]=A*((A+1)-(A-1)*c-sq);
+              a0=(A+1)+(A-1)*c+sq; p[3]=-2*((A-1)+(A+1)*c); p[4]=(A+1)+(A-1)*c-sq; ) :
+            ( p[0]=A*((A+1)+(A-1)*c+sq); p[1]=-2*A*((A-1)+(A+1)*c); p[2]=A*((A+1)+(A-1)*c-sq);
+              a0=(A+1)-(A-1)*c+sq; p[3]=2*((A-1)-(A+1)*c); p[4]=(A+1)-(A-1)*c-sq; );
+  p[0]/=a0; p[1]/=a0; p[2]/=a0; p[3]/=a0; p[4]/=a0;
+);
+function rm_bq(x,c,s) local(y) ( y=c[0]*x+s[0]; s[0]=c[1]*x-c[3]*y+s[1]; s[1]=c[2]*x-c[4]*y; y; );
+function rm_set(M,t) local(size,rt_mid,rt_low,rt_high,pre_ms,ap_g,width,hp,ls_g,hs_g,lp,norm_db,k,i,d,gm,lo,hi,sr) (
+  t==0 ? ( size=0.703888; rt_mid=1.08879; rt_low=0.978855; rt_high=0.635652; pre_ms=13.0293; ap_g=0.694581; width=0.699113; hp=20.0086; ls_g=0.874933; hs_g=-1.36558; lp=8278.93; norm_db=1.23896; ) :
+  t==1 ? ( size=1.02181; rt_mid=2.23615; rt_low=2.03415; rt_high=2.93787; pre_ms=33.1367; ap_g=0.50153; width=1.21459; hp=55.1183; ls_g=-6.26532; hs_g=2.89752; lp=14174.3; norm_db=-6.66593; ) :
+  t==2 ? ( size=0.997758; rt_mid=3.79952; rt_low=1.45287; rt_high=2.45146; pre_ms=0.118941; ap_g=0.795199; width=1.21851; hp=141.072; ls_g=-0.0948483; hs_g=-0.412835; lp=7960.91; norm_db=-4.84315; );
+  sr=srate/48000;
+  i=0; loop(8, d=M[230+i]*size*sr; M[160+i]=d; gm=10^(-3*d/(rt_mid*srate)); M[170+i]=gm;
+    lo=-60*d/(rt_low*srate)+60*d/(rt_mid*srate); hi=-60*d/(rt_high*srate)+60*d/(rt_mid*srate);
+    rm_rbj(M+i*10,2,250,0.7071,lo); rm_rbj(M+i*10+5,3,4000,0.7071,hi); i+=1;);
+  rm_rbj(M+80,0,hp,0.7071,0); rm_rbj(M+85,2,200,0.7071,ls_g); rm_rbj(M+90,3,5000,0.7071,hs_g); rm_rbj(M+95,1,lp,0.7071,0);
+  M[200]=floor(pre_ms*srate/1000); M[201]=ap_g; M[202]=width; M[203]=0.3*srate/1000; M[204]=0.6/srate; M[208]=10^(norm_db/20);
+  k=0; loop(4, M[210+k]=floor(M[240+k]*sqrt(size)*sr); k+=1;);
+  M[249]=1-exp(-1/(0.02*srate)); M[252]=1/(0.05*srate);
+);
+function rm_init(M) (
+  memset(M,0,147712);
+  M[230]=1031; M[231]=1327; M[232]=1523; M[233]=1789; M[234]=2053; M[235]=2311; M[236]=2689; M[237]=2953;
+  M[240]=142; M[241]=107; M[242]=379; M[243]=277; M[245]=-1;
+);
+// una vez por muestra: cfg = tipo (0-2) + 3 si va en POST. Devuelve 1 si el room esta activo; M[246] = humedo suavizado.
+// Al cambiar de tipo o de PRE/POST baja el humedo en ~20 ms, limpia y cambia; la entrada del room vuelve a subir en rampa de 50 ms
+// (sin escalones dentro de las lineas = sin chasquidos) y el humedo sube a los 30 ms.
+// Al quedarse en 0 limpia las lineas (y rampa de entrada al volver) para que no salga una cola vieja.
+function rm_tick(M,wet,cfg) local(t) (
+  cfg!=M[245] && M[246]<0.0005 ? ( rm_set(M,cfg%3); memset(M+100,0,52); memset(M+256,0,147456); M[251]=0; M[245]=cfg; M[246]=0; M[250]=floor(0.03*srate); );
+  t = cfg!=M[245] || M[250]>0 ? 0 : wet; M[250]>0 ? M[250]-=1;
+  M[246]+=(t-M[246])*M[249];
+  M[247] = M[246]>0.00002 || wet>0;
+  !M[247] && M[248] ? ( memset(M+100,0,52); memset(M+256,0,147456); M[246]=0; M[251]=0; );
+  M[248]=M[247];
+);
+// entrada estereo -> devuelve L en rm_l y R en rm_r (solo la parte humeda). Desenrollado: sin llamadas ni indices calculados.
+function rm_run(M,xl,xr) local(v,dk,r,z,u,w,dd,rf,i0,fr,s,y,a,b,c,d,e,f,g,h,t1,t2,t3,t4,ll,rr,mid,sd,ph,pw,o0,o1,o2,o3,o4,o5,o6,o7,k) (
+  pw=M[206]; M[8448+pw]=0.5*(xl+xr)*M[251]; M[251]=min(1,M[251]+M[252]); v=M[8448+((pw-M[200]+8192)&8191)]; M[206]=(pw+1)&8191;
+  w=M[220]; r=(w-M[210]+2048)&2047; z=M[256+r]; u=v+M[201]*z; M[256+w]=u; v=z-M[201]*u; M[220]=(w+1)&2047;
+  w=M[221]; r=(w-M[211]+2048)&2047; z=M[2304+r]; u=v+M[201]*z; M[2304+w]=u; v=z-M[201]*u; M[221]=(w+1)&2047;
+  w=M[222]; r=(w-M[212]+2048)&2047; z=M[4352+r]; u=v+M[201]*z; M[4352+w]=u; v=z-M[201]*u; M[222]=(w+1)&2047;
+  w=M[223]; r=(w-M[213]+2048)&2047; z=M[6400+r]; u=v+M[201]*z; M[6400+w]=u; v=z-M[201]*u; M[223]=(w+1)&2047;
+  ph=M[205]+M[204]; ph>=1 ? ph-=1; M[205]=ph; w=M[207];
+  dd=M[160]; dd+=M[203]*sin(6.283185307179586*(ph+0.0)); rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[16640+((i0+16384)&16383)]; s=(s+(M[16640+((i0+16385)&16383)]-s)*fr)*M[170];
+   y=M[0]*s+M[120]; M[120]=M[1]*s-M[3]*y+M[121]; M[121]=M[2]*s-M[4]*y; s=y; y=M[5]*s+M[122]; M[122]=M[6]*s-M[8]*y+M[123]; M[123]=M[7]*s-M[9]*y; s=y; o0=s;
+  dd=M[161]; dd+=M[203]*sin(6.283185307179586*(ph+0.25)); rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[33024+((i0+16384)&16383)]; s=(s+(M[33024+((i0+16385)&16383)]-s)*fr)*M[171];
+   y=M[10]*s+M[124]; M[124]=M[11]*s-M[13]*y+M[125]; M[125]=M[12]*s-M[14]*y; s=y; y=M[15]*s+M[126]; M[126]=M[16]*s-M[18]*y+M[127]; M[127]=M[17]*s-M[19]*y; s=y; o1=s;
+  dd=M[162]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[49408+((i0+16384)&16383)]; s=(s+(M[49408+((i0+16385)&16383)]-s)*fr)*M[172];
+   y=M[20]*s+M[128]; M[128]=M[21]*s-M[23]*y+M[129]; M[129]=M[22]*s-M[24]*y; s=y; y=M[25]*s+M[130]; M[130]=M[26]*s-M[28]*y+M[131]; M[131]=M[27]*s-M[29]*y; s=y; o2=s;
+  dd=M[163]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[65792+((i0+16384)&16383)]; s=(s+(M[65792+((i0+16385)&16383)]-s)*fr)*M[173];
+   y=M[30]*s+M[132]; M[132]=M[31]*s-M[33]*y+M[133]; M[133]=M[32]*s-M[34]*y; s=y; y=M[35]*s+M[134]; M[134]=M[36]*s-M[38]*y+M[135]; M[135]=M[37]*s-M[39]*y; s=y; o3=s;
+  dd=M[164]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[82176+((i0+16384)&16383)]; s=(s+(M[82176+((i0+16385)&16383)]-s)*fr)*M[174];
+   y=M[40]*s+M[136]; M[136]=M[41]*s-M[43]*y+M[137]; M[137]=M[42]*s-M[44]*y; s=y; y=M[45]*s+M[138]; M[138]=M[46]*s-M[48]*y+M[139]; M[139]=M[47]*s-M[49]*y; s=y; o4=s;
+  dd=M[165]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[98560+((i0+16384)&16383)]; s=(s+(M[98560+((i0+16385)&16383)]-s)*fr)*M[175];
+   y=M[50]*s+M[140]; M[140]=M[51]*s-M[53]*y+M[141]; M[141]=M[52]*s-M[54]*y; s=y; y=M[55]*s+M[142]; M[142]=M[56]*s-M[58]*y+M[143]; M[143]=M[57]*s-M[59]*y; s=y; o5=s;
+  dd=M[166]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[114944+((i0+16384)&16383)]; s=(s+(M[114944+((i0+16385)&16383)]-s)*fr)*M[176];
+   y=M[60]*s+M[144]; M[144]=M[61]*s-M[63]*y+M[145]; M[145]=M[62]*s-M[64]*y; s=y; y=M[65]*s+M[146]; M[146]=M[66]*s-M[68]*y+M[147]; M[147]=M[67]*s-M[69]*y; s=y; o6=s;
+  dd=M[167]; rf=w-dd; i0=floor(rf); fr=rf-i0; s=M[131328+((i0+16384)&16383)]; s=(s+(M[131328+((i0+16385)&16383)]-s)*fr)*M[177];
+   y=M[70]*s+M[148]; M[148]=M[71]*s-M[73]*y+M[149]; M[149]=M[72]*s-M[74]*y; s=y; y=M[75]*s+M[150]; M[150]=M[76]*s-M[78]*y+M[151]; M[151]=M[77]*s-M[79]*y; s=y; o7=s;
+  a=o0+o1; b=o0-o1; c=o2+o3; d=o2-o3; e=o4+o5; f=o4-o5; g=o6+o7; h=o6-o7;
+  t1=a+c; t2=b+d; t3=a-c; t4=b-d; a=e+g; b=f+h; c=e-g; d=f-h; k=0.35355339059327373;
+  M[16640+w]=v+(t1+a)*k; M[33024+w]=v+(t2+b)*k; M[49408+w]=v+(t3+c)*k; M[65792+w]=v+(t4+d)*k; M[82176+w]=v+(t1-a)*k; M[98560+w]=v+(t2-b)*k; M[114944+w]=v+(t3-c)*k; M[131328+w]=v+(t4-d)*k;
+  M[207]=(w+1)&16383;
+  ll=0.5*(o0+o1+o2+o3-o4-o5-o6-o7); rr=0.5*(o0-o1+o2-o3+o4-o5+o6-o7);
+  mid=0.5*(ll+rr); sd=0.5*(ll-rr)*M[202]; ll=mid+sd; rr=mid-sd;
+  y=M[80]*ll+M[100]; M[100]=M[81]*ll-M[83]*y+M[101]; M[101]=M[82]*ll-M[84]*y; ll=y; y=M[80]*rr+M[108]; M[108]=M[81]*rr-M[83]*y+M[109]; M[109]=M[82]*rr-M[84]*y; rr=y;
+  y=M[85]*ll+M[102]; M[102]=M[86]*ll-M[88]*y+M[103]; M[103]=M[87]*ll-M[89]*y; ll=y; y=M[85]*rr+M[110]; M[110]=M[86]*rr-M[88]*y+M[111]; M[111]=M[87]*rr-M[89]*y; rr=y;
+  y=M[90]*ll+M[104]; M[104]=M[91]*ll-M[93]*y+M[105]; M[105]=M[92]*ll-M[94]*y; ll=y; y=M[90]*rr+M[112]; M[112]=M[91]*rr-M[93]*y+M[113]; M[113]=M[92]*rr-M[94]*y; rr=y;
+  y=M[95]*ll+M[106]; M[106]=M[96]*ll-M[98]*y+M[107]; M[107]=M[97]*ll-M[99]*y; ll=y; y=M[95]*rr+M[114]; M[114]=M[96]*rr-M[98]*y+M[115]; M[115]=M[97]*rr-M[99]*y; rr=y;
+  rm_l=ll*M[208]; rm_r=rr*M[208];
+);
+
 // ===== modulo tipo 16 (convertido) =====
 function q16_rbj(p,t,f,q,g) local(A w c s al sq b0 b1 b2 a0 a1 a2)
 (
@@ -3134,7 +3338,6 @@ function q16_recalc() local(s ty)
   this.q16_rbj(this.q16_BOX,0,this.q16_BOXF,1.2,-this.q16_BOXMAX*this.zs10/10);
   this.q16_rbj(this.q16_BOM,0,this.q16_BOMF,1.0,0.6*this.zs8);
   this.q16_rbj(this.q16_AIR,2,this.q16_AIRF,0.7,0.6*this.zs9);
-  this.zs21>0.5 ? this.q16_SCF=this.zs21;
   this.q16_rbj(this.q16_SCH,3,this.q16_SCF,0.7071,0);       
   this.q16_rbj(this.q16_SCS,3,150,0.7071,0);       
   this.q16_RS=srate*2; this.q16_rbj(this.q16_OSB,4,srate*0.45,0.5412,0); this.q16_rbj(this.q16_OSB+5,4,srate*0.45,1.3066,0); this.q16_RS=srate;
@@ -3160,6 +3363,8 @@ function q16_recalc() local(s ty)
   
   this.q16_CLD=this.q16_db2(1.2*this.zs19); this.q16_CLON=this.zs19>0;
   this.q16_SLAM = (this.zs3|0)==2;
+  this.q16_RW=this.zs22/100; this.q16_RPOST=this.zs24>0.5; this.q16_RM=this.MB+410000;
+  this.q16_RCF=(this.zs23|0)+(this.zs24>0.5 ? 3 : 0); this.q16_RM[244]!=srate ? ( this.q16_RM[244]=srate; this.q16_RM[245]=-1; );
 );
 function q16_gsq_lr(x,s)
 ( this.q16_bq(this.q16_bq(x,this.q16_XLP,s),this.q16_XLP+5,s+2)+this.q16_bq(this.q16_bq(x,this.q16_XHP,s+4),this.q16_XHP+5,s+6); );
@@ -3222,10 +3427,11 @@ this.q16_TLT=this.MB+320; this.q16_TLH=this.MB+330; this.q16_SLL=this.MB+340; th
 
 
 this.q16_gl=this.q16_gs=this.q16_gs2=this.q16_sm=0; this.q16_ag=1; this.q16_ein=this.q16_eout=0; this.q16_ef=this.q16_es=this.q16_ef2=this.q16_es2=0; this.q16_esm=this.q16_edr=0;
+rm_init(this.MB+410000);
 this.q16_recalc();
 );
 function q16_setup(b) (
- this.zs1=pu(b,16,0); this.zs2=pu(b,16,1); this.zs3=pu(b,16,2); this.zs4=pu(b,16,3); this.zs5=pu(b,16,4); this.zs6=pu(b,16,5); this.zs7=pu(b,16,6); this.zs8=pu(b,16,7); this.zs9=pu(b,16,8); this.zs10=pu(b,16,9); this.zs11=pu(b,16,10); this.zs13=pu(b,16,11); this.zs14=pu(b,16,12); this.zs15=pu(b,16,13); this.zs16=pu(b,16,14); this.zs17=pu(b,16,15); this.zs18=pu(b,16,16); this.zs19=pu(b,16,17); this.zs20=pu(b,16,18); this.zs21=pu(b,16,19);
+ this.zs1=pu(b,16,0); this.zs2=pu(b,16,1); this.zs3=pu(b,16,2); this.zs4=pu(b,16,3); this.zs5=pu(b,16,4); this.zs6=pu(b,16,5); this.zs7=pu(b,16,6); this.zs8=pu(b,16,7); this.zs9=pu(b,16,8); this.zs10=pu(b,16,9); this.zs11=pu(b,16,10); this.zs13=pu(b,16,11); this.zs14=pu(b,16,12); this.zs15=pu(b,16,13); this.zs16=pu(b,16,14); this.zs17=pu(b,16,15); this.zs18=pu(b,16,16); this.zs19=pu(b,16,17); this.zs20=pu(b,16,18); this.zs21=pu(b,16,19); this.zs22=pu(b,16,20); this.zs23=pu(b,16,21); this.zs24=pu(b,16,22);
 
 
 
@@ -3247,6 +3453,8 @@ function q16_run() (
 
 
 
+this.q16_RA=rm_tick(this.q16_RM,this.q16_RW,this.q16_RCF);
+this.q16_RA && this.q16_RM[245]<3 ? ( rm_run(this.q16_RM,xl,xr); xl+=(rm_l-xl)*this.q16_RM[246]; xr+=(rm_r-xr)*this.q16_RM[246]; );
 this.q16_dl=xl; this.q16_dr=xr;
 this.q16_x0=this.q16_bq(xl,this.q16_HPF,this.q16_ST); this.q16_x1=this.q16_bq(xr,this.q16_HPF,this.q16_ST+2);
 
@@ -3330,6 +3538,7 @@ this.q16_LSL>0 ? ( this.q16_dl=this.q16_gsq_lr(this.q16_dl,this.q16_GSQD+16); th
 this.q16_dl=this.q16_dly(this.q16_dly(this.q16_dl,this.q16_DD0),this.q16_DD2); this.q16_dr=this.q16_dly(this.q16_dly(this.q16_dr,this.q16_DD1),this.q16_DD3);
 xl=(this.q16_dl+(this.q16_y0-this.q16_dl)*this.q16_mixw)*this.q16_outg;
 xr=(this.q16_dr+(this.q16_y1-this.q16_dr)*this.q16_mixw)*this.q16_outg;
+this.q16_RA && this.q16_RM[245]>=3 ? ( rm_run(this.q16_RM,xl,xr); xl+=(rm_l-xl)*this.q16_RM[246]; xr+=(rm_r-xr)*this.q16_RM[246]; );
 );
 // ===== modulo tipo 17 (convertido) =====
 function q17_rbj(p,t,f,q,g) local(A w c s al sq b0 b1 b2 a0 a1 a2)
@@ -3373,7 +3582,7 @@ function q17_recalc() local(s i g t ratio thr mk)
   this.q17_rbj(this.q17_HPF,3,this.zs6,0.5412,0); this.q17_rbj(this.q17_HPF+5,3,this.zs6,1.3066,0);
   
   this.q17_rbj(this.q17_DSH,3,s==0?6500:s==1?6000:5500,0.7071,0);
-  this.q17_DTH = -14 - 2.6*this.zs3; this.q17_DON = this.zs3>0; this.q17_dsA=this.q17_cf(0.5); this.q17_dsR=this.q17_cf(40);
+  this.q17_DTH = -14 - 2.6*this.zs3; this.q17_DON = 0; this.q17_dsA=this.q17_cf(0.5); this.q17_dsR=this.q17_cf(40);
   
   g=this.zs2/10; this.q17_GON=g>0;
   ratio = 1.5 + (3 + s)*g;                         
@@ -3384,15 +3593,15 @@ function q17_recalc() local(s i g t ratio thr mk)
   
   thr = -14 - this.q17_GTH; mk = thr<=-3 ? 0 : thr>=3 ? this.q17_GSL*thr : this.q17_GSL*(thr+3)*(thr+3)/12; this.q17_GMK = this.q17_db2(0.5*mk);
   
-  this.q17_SD = this.q17_db2(2*this.zs8); this.q17_SATON = this.zs8>0; this.q17_SMK = this.q17_db2(0.45*this.zs8);   
+  this.q17_SD = this.q17_db2(2*this.zs8); this.q17_SATON = 0; this.q17_SMK = this.q17_db2(0.45*this.zs8);   
   
-  this.q17_NV = this.zs12|0; this.q17_NV<2 ? this.q17_NV=2; this.q17_NV>8 ? this.q17_NV=8;
-  this.q17_CRW = this.zs4/10;
-  this.q17_SPR = 0.4+0.16*this.zs13;
-  this.q17_CENTS = 2+2.6*this.zs14;
+  this.q17_NV = floor(0.825*this.zs19+0.95+1.7*max(0,this.zs19-6)); this.q17_NV<2 ? this.q17_NV=2; this.q17_NV>16 ? this.q17_NV=16;
+  this.q17_CRW = this.zs19/10;
+  this.q17_SPR = 0.4+0.16*min(0.56*this.zs19+1.3,10);
+  this.q17_CENTS = 2+2.6*(0.62*this.zs19+0.2);
   this.q17_CDEP = s==0 ? 0.8 : s==1 ? 1.2 : 1.6;
   this.q17_PSW = 0.040*srate;                               
-  i=0; loop(8,
+  i=0; loop(16,
     this.q17_VRT[i]=(1-2^(this.q17_VC[i]*this.q17_CENTS/1200))/this.q17_PSW;
     this.q17_rbj(this.q17_VEQ+10*i,0,this.q17_VF[i],1.0,this.q17_VFG[i]); this.q17_rbj(this.q17_VEQ+10*i+5,4,this.q17_VT[i],0.7071,0);
     i+=1;);
@@ -3404,16 +3613,15 @@ function q17_recalc() local(s i g t ratio thr mk)
   
   this.q17_WID = this.zs5/10; this.q17_rbj(this.q17_WDF,3,350,0.7071,0); this.q17_WDD=floor(0.013*srate);
   
-  this.q17_FXT = this.zs17|0; this.q17_FXA = this.zs18/10;
+  this.q17_FXA = this.zs17>0.5 ? this.zs18/10 : 0;
   
   this.q17_PPT = floor(min(max(30/max(tempo,40),0.09),0.45)*srate); this.q17_PPT>this.q17_PPN-2 ? this.q17_PPT=this.q17_PPN-2; this.q17_PPF=0.42;
   this.q17_rbj(this.q17_FXF,3,300,0.7071,0); this.q17_rbj(this.q17_FXF+5,4,5000,0.7071,0);
   
-  i=0; loop(8, this.q17_RVP[i]=min(floor(this.q17_RVL[i]*0.001*srate),this.q17_RVN-1); this.q17_RVS[i+10]=10^(-3*this.q17_RVL[i]*0.001/2.4); i+=1;);
-  this.q17_RDA = 1-exp(-2*$pi*5000/srate); this.q17_PDT=min(floor(0.025*srate),this.q17_PDN-1);
-  this.q17_AP0=min(floor(this.q17_APL0*0.001*srate),this.q17_APN-1); this.q17_AP1=min(floor(this.q17_APL1*0.001*srate),this.q17_APN-1); this.q17_AP2=min(floor(this.q17_APL2*0.001*srate),this.q17_APN-1); this.q17_AP3=min(floor(this.q17_APL3*0.001*srate),this.q17_APN-1);
   this.q17_rbj(this.q17_FXF+10,3,200,0.7071,0);
   this.q17_mixw=this.zs10/100; this.q17_outg=this.q17_db2(this.zs11);
+  this.q17_RW=this.zs20/100; this.q17_RM=this.MB+410000; this.q17_RCF=(this.zs21|0)+(this.zs22>0.5 ? 3 : 0);
+  this.q17_RM[244]!=srate ? ( this.q17_RM[244]=srate; this.q17_RM[245]=-1; );
 );
 function q17_sclip(x)
 ( x=x+0.06; x/sqrt(1+x*x) - 0.05990 );
@@ -3456,6 +3664,7 @@ this.q17_HPF=this.MB+100; this.q17_DSH=this.MB+110; this.q17_TLL=this.MB+120; th
 this.q17_ST=this.MB+1000; memset(this.q17_ST,0,600);
 this.q17_BL=16384; this.q17_BUFL=this.MB+20000; this.q17_BUFR=this.q17_BUFL+this.q17_BL; memset(this.q17_BUFL,0,2*this.q17_BL); this.q17_wp=0;
 this.q17_VD=this.MB+600; this.q17_VR=this.MB+610; this.q17_VP=this.MB+630; this.q17_PH=this.MB+640; this.q17_VC=this.MB+650; this.q17_VDR=this.MB+670; this.q17_PP=this.MB+720; this.q17_OCS=this.MB+760; this.q17_VRT=this.MB+780; this.q17_VF=this.MB+800; this.q17_VFG=this.MB+810; this.q17_VT=this.MB+820;
+this.q17_VD=this.MB+402000; this.q17_VR=this.MB+402032; this.q17_VP=this.MB+402064; this.q17_PH=this.MB+402096; this.q17_VC=this.MB+402128; this.q17_VDR=this.MB+402160; this.q17_PP=this.MB+402192; this.q17_VRT=this.MB+402224; this.q17_VF=this.MB+402256; this.q17_VFG=this.MB+402288; this.q17_VT=this.MB+402320; this.q17_VEQ=this.MB+402400; memset(this.MB+402000,0,600);
 memset(this.q17_PH,0,8); memset(this.q17_PP,0,8); memset(this.q17_OCS,0,8);
 
 this.q17_PPB=this.MB+60000; this.q17_PPN=60000; memset(this.q17_PPB,0,2*this.q17_PPN); this.q17_ppw=0;
@@ -3485,24 +3694,23 @@ this.q17_ds=this.q17_gs=this.q17_gs2=this.q17_rms=0; this.q17_ag=1; this.q17_sat
 
 
 
-this.q17_VF[0]=220;  this.q17_VF[1]=2800; this.q17_VF[2]=1200; this.q17_VF[3]=420;  this.q17_VF[4]=1800; this.q17_VF[5]=5200; this.q17_VF[6]=160;  this.q17_VF[7]=3300;
-this.q17_VFG[0]=5;   this.q17_VFG[1]=5;   this.q17_VFG[2]=7;   this.q17_VFG[3]=4;   this.q17_VFG[4]=6;   this.q17_VFG[5]=5;   this.q17_VFG[6]=6;   this.q17_VFG[7]=4;
-this.q17_VT[0]=3200; this.q17_VT[1]=9500; this.q17_VT[2]=6000; this.q17_VT[3]=2400; this.q17_VT[4]=7000; this.q17_VT[5]=13000; this.q17_VT[6]=4200; this.q17_VT[7]=8000;
-this.q17_VDR[0]=1;   this.q17_VDR[1]=1.6; this.q17_VDR[2]=2.2; this.q17_VDR[3]=1;   this.q17_VDR[4]=4.5; this.q17_VDR[5]=1;   this.q17_VDR[6]=2.6; this.q17_VDR[7]=6;
-this.q17_VD[0]=9; this.q17_VD[1]=15; this.q17_VD[2]=21; this.q17_VD[3]=28; this.q17_VD[4]=12; this.q17_VD[5]=25; this.q17_VD[6]=33; this.q17_VD[7]=18;           
-this.q17_VC[0]=-1; this.q17_VC[1]=1; this.q17_VC[2]=-0.55; this.q17_VC[3]=0.6; this.q17_VC[4]=-0.85; this.q17_VC[5]=0.8; this.q17_VC[6]=-0.3; this.q17_VC[7]=0.35;  
-this.q17_VP[0]=0.85; this.q17_VP[1]=0.15; this.q17_VP[2]=0.70; this.q17_VP[3]=0.30; this.q17_VP[4]=0.95; this.q17_VP[5]=0.05; this.q17_VP[6]=0.60; this.q17_VP[7]=0.40;   
-this.q17_VR[0]=0.31; this.q17_VR[1]=0.43; this.q17_VR[2]=0.53; this.q17_VR[3]=0.37; this.q17_VR[4]=0.47; this.q17_VR[5]=0.29; this.q17_VR[6]=0.41; this.q17_VR[7]=0.34;   
+this.q17_VF[0]=220;  this.q17_VF[1]=2800; this.q17_VF[2]=1200; this.q17_VF[3]=420;  this.q17_VF[4]=1800; this.q17_VF[5]=5200; this.q17_VF[6]=160;  this.q17_VF[7]=3300; this.q17_VF[8]=300; this.q17_VF[9]=2400; this.q17_VF[10]=900; this.q17_VF[11]=3800; this.q17_VF[12]=650; this.q17_VF[13]=1500; this.q17_VF[14]=250; this.q17_VF[15]=4500;
+this.q17_VFG[0]=5;   this.q17_VFG[1]=5;   this.q17_VFG[2]=7;   this.q17_VFG[3]=4;   this.q17_VFG[4]=6;   this.q17_VFG[5]=5;   this.q17_VFG[6]=6;   this.q17_VFG[7]=4; this.q17_VFG[8]=4; this.q17_VFG[9]=5; this.q17_VFG[10]=6; this.q17_VFG[11]=4; this.q17_VFG[12]=5; this.q17_VFG[13]=6; this.q17_VFG[14]=5; this.q17_VFG[15]=4;
+this.q17_VT[0]=3200; this.q17_VT[1]=9500; this.q17_VT[2]=6000; this.q17_VT[3]=2400; this.q17_VT[4]=7000; this.q17_VT[5]=13000; this.q17_VT[6]=4200; this.q17_VT[7]=8000; this.q17_VT[8]=5000; this.q17_VT[9]=11000; this.q17_VT[10]=3600; this.q17_VT[11]=8500; this.q17_VT[12]=4800; this.q17_VT[13]=12000; this.q17_VT[14]=3000; this.q17_VT[15]=9000;
+this.q17_VDR[0]=1;   this.q17_VDR[1]=1.6; this.q17_VDR[2]=2.2; this.q17_VDR[3]=1;   this.q17_VDR[4]=4.5; this.q17_VDR[5]=1;   this.q17_VDR[6]=2.6; this.q17_VDR[7]=6; this.q17_VDR[8]=1; this.q17_VDR[9]=2; this.q17_VDR[10]=1.4; this.q17_VDR[11]=1; this.q17_VDR[12]=3; this.q17_VDR[13]=1.2; this.q17_VDR[14]=1; this.q17_VDR[15]=2;
+this.q17_VD[0]=9; this.q17_VD[1]=15; this.q17_VD[2]=21; this.q17_VD[3]=28; this.q17_VD[4]=12; this.q17_VD[5]=25; this.q17_VD[6]=33; this.q17_VD[7]=18;            this.q17_VD[8]=38; this.q17_VD[9]=44; this.q17_VD[10]=6; this.q17_VD[11]=31; this.q17_VD[12]=50; this.q17_VD[13]=24; this.q17_VD[14]=41; this.q17_VD[15]=47;
+this.q17_VC[0]=-1; this.q17_VC[1]=1; this.q17_VC[2]=-0.55; this.q17_VC[3]=0.6; this.q17_VC[4]=-0.85; this.q17_VC[5]=0.8; this.q17_VC[6]=-0.3; this.q17_VC[7]=0.35;   this.q17_VC[8]=0.9; this.q17_VC[9]=-0.95; this.q17_VC[10]=0.45; this.q17_VC[11]=-0.65; this.q17_VC[12]=0.7; this.q17_VC[13]=-0.4; this.q17_VC[14]=0.15; this.q17_VC[15]=-0.2;
+this.q17_VP[0]=0.85; this.q17_VP[1]=0.15; this.q17_VP[2]=0.70; this.q17_VP[3]=0.30; this.q17_VP[4]=0.95; this.q17_VP[5]=0.05; this.q17_VP[6]=0.60; this.q17_VP[7]=0.40;    this.q17_VP[8]=0.2; this.q17_VP[9]=0.8; this.q17_VP[10]=0.1; this.q17_VP[11]=0.9; this.q17_VP[12]=0.35; this.q17_VP[13]=0.65; this.q17_VP[14]=0.0; this.q17_VP[15]=1.0;
+this.q17_VR[0]=0.31; this.q17_VR[1]=0.43; this.q17_VR[2]=0.53; this.q17_VR[3]=0.37; this.q17_VR[4]=0.47; this.q17_VR[5]=0.29; this.q17_VR[6]=0.41; this.q17_VR[7]=0.34;    this.q17_VR[8]=0.27; this.q17_VR[9]=0.39; this.q17_VR[10]=0.45; this.q17_VR[11]=0.33; this.q17_VR[12]=0.51; this.q17_VR[13]=0.36; this.q17_VR[14]=0.49; this.q17_VR[15]=0.25;
 
 this.q17_RVL[0]=31.1; this.q17_RVL[1]=37.3; this.q17_RVL[2]=41.9; this.q17_RVL[3]=47.3; this.q17_RVL[4]=53.7; this.q17_RVL[5]=59.1; this.q17_RVL[6]=64.3; this.q17_RVL[7]=70.7;
 this.q17_APL0=4.7; this.q17_APL1=6.1; this.q17_APL2=8.3; this.q17_APL3=11.1;
 this.lat=31; this.q17_pdcx=0; this.q17_pdcx=2;
-
-
+rm_init(this.MB+410000);
 this.q17_recalc();
 );
 function q17_setup(b) (
- this.zs1=pu(b,17,0); this.zs2=pu(b,17,1); this.zs3=pu(b,17,2); this.zs4=pu(b,17,3); this.zs5=pu(b,17,4); this.zs6=pu(b,17,5); this.zs7=pu(b,17,6); this.zs8=pu(b,17,7); this.zs10=pu(b,17,8); this.zs11=pu(b,17,9); this.zs12=pu(b,17,10); this.zs13=pu(b,17,11); this.zs14=pu(b,17,12); this.zs15=pu(b,17,13); this.zs16=pu(b,17,14); this.zs17=pu(b,17,15); this.zs18=pu(b,17,16);
+ this.zs1=pu(b,17,0); this.zs2=pu(b,17,1); this.zs3=pu(b,17,2); this.zs4=pu(b,17,3); this.zs5=pu(b,17,4); this.zs6=pu(b,17,5); this.zs7=pu(b,17,6); this.zs8=pu(b,17,7); this.zs10=pu(b,17,8); this.zs11=pu(b,17,9); this.zs12=pu(b,17,10); this.zs13=pu(b,17,11); this.zs14=pu(b,17,12); this.zs15=pu(b,17,13); this.zs16=pu(b,17,14); this.zs17=pu(b,17,15); this.zs18=pu(b,17,16); this.zs19=pu(b,17,17); this.zs20=pu(b,17,18); this.zs21=pu(b,17,19); this.zs22=pu(b,17,20);
 
 
 
@@ -3520,6 +3728,8 @@ function q17_run() (
 
 
 
+this.q17_RA=rm_tick(this.q17_RM,this.q17_RW,this.q17_RCF);
+this.q17_RA && this.q17_RM[245]<3 ? ( rm_run(this.q17_RM,xl,xr); xl+=(rm_l-xl)*this.q17_RM[246]; xr+=(rm_r-xr)*this.q17_RM[246]; );
 this.q17_dl=xl; this.q17_dr=xr;
 
 this.q17_x0=this.q17_bq(this.q17_bq(xl,this.q17_HPF,this.q17_ST),this.q17_HPF+5,this.q17_ST+2); this.q17_x1=this.q17_bq(this.q17_bq(xr,this.q17_HPF,this.q17_ST+4),this.q17_HPF+5,this.q17_ST+6);
@@ -3583,34 +3793,21 @@ this.q17_WID>0 ? (
 this.q17_y0=this.q17_m+this.q17_sde; this.q17_y1=this.q17_m-this.q17_sde;
 
 
-this.q17_FXA>0 ? (
-  this.q17_FXT==1 ? (
+this.q17_fxs+=(this.q17_FXA-this.q17_fxs)*0.002;
+(this.q17_fxs>0.0001 || this.q17_FXA>0) ? (
     this.q17_e0=this.q17_PPB[(this.q17_ppw-this.q17_PPT+this.q17_PPN)%this.q17_PPN]; this.q17_e1=this.q17_PPB[this.q17_PPN+(this.q17_ppw-this.q17_PPT+this.q17_PPN)%this.q17_PPN];
     this.q17_fin=this.q17_bq(this.q17_bq((this.q17_y0+this.q17_y1)*0.5,this.q17_FXF,this.q17_ST+40),this.q17_FXF+5,this.q17_ST+42);
     this.q17_PPB[this.q17_ppw]=this.q17_fin+this.q17_e1*this.q17_PPF; this.q17_PPB[this.q17_PPN+this.q17_ppw]=this.q17_e0*this.q17_PPF;      
     this.q17_ppw+=1; this.q17_ppw>=this.q17_PPN ? this.q17_ppw=0;
-    this.q17_y0+=this.q17_e0*this.q17_FXA*0.9; this.q17_y1+=this.q17_e1*this.q17_FXA*0.9;
-  ) : (
-    this.q17_fin=this.q17_bq((this.q17_y0+this.q17_y1)*0.5,this.q17_FXF+10,this.q17_ST+44);
-    this.q17_PDB[this.q17_pdw]=this.q17_fin; this.q17_q=this.q17_pdw-this.q17_PDT; this.q17_q<0 ? this.q17_q+=this.q17_PDN; this.q17_fin=this.q17_PDB[this.q17_q]; this.q17_pdw+=1; this.q17_pdw>=this.q17_PDN ? this.q17_pdw=0;
-    
-    this.q17_k=0; loop(4, this.q17_len= this.q17_k==0?this.q17_AP0:this.q17_k==1?this.q17_AP1:this.q17_k==2?this.q17_AP2:this.q17_AP3; this.q17_bb=this.q17_APB+this.q17_k*this.q17_APN; this.q17_q=this.q17_APP[this.q17_k]-this.q17_len; this.q17_q<0 ? this.q17_q+=this.q17_APN;
-      this.q17_dd=this.q17_bb[this.q17_q]; this.q17_u=this.q17_fin+0.6*this.q17_dd; this.q17_bb[this.q17_APP[this.q17_k]]=this.q17_u; this.q17_fin=this.q17_dd-0.6*this.q17_u; this.q17_APP[this.q17_k]+=1; this.q17_APP[this.q17_k]>=this.q17_APN ? this.q17_APP[this.q17_k]=0; this.q17_k+=1;);
-    
-    this.q17_sm=0; this.q17_k=0; loop(8, this.q17_q=this.q17_rvw-this.q17_RVP[this.q17_k]; this.q17_q<0 ? this.q17_q+=this.q17_RVN; this.q17_o=this.q17_RVB[this.q17_k*this.q17_RVN+this.q17_q];
-      this.q17_RVS[this.q17_k]+=(this.q17_o-this.q17_RVS[this.q17_k])*this.q17_RDA; this.q17_RVS[this.q17_k+20]=this.q17_RVS[this.q17_k]*this.q17_RVS[this.q17_k+10]; this.q17_sm+=this.q17_RVS[this.q17_k+20]; this.q17_k+=1;);
-    this.q17_sm*=0.25; this.q17_r0=this.q17_r1=0;
-    this.q17_k=0; loop(8, this.q17_v=this.q17_RVS[this.q17_k+20]-this.q17_sm+this.q17_fin; this.q17_RVB[this.q17_k*this.q17_RVN+this.q17_rvw]=this.q17_v; (this.q17_k&1) ? this.q17_r1+=this.q17_RVS[this.q17_k+20] : this.q17_r0+=this.q17_RVS[this.q17_k+20]; this.q17_k+=1;);
-    this.q17_rvw+=1; this.q17_rvw>=this.q17_RVN ? this.q17_rvw=0;
-    this.q17_y0+=this.q17_r0*this.q17_FXA*0.35; this.q17_y1+=this.q17_r1*this.q17_FXA*0.35;
-  );
-);
+    this.q17_y0+=this.q17_e0*this.q17_fxs*0.9; this.q17_y1+=this.q17_e1*this.q17_fxs*0.9;
+) : this.q17_fxs!=0 ? ( memset(this.q17_PPB,0,2*this.q17_PPN); this.q17_fxs=0; );
 
 
 this.q17_dl=this.q17_bq(this.q17_bq(this.q17_dl,this.q17_HPF,this.q17_GSQD+48),this.q17_HPF+5,this.q17_GSQD+50); this.q17_dr=this.q17_bq(this.q17_bq(this.q17_dr,this.q17_HPF,this.q17_GSQD+52),this.q17_HPF+5,this.q17_GSQD+54);
 this.q17_dl=this.q17_dly(this.q17_dl,this.q17_DD0); this.q17_dr=this.q17_dly(this.q17_dr,this.q17_DD1);
 xl=(this.q17_dl+(this.q17_y0-this.q17_dl)*this.q17_mixw)*this.q17_outg;
 xr=(this.q17_dr+(this.q17_y1-this.q17_dr)*this.q17_mixw)*this.q17_outg;
+this.q17_RA && this.q17_RM[245]>=3 ? ( rm_run(this.q17_RM,xl,xr); xl+=(rm_l-xl)*this.q17_RM[246]; xr+=(rm_r-xr)*this.q17_RM[246]; );
 );
 // ===== modulo tipo 18 (convertido) =====
 function q18_init() (
@@ -3814,6 +4011,7 @@ function G_q17_gs2(i) ( i==0?s0.q17_gs2:i==1?s1.q17_gs2:i==2?s2.q17_gs2:i==3?s3.
 function G_q4_SEC(i) ( i==0?s0.q4_SEC:i==1?s1.q4_SEC:i==2?s2.q4_SEC:i==3?s3.q4_SEC:i==4?s4.q4_SEC:i==5?s5.q4_SEC:i==6?s6.q4_SEC:s7.q4_SEC; );
 function G_q4_NSEC(i) ( i==0?s0.q4_NSEC:i==1?s1.q4_NSEC:i==2?s2.q4_NSEC:i==3?s3.q4_NSEC:i==4?s4.q4_NSEC:i==5?s5.q4_NSEC:i==6?s6.q4_NSEC:s7.q4_NSEC; );
 function G_q4_basegain(i) ( i==0?s0.q4_basegain:i==1?s1.q4_basegain:i==2?s2.q4_basegain:i==3?s3.q4_basegain:i==4?s4.q4_basegain:i==5?s5.q4_basegain:i==6?s6.q4_basegain:s7.q4_basegain; );
+function G_q19_C(i) ( i==0?s0.q19_C:i==1?s1.q19_C:i==2?s2.q19_C:i==3?s3.q19_C:i==4?s4.q19_C:i==5?s5.q19_C:i==6?s6.q19_C:s7.q19_C; );
 function G_q11_SEC(i) ( i==0?s0.q11_SEC:i==1?s1.q11_SEC:i==2?s2.q11_SEC:i==3?s3.q11_SEC:i==4?s4.q11_SEC:i==5?s5.q11_SEC:i==6?s6.q11_SEC:s7.q11_SEC; );
 function G_q11_NSEC(i) ( i==0?s0.q11_NSEC:i==1?s1.q11_NSEC:i==2?s2.q11_NSEC:i==3?s3.q11_NSEC:i==4?s4.q11_NSEC:i==5?s5.q11_NSEC:i==6?s6.q11_NSEC:s7.q11_NSEC; );
 function G_q11_srate_x(i) ( i==0?s0.q11_srate_x:i==1?s1.q11_srate_x:i==2?s2.q11_srate_x:i==3?s3.q11_srate_x:i==4?s4.q11_srate_x:i==5?s5.q11_srate_x:i==6?s6.q11_srate_x:s7.q11_srate_x; );
@@ -3890,7 +4088,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_2.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -3900,6 +4098,24 @@ function setup_all() local(i,n) ( SMACT=1; SMI ? ( i=0; loop(NS, sm_snapdisc(i);
 
 // ---------------- acciones del interfaz ----------------
 function aut(idx) ( slider_automate(slider(idx)); );
+// 19-12 selector de palanca: E[9]=desde el borde izq. hasta la 1a posicion, E[10]=n posiciones, E[11]=paso (px x2)
+function lev_set(sl,E,sx,t,k) local(p) ( p=floor((mx-(sx+(E[2]-E[5]/2)/2)-E[9]/2)/(E[11]/2)+0.5); p=max(0,min(E[10]-1,p));
+  slider(sl)!=p/(PMAX[t*32+k]-PMIN[t*32+k]) ? ( slider(sl)=p/(PMAX[t*32+k]-PMIN[t*32+k]); aut(sl); gfx_dirty=1; ); );
+
+// ---- 18-12-2026 LEARN (Plan V4): ajuste de entrada fijo ----
+// Escucha 8 s de senal util (bloques de 50 ms por encima de -50 dBFS RMS), calcula
+// ganancia = min(-6 - pico, -18 - RMS activo), limite +-24 dB, estereo enlazado, y la deja fija en LRS.
+// Se aplica antes del primer modulo y se descuenta tras el ultimo: no cambia el volumen de la pista.
+function lrn_start() ( lrn_ss=0; lrn_na=0; lrn_pk=0; lrn_sb=0; lrn_nb=0; lrn_pkb=0;
+  lrn_bl=max(1,floor(0.05*srate)); lrn_t0=time_precise(); lrn_st=1; gfx_dirty=1; );
+function lrn_fin() local(r,g) (
+  lrn_na>=40 && lrn_pk>0 ? (   // al menos 2 s de senal util
+    r=10*log10(lrn_ss/lrn_na);
+    g=min(-6-20*log10(lrn_pk), -18-r); g=max(-24,min(24,g)); g=floor(g*10+0.5)/10;
+    slider(LRS)=g; aut(LRS); lrn_st=2;
+  ) : ( lrn_st=3; lrn_t3=time_precise(); );
+  gfx_dirty=1; );
+function lrn_click() ( lrn_st==1 ? ( lrn_st= slider(LRS)!=0 ? 2 : 0; ) : lrn_start(); );
 
 function K9u(b,E) local(fn) ( fn=max(0,E[11]==2 ? 1-slider(b+5+E[1]) : slider(b+5+E[1]))^(1/E[8]);
   E[11]>0 ? ( slider(b+5+E[10])>0.5 ? 0.06+0.94*fn : 0 ) : ( slider(b+5+E[10])>0.5 ? 0.94*(1-fn) : 1 ); );
@@ -3963,12 +4179,31 @@ gfx_dirty=1; dragk=-1; lastclick=0;
 
 ksr=0;
 
-// ---------------- pantalla grafica de EQ (SERIE E y RUPERT) ----------------
+// ---------------- pantalla grafica de EQ (SERIE E, RUPERT y NEVAPI) ----------------
+// NEVAPI: FREQ va por pasos; frecuencia (Hz) del paso i de la banda k (0 LOW, 1 y 2 MID, 3 HIGH)
+function EQF19(k,i) ( k==0 ? ( i<0.5?35:i<1.5?60:i<2.5?110:220; ) : k==3 ? ( i<0.5?5000:i<1.5?7000:i<2.5?10000:i<3.5?12500:15000; )
+  : ( i<0.5?360:i<1.5?700:i<2.5?1600:i<3.5?3600:i<4.5?4800:7200; ); );
+function EQN19(k,f) local(i,n,bst,d,bi) ( n= k==0?4:k==3?5:6; bst=1000; i=0; loop(n, d=abs(log(f/EQF19(k,i))); d<bst ? ( bst=d; bi=i; ); i+=1;); bi; );
 function EQB(t,k) ( eqg=-1; eqf=-1; eqon=-1; eqfix=0; eqkind=0;
+  t==19 ? ( k==0 ? (eqg=1; eqf=0;) : k==1 ? (eqg=4; eqf=3;) : k==2 ? (eqg=7; eqf=6;) : k==3 ? (eqg=10; eqf=9;)
+         : k==4 ? (eqf=12; eqkind=1;) : (eqf=13; eqkind=2;); ) :
   t==4 ? ( k==0 ? (eqg=9; eqf=10;) : k==1 ? (eqg=6; eqf=7;) : k==2 ? (eqg=3; eqf=4;) : k==3 ? (eqg=0; eqf=1;)
          : k==4 ? (eqf=13; eqon=12; eqkind=1;) : (eqf=15; eqon=14; eqkind=2;); )
   : ( k==0 ? (eqg=5; eqf=6;) : k==1 ? (eqg=3; eqf=4;) : k==2 ? (eqg=1; eqf=2;) : k==3 ? (eqg=0; eqfix=12000;)
          : k==4 ? (eqf=8; eqon=7; eqkind=1;) : (eqf=10; eqon=9; eqkind=2;); ); );
+function EQFRQ(b,t,k) ( eqf>=0 ? ( t==19 && k<4 ? EQF19(k,pu(b,t,eqf)) : pu(b,t,eqf); ) : eqfix; );
+function EQISON(b,t) ( t==19 ? ( eqkind==1 ? pu(b,t,eqf)>20.5 : pu(b,t,eqf)<19990; ) : pu(b,t,eqon)>0.5; );
+// respuesta de un biquad p en la frecuencia en curso (eqc1, eqs1, eqc2, eqs2) -> ebr + j*ebi
+function EQBQ(p) local(nr,ni,dr,di,m) ( nr=p[0]+p[1]*eqc1+p[2]*eqc2; ni=p[1]*eqs1+p[2]*eqs2; dr=1+p[3]*eqc1+p[4]*eqc2; di=p[3]*eqs1+p[4]*eqs2;
+  m=dr*dr+di*di+0.000000000001; ebr=(nr*dr+ni*di)/m; ebi=(ni*dr-nr*di)/m; );
+function EQBQ2(p) local(a,b,c) ( EQBQ(p); a=ebr; b=ebi; EQBQ(p+5); c=a*ebr-b*ebi; ebi=a*ebi+b*ebr; ebr=c; );
+// NEVAPI: cada banda es la suma de sus dos ramas (N y A) segun BLEND; mas HPF y LPF. C: coeficientes (+400 filtros, +450 encendidas, +460 blend)
+function EQM19(C) local(m,j,bl,r,i) ( EQBQ2(C+400); m=sqrt(ebr*ebr+ebi*ebi);
+  j=0; loop(4, C[450+j] ? ( bl=C[460+j]; r=0; i=0;
+      bl<1 ? ( EQBQ2(C+j*20); r=ebr*(1-bl); i=ebi*(1-bl); );
+      bl>0 ? ( EQBQ2(C+j*20+10); r+=ebr*bl; i+=ebi*bl; );
+      m*=sqrt(r*r+i*i); ); j+=1;);
+  m; );
 function EQCOL(k) ( k==0 ? gfx_set(0.13,0.13,0.14,1) : k==1 ? gfx_set(0.25,0.47,0.9,1) : k==2 ? gfx_set(0.2,0.68,0.36,1)
   : k==3 ? gfx_set(0.88,0.26,0.2,1) : gfx_set(0.95,0.72,0.3,1); );
 function EQX(f) ( eqx0+(log10(max(f,20))-log10(20))/3*(eqx1-eqx0) );
@@ -4080,6 +4315,10 @@ file_avail(0)<0 ? ( drvver=1; file_var(0,drvver); ) : file_avail(0)>0 ? file_var
 setup_all();
 
 @block
+lrn_gt=10^(slider(LRS)/20); !lrn_i ? ( lrn_g=lrn_gt; lrn_i=1; );
+lrn_gs=(lrn_gt-lrn_g)/max(samplesblock,1);
+lrn_st==1 && time_precise()-lrn_t0>30 ? lrn_fin();
+gmem[49985]!=lrn_gc ? ( lrn_gc=gmem[49985]; lrn_start(); );   // prueba automatica del banco
 cpu_t0=time_precise(); cpu_n=0; GECO=slider(QLS)>0.5;
 drvneed ? ( zbi=0; loop(NS, (slider(sbase(zbi))|0)==12 ? ( slider(sbase(zbi)+5+5)=0; aut(sbase(zbi)+5+5); ); zbi+=1;); drvneed=0; );
 gfx_dirty ? ( gfx_dirty=0; setup_all(); );
@@ -4100,13 +4339,20 @@ pdc_delay=zbL; pdc_bot_ch=0; pdc_top_ch=2;
 SMACT ? ( SMC+=1; SMC>=8 ? ( SMC=0; zsm=8/(0.05*srate); zch=0; zsi=0; loop(NUSED, sm_step(zsi,zsm) ? ( S_setup(zsi); zch=1; ); zsi+=1;); SMACT=zch; ); );
 inpk=max(inpk*mdec,max(abs(spl0),abs(spl1)));
 xl=spl0; xr=spl1;
-slider(PWR)>0.5 ? ( zsi=0; loop(NUSED, S_run(zsi); zsi+=1;); );
+lrn_g+=lrn_gs;
+lrn_st==1 ? (
+  lrn_pkb=max(lrn_pkb,max(abs(spl0),abs(spl1))); lrn_sb+=(spl0*spl0+spl1*spl1)*0.5; lrn_nb+=1;
+  lrn_nb>=lrn_bl ? ( lrn_ms=lrn_sb/lrn_nb;
+    lrn_ms>0.00001 ? ( lrn_ss+=lrn_ms; lrn_na+=1; lrn_pk=max(lrn_pk,lrn_pkb); );
+    lrn_sb=0; lrn_nb=0; lrn_pkb=0; lrn_na>=160 ? lrn_fin(); );
+);
+slider(PWR)>0.5 ? ( xl*=lrn_g; xr*=lrn_g; zsi=0; loop(NUSED, S_run(zsi); zsi+=1;); xl/=lrn_g; xr/=lrn_g; );
 spl0=xl; spl1=xr;
 outpk=max(outpk*mdec,max(abs(spl0),abs(spl1)));
 cpu_n+=1; cpu_n==samplesblock ? ( cpu_ld=(time_precise()-cpu_t0)*srate/samplesblock*100; cpu=cpu*0.9+cpu_ld*0.1; cpu_pk=max(cpu_ld,cpu_pk*0.995); cpu_tl=time_precise(); );
 
 @gfx 860 900
-gfx_ext_retina=1;
+zmret=gfx_ext_retina; gfx_ext_retina=1;   // V3.14: escala de pantalla que da REAPER (para el VIEW)
 CM_on ? ( mouse_wheel!=0 ? ( CM_sc=max(0,min(CM_max,CM_sc-(mouse_wheel>0?2:-2))); mouse_wheel=0; ); gfx_getchar(27) ? CM_on=0; );
 PHELP ? mouse_wheel=0;   // con la ayuda de presets abierta, la rueda no mueve mandos de detras
 hbv=gmem[PB+1]; hbv!=hbl ? ( hbl=hbv; hbt=time_precise(); );
@@ -4155,6 +4401,11 @@ my>=TBY+11 && my<TBY+41 ? ( mx>=LCX && mx<LCX+30 ? tbm=0 : mx>=LCX+346 && mx<LCX
 tbm>=0 && tbm!=6 ? ( tbx= tbm==0?LCX: tbm==1?LCX+346: tbm==2?RX+12: tbm==3?RX+58: tbm==4?RX+116:RX+196; tbw= tbm<=1?30: tbm<=3?40:72;
   (mouse_cap&1) ? gfx_set(0,0,0,0.25) : gfx_set(1,1,1,0.07); gfx_rect(X(tbx+1),Y(TBY+12),(tbw-2)*sc,28*sc); );
 gfx_set(1,1,1,1);
+// V3.14: sombra de cada modulo sobre el fondo (la ranura libre y el canto derecho quedan en penumbra)
+ggi=0; loop(NUSED, ggsx=slotx(ggi);
+  gfx_gradrect(X(ggsx+SW),Y(TOP-62),10*sc,1070*sc, 0,0,0,0.55, 0,0,0,-0.055/sc, 0,0,0,0);
+  gfx_gradrect(X(ggsx),Y(TOP+1008),SW*sc,8*sc, 0,0,0,0.45, 0,0,0,0, 0,0,0,-0.056/sc);
+  ggi+=1;);
 // ranuras
 ggi=0; loop(nsl,
   ggsx=slotx(ggi); ggb=sbase(ggi); ggt=slider(ggb)|0; gfx_set(1,1,1,1);
@@ -4187,9 +4438,15 @@ ggi=0; loop(nsl,
       ggkd==10 ? ( EB(ggEP,0,ggsx,ggEP[3]);
                  gfx_a=max(0,min(1,-METER(ggi,ggt,ggEP[11])/12));
                  EB(ggEP,1,ggsx,ggEP[3]); gfx_a=1; ) :
+      ggkd==11 ? ( ggf=floor(pu(ggb,ggt,ggEP[1])+0.5)-PMIN[ggt*32+ggEP[1]]; EB(ggEP,ggf,ggsx,ggEP[3]); ) :
       ggkd==7 ? ( VU_needle(ggsx,ggEP[2],ggEP[3],ggEP[5],ggEP[6],METER(ggi,ggt,ggEP[11])); gfx_set(1,1,1,1); );
       gge+=1;);
     MODGFX(ggi,ggt,ggsx); gfx_set(1,1,1,1);
+    // V3.14: bisel de la placa (luz de arriba a la izquierda, sombra abajo a la derecha)
+    gfx_set(1,1,1,0.16); gfx_rect(X(ggsx),Y(TOP),SW*sc,max(1,1.2*sc)); gfx_set(1,1,1,0.08); gfx_rect(X(ggsx),Y(TOP),max(1,1.2*sc),SH*sc);
+    gfx_set(0,0,0,0.35); gfx_rect(X(ggsx),Y(TOP+SH)-max(1,1.5*sc),SW*sc,max(1,1.5*sc)); gfx_rect(X(ggsx+SW)-max(1,1.5*sc),Y(TOP),max(1,1.5*sc),SH*sc);
+    gfx_gradrect(X(ggsx),Y(TOP),SW*sc,60*sc, 1,0.95,0.85,0.05, 0,0,0,0, 0,0,0,-0.05/(60*sc));
+    gfx_set(1,1,1,1);
     // pie
     ggfy=TOP+906;
     gfx_blit(4,1,0, 0,0,300,100, X(ggsx),Y(ggfy),300*sc,100*sc);
@@ -4265,14 +4522,49 @@ mtk=0; loop(2, mcx=RPX+(mtk==0?70:140); mlon= mtk==0 ? slider(QLS)>0.5 : slider(
 gfx_set(1,1,1,1);
 
 
+// 18-12: LEARN (V4): rotulo, anillo de 16 LEDs (progreso de 8 s), boton y ventanilla con los dB
+lrds= lrn_st==1 ? 1 : lrn_st==3 ? 3 : slider(LRS)!=0 ? 2 : 0;
+lrn_st==3 && time_precise()-lrn_t3>3 ? lrn_st=0;
+lrx=RPX+105; lry=340; lk=0.65; lrbl=(time_precise()*2)%2<1; lrlit= lrds==1 ? floor(16*lrn_na/160) : 0;
+gfx_setfont(1,"Georgia",max(7,11*sc),'b'); gfx_set(0.91,0.87,0.75,1); gfx_measurestr("LEARN",mtw,mth);
+gfx_x=X(lrx)-mtw/2; gfx_y=Y(lry-66*lk)-mth/2; gfx_drawstr("LEARN");
+mtj=0; loop(16, lra=-$pi/2+2*$pi*mtj/16; lrlx=X(lrx+46*lk*cos(lra)); lrly=Y(lry+46*lk*sin(lra));
+  lrds==1 ? ( mr=1; mg=0.67; mbl=0.16; mlon= mtj<lrlit || (mtj==lrlit && lrbl); ) :
+  lrds==2 ? ( mr=0.24; mg=0.86; mbl=0.32; mlon=1; ) :
+  lrds==3 ? ( mr=0.96; mg=0.16; mbl=0.12; mlon=(mtj==0 || mtj==8) && lrbl; ) : ( mr=1; mg=0.67; mbl=0.16; mlon=0; );
+  gfx_set(0.05,0.05,0.05,1); gfx_circle(lrlx,lrly,3.6*sc,1,1);
+  mlon ? gfx_set(mr,mg,mbl,1) : gfx_set(mr*0.2,mg*0.2,mbl*0.2,1); gfx_circle(lrlx,lrly,2.5*sc,1,1);
+  mlon ? ( gfx_set(1,1,1,0.55); gfx_circle(lrlx-0.8*sc,lrly-0.8*sc,0.7*sc,1,1); );
+  mtj+=1;);
+gfx_set(0.62,0.62,0.6,1); gfx_circle(X(lrx),Y(lry),30*lk*sc,1,1);
+gfx_set(0.3,0.3,0.3,1); gfx_circle(X(lrx),Y(lry),27*lk*sc,1,1);
+lrds==1 ? gfx_set(0.55,0.36,0.08,1) : gfx_set(0.12,0.12,0.12,1); gfx_circle(X(lrx),Y(lry),24*lk*sc,1,1);
+gfx_set(1,1,1,0.1); gfx_circle(X(lrx-7*lk),Y(lry-8*lk),9*lk*sc,1,1);
+lrds==1 ? gfx_set(1,0.67,0.16,1) : gfx_set(0.75,0.72,0.64,1);   // simbolo: tres barras de nivel
+mtj=0; loop(3, gfx_rect(X(lrx+(-10+mtj*8)*lk),Y(lry+(8-(6+mtj*6))*lk),4*lk*sc,(6+mtj*6)*lk*sc); mtj+=1;);
+gfx_set(0.02,0.02,0.02,1); gfx_rect(X(lrx-44*lk),Y(lry+56*lk),88*lk*sc,28*lk*sc);
+gfx_set(0.07,0.05,0.03,1); gfx_rect(X(lrx-42*lk),Y(lry+58*lk),84*lk*sc,24*lk*sc);
+lrds==1 ? ( sprintf(#lrt,"%d s",floor(lrn_na/20)); gfx_set(1,0.67,0.16,1); ) :
+lrds==3 ? ( strcpy(#lrt,"BAJA"); gfx_set(0.96,0.16,0.12,1); ) :
+lrds==2 ? ( slider(LRS)>0 ? sprintf(#lrt,"+%.1f dB",slider(LRS)) : sprintf(#lrt,"%.1f dB",slider(LRS)); gfx_set(0.24,0.86,0.32,1); ) :
+          ( strcpy(#lrt,"0.0 dB"); gfx_set(0.45,0.4,0.3,1); );
+gfx_setfont(1,"Consolas",max(7,10*sc),'b'); gfx_measurestr(#lrt,mtw,mth); gfx_x=X(lrx)-mtw/2; gfx_y=Y(lry+70*lk)-mth/2; gfx_drawstr(#lrt);
+gfx_set(1,1,1,1);
+
+// V3.14: vineta muy suave en los bordes (da profundidad a la caja)
+gfx_gradrect(0,0,gfx_w,40*sc, 0,0,0,0.22, 0,0,0,0, 0,0,0,-0.22/(40*sc));
+gfx_gradrect(0,gfx_h-40*sc,gfx_w,40*sc, 0,0,0,0, 0,0,0,0, 0,0,0,0.22/(40*sc));
+gfx_gradrect(0,0,40*sc,gfx_h, 0,0,0,0.18, 0,0,0,-0.18/(40*sc), 0,0,0,0);
+gfx_gradrect(gfx_w-40*sc,0,40*sc,gfx_h, 0,0,0,0, 0,0,0,0.18/(40*sc), 0,0,0,0);
+gfx_set(1,1,1,1);
 // pantalla de EQ abierta (encima de todo)
-EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11) ? (
+EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11 || eqt==19) ? (
   EQGEO(EQS); eqb=sbase(EQS);
   gfx_set(0,0,0,0.45); gfx_rect(X(eqpx+4),Y(eqpy+6),eqpw*sc,eqph*sc);
   gfx_set(0.07,0.075,0.085,1); gfx_rect(X(eqpx),Y(eqpy),eqpw*sc,eqph*sc);
   gfx_set(0.33,0.34,0.37,1); gfx_rect(X(eqpx),Y(eqpy),eqpw*sc,eqph*sc,0);
   gfx_setfont(1,"Arial",max(7,11*sc),'b'); gfx_set(0.88,0.86,0.8,1);
-  gfx_x=X(eqpx+10); gfx_y=Y(eqpy+8); gfx_drawstr(eqt==4 ? "SERIE E  -  EQ" : "RUPERT  -  EQ");
+  gfx_x=X(eqpx+10); gfx_y=Y(eqpy+8); gfx_drawstr(eqt==4 ? "SERIE E  -  EQ" : eqt==19 ? "NEVAPI  -  EQ" : "RUPERT  -  EQ");
   // cerrar: tecla grande con X
   eqcx=eqpx+eqpw-34; eqcy=eqpy+4; eqho= inr(eqcx,eqcy,30,28);
   gfx_set(eqho?0.55:0.32,eqho?0.16:0.33,eqho?0.13:0.36,1); gfx_rect(X(eqcx),Y(eqcy),30*sc,28*sc);
@@ -4292,10 +4584,10 @@ EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11) ? (
   eqk=-18; loop(7, gfx_set(eqk==0?0.3:0.15,eqk==0?0.31:0.16,eqk==0?0.34:0.18,1); gfx_line(X(eqx0),Y(EQY(eqk)),X(eqx1),Y(EQY(eqk)));
     gfx_set(0.55,0.55,0.58,1); gfx_x=X(eqpx+4); gfx_y=Y(EQY(eqk))-4*sc; gfx_printf(eqk>0?"+%d":"%d",eqk); eqk+=6;);
   // curva real: producto de las secciones biquad del modulo
-  eqsec= eqt==4 ? G_q4_SEC(EQS) : G_q11_SEC(EQS); eqn= eqt==4 ? G_q4_NSEC(EQS) : G_q11_NSEC(EQS);
-  eqsr= eqt==4 ? srate : max(srate,G_q11_srate_x(EQS)); eqbg= eqt==4 ? G_q4_basegain(EQS) : 1; eqbg<=0 ? eqbg=1;
+  eqsec= eqt==4 ? G_q4_SEC(EQS) : eqt==19 ? G_q19_C(EQS) : G_q11_SEC(EQS); eqn= eqt==4 ? G_q4_NSEC(EQS) : eqt==19 ? 0 : G_q11_NSEC(EQS);
+  eqsr= (eqt==4 || eqt==19) ? srate : max(srate,G_q11_srate_x(EQS)); eqbg= eqt==4 ? G_q4_basegain(EQS) : 1; eqbg<=0 ? eqbg=1;
   eqk=0; loop(121, eqfr=20*1000^(eqk/120); eqw=2*$pi*eqfr/eqsr; eqc1=cos(eqw); eqs1=-sin(eqw); eqc2=cos(2*eqw); eqs2=-sin(2*eqw);
-    eqm=eqbg; eqj=0; loop(eqn, eqp=eqsec+eqj*5;
+    eqm= eqt==19 ? EQM19(eqsec) : eqbg; eqj=0; loop(eqn, eqp=eqsec+eqj*5;
       eqnr=eqp[0]+eqp[1]*eqc1+eqp[2]*eqc2; eqni=eqp[1]*eqs1+eqp[2]*eqs2;
       eqdr=1+eqp[3]*eqc1+eqp[4]*eqc2; eqdi=eqp[3]*eqs1+eqp[4]*eqs2;
       eqm*=sqrt((eqnr*eqnr+eqni*eqni)/(eqdr*eqdr+eqdi*eqdi+0.000000000001)); eqj+=1;);
@@ -4305,11 +4597,11 @@ EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11) ? (
     eqlx=eqxx; eqly=eqyy; eqk+=1;);
   // puntos de cada banda y simbolos de filtro
   eqk=0; loop(6, EQB(eqt,eqk);
-    eqfrq= eqf>=0 ? pu(eqb,eqt,eqf) : eqfix; eqgn= eqg>=0 ? pu(eqb,eqt,eqg) : 0;
+    eqfrq=EQFRQ(eqb,eqt,eqk); eqgn= eqg>=0 ? pu(eqb,eqt,eqg) : 0;
     eqhx=X(EQX(eqfrq)); eqhy=Y(EQY(eqgn)); eqr=6*sc;
     eqkind==0 ? ( gfx_set(0,0,0,0.6); gfx_circle(eqhx+1,eqhy+2,eqr,1,1); EQCOL(eqk); gfx_circle(eqhx,eqhy,eqr,1,1);
                   gfx_set(1,1,1,0.9); gfx_circle(eqhx,eqhy,eqr,0,1); )
-    : ( eqonv=pu(eqb,eqt,eqon)>0.5; gfx_set(0.95,0.72,0.3,eqonv?1:0.35);
+    : ( eqonv=EQISON(eqb,eqt); gfx_set(0.95,0.72,0.3,eqonv?1:0.35);
         gfx_rect(eqhx-7*sc,eqhy-6*sc,14*sc,12*sc,0);
         eqkind==1 ? ( gfx_line(eqhx-5*sc,eqhy+3*sc,eqhx-1*sc,eqhy-3*sc); gfx_line(eqhx-1*sc,eqhy-3*sc,eqhx+5*sc,eqhy-3*sc); )
                   : ( gfx_line(eqhx-5*sc,eqhy-3*sc,eqhx+1*sc,eqhy-3*sc); gfx_line(eqhx+1*sc,eqhy-3*sc,eqhx+5*sc,eqhy+3*sc); ); );
@@ -4324,14 +4616,20 @@ hov=-1; hslot=-1; hkind=0; nearctl=0;
 ggi=0; loop(NUSED,
   ggsx=slotx(ggi); ggb=sbase(ggi); ggt=slider(ggb)|0; gge=0;
   loop(ELN[ggt], ggEP=ELT+ggt*2000+gge*16; ggddx=mx-(ggsx+ggEP[2]/2); ggddy=my-(TOP+ggEP[3]/2);
-    (ggEP[0]==1 || ggEP[0]==9) && ggddx*ggddx+ggddy*ggddy < (ggEP[7]/2+26)^2 ? nearctl=1;
-    ggEP[0]==9 && ggddx*ggddx+ggddy*ggddy < max(ggEP[7]/2+12,ggEP[5]/4+6)^2 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=9; );
-    ggEP[0]==1 && ggddx*ggddx+ggddy*ggddy < max(ggEP[7]/2+12,ggEP[5]/4+6)^2 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=1; );
-    ggEP[0]==2 && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=2; );
+    // V3.14: perillas: vale todo su cuadrado y un anillo alrededor; si dos se tocan, gana la mas cercana a su centro
+    (ggEP[0]==1 || ggEP[0]==9) ? (
+      ggdd=ggddx*ggddx+ggddy*ggddy; ggrr=max(ggEP[5]/4+5,ggEP[7]/2+16);
+      ggdd < (ggEP[7]/2+26)^2 ? nearctl=1;
+      ((abs(ggddx)<ggEP[5]/4+5 && abs(ggddy)<ggEP[6]/4+5) || ggdd<ggrr*ggrr) ? (
+        ggsc=ggdd/((ggEP[7]/2+8)^2);
+        (hkind==0 || ((hkind==1 || hkind==9) && ggsc<hbest)) ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; hbest=ggsc; ); ); );
+    ggEP[0]==11 && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4+10 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=11; );
+    ggEP[0]==2 && abs(ggddx)<ggEP[5]/4+4 && abs(ggddy)<ggEP[6]/4+4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=2; );
     ggEP[0]==3 && abs(ggddx)<ggEP[5]/4 && my>TOP+ggEP[3]/2-20 && my<TOP+ggEP[9]/2+20 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=3; );
     (ggEP[0]==5 || ggEP[0]==6 || ggEP[0]==8) && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; );
     gge+=1;);
   ggi+=1;);
+EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11 || eqt==19) ? ( EQGEO(EQS); inr(eqpx,eqpy,eqpw,eqph) ? ( hov=-1; nearctl=1; ); ); );
 (mouse_cap&1) || mouse_wheel!=0 ? ( tbm<2 || tbm>3 ? ustouch=1; );
 !(mouse_cap&1) && dragk<0 ? hist_track();
 mouse_wheel!=0 && hov>0 && hkind==9 ? ( K9set(sbase(hslot),hEP,K9u(sbase(hslot),hEP)+mouse_wheel/120*((mouse_cap&8)?0.005:0.02)); gfx_dirty=1; );
@@ -4370,8 +4668,56 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
     gfx_set(1,1,1,1);
   );
 );
+// V3.14: VIEW 100 / 125 / 150 % (abajo a la derecha). Lo hace el gestor de presets (con SWS o js_ReaScriptAPI)
+zmb=0.75*(zmret>=1.9?zmret:1); zmc=sc/zmb; zmy=1136; zmx0=RPX+30;
+gfx_setfont(1,"Arial",max(6,10*sc),'b'); gfx_set(0.62,0.6,0.56,1); gfx_measurestr("VIEW",mtw,mth); gfx_x=X(RPX+105)-mtw/2; gfx_y=Y(zmy-12)-mth/2; gfx_drawstr("VIEW");
+gfx_set(0,0,0,0.6); gfx_rect(X(zmx0-2),Y(zmy-2),154*sc,26*sc);
+gfx_set(0.16,0.155,0.15,1); gfx_rect(X(zmx0-1),Y(zmy-1),152*sc,24*sc,0);
+zmk=0; loop(3, zmz= zmk==0?1: zmk==1?1.25:1.5; zmon= abs(zmc-zmz)<0.04; zmhv= inr(zmx0+zmk*50,zmy,50,22);
+  zmon ? gfx_set(0.55,0.36,0.1,1) : zmhv ? gfx_set(0.17,0.16,0.15,1) : gfx_set(0.08,0.075,0.07,1); gfx_rect(X(zmx0+zmk*50+1),Y(zmy+1),48*sc,20*sc);
+  zmon ? ( gfx_set(1,0.8,0.45,0.35); gfx_rect(X(zmx0+zmk*50+1),Y(zmy+1),48*sc,2*sc); );
+  gfx_set(1,1,1,0.06); gfx_rect(X(zmx0+zmk*50+1),Y(zmy+1),48*sc,1*sc);
+  zmk>0 ? ( gfx_set(0,0,0,1); gfx_rect(X(zmx0+zmk*50),Y(zmy+1),1*sc,20*sc); );
+  zmk==0 ? strcpy(#mlb,"100") : zmk==1 ? strcpy(#mlb,"125") : strcpy(#mlb,"150");
+  zmon ? gfx_set(1,0.78,0.42,1) : gfx_set(0.72,0.7,0.65,1);
+  gfx_setfont(1,"Arial",max(8,16*sc),'b'); gfx_measurestr(#mlb,mtw,mth); gfx_x=X(zmx0+zmk*50+25)-mtw/2; gfx_y=Y(zmy+11)-mth/2; gfx_drawstr(#mlb);
+  zmk+=1;);
+gfx_set(1,1,1,1);
+// respuesta del gestor: -2 sin SWS ni js_ReaScriptAPI, -3 ventana acoplada (no se puede cambiar su tamano)
+gmem[PB+20]<=-2 ? ( zmmsg=gmem[PB+20]; zmmt=time_precise(); gmem[PB+20]=0; ) : gmem[PB+20]==-1 ? gmem[PB+20]=0;
+zmmsg<0 && time_precise()-zmmt<4 ? (
+  zmmsg==-2 ? ( #zmm="Falta la extension SWS (o js_ReaScriptAPI) para cambiar el tamano."; ) :
+  zmmsg==-3 ? ( #zmm="Ventana acoplada: desacoplala para cambiar su tamano."; ) :
+              ( #zmm="El gestor de presets no esta activo (reinicia REAPER)."; );
+  gfx_setfont(1,"Arial",max(8,13*sc)); gfx_measurestr(#zmm,mtw,mth);
+  zmw=mtw/sc+16; zmxx=RPX+RIGHT-zmw-8;
+  gfx_set(0,0,0,0.35); gfx_rect(X(zmxx+3),Y(zmy-44+3),zmw*sc,24*sc);
+  gfx_set(1,0.97,0.7,1); gfx_rect(X(zmxx),Y(zmy-44),zmw*sc,24*sc); gfx_set(0.35,0.3,0.15,1); gfx_rect(X(zmxx),Y(zmy-44),zmw*sc,24*sc,0);
+  gfx_set(0.1,0.08,0.02,1); gfx_x=X(zmxx+8); gfx_y=Y(zmy-32)-mth/2; gfx_drawstr(#zmm); gfx_set(1,1,1,1);
+);
+// V3.14: aviso de version nueva (lo detecta el gestor de presets mirando GitHub). Sustituye al numero de version.
+updst=gmem[PB+30]; updv=gmem[PB+31];
+updst>=1 && pm_alive() ? (
+  updx=RPX+18; updy=BH-46; updw=RIGHT-36; updh=30; updhv=inr(updx,updy,updw,updh);
+  updp=0.75+0.25*sin(time_precise()*4);
+  gfx_set(0,0,0,0.5); gfx_rect(X(updx+2),Y(updy+3),updw*sc,updh*sc);
+  updst==2 ? gfx_set(0.2,0.35,0.15,1) : gfx_set(0.55*updp+(updhv?0.15:0),0.33*updp+(updhv?0.08:0),0.06,1); gfx_rect(X(updx),Y(updy),updw*sc,updh*sc);
+  gfx_set(1,0.85,0.5,0.5); gfx_rect(X(updx),Y(updy),updw*sc,updh*sc,0); gfx_set(1,1,1,0.12); gfx_rect(X(updx),Y(updy),updw*sc,2*sc);
+  updst==2 ? strcpy(#upd,"REINICIA REAPER") : updv>0 ? sprintf(#upd,"ACTUALIZAR A V%d.%d",floor(updv/1000),updv%1000) : strcpy(#upd,"ACTUALIZAR");
+  gfx_set(1,0.95,0.82,1); gfx_setfont(1,"Arial",max(7,13*sc),'b'); gfx_measurestr(#upd,mtw,mth); gfx_x=X(updx+updw/2)-mtw/2; gfx_y=Y(updy+updh/2)-mth/2; gfx_drawstr(#upd);
+  updhv && !(mouse_cap&1) ? (
+    updst==2 ? ( #u1="Actualizado. Reinicia REAPER para cargar"; #u2="la version nueva."; ) : ( #u1="Hay una version nueva de Garsel Strip."; #u2="Pulsa para descargarla (ReaPack) y reinicia REAPER."; );
+    gfx_setfont(1,"Arial",max(8,13*sc)); gfx_measurestr(#u2,mtw,mth); updtw=max(mtw,0)/sc+16;
+    gfx_measurestr(#u1,mtw,mth); updtw=max(updtw,mtw/sc+16); updtx=RPX+RIGHT-updtw-6;
+    gfx_set(0,0,0,0.35); gfx_rect(X(updtx+3),Y(updy-52+3),updtw*sc,44*sc);
+    gfx_set(1,0.97,0.7,1); gfx_rect(X(updtx),Y(updy-52),updtw*sc,44*sc); gfx_set(0.35,0.3,0.15,1); gfx_rect(X(updtx),Y(updy-52),updtw*sc,44*sc,0);
+    gfx_set(0.1,0.08,0.02,1); gfx_x=X(updtx+8); gfx_y=Y(updy-46); gfx_drawstr(#u1); gfx_x=X(updtx+8); gfx_y=Y(updy-28); gfx_drawstr(#u2);
+  );
+  gfx_set(1,1,1,1);
+) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.10",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.10"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.14",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.14"); gfx_set(1,1,1,1);
+);
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
 // (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
@@ -4386,19 +4732,19 @@ eqin=0;
 (mouse_cap&1) ? (
   !drag ? (
     ggi=0; loop(NUSED, ggt=slider(sbase(ggi))|0;
-      (ggt==4 || ggt==11) && inr(slotx(ggi)+(ggt==4?226:218),TOP+89,(ggt==4?50:55),20) ? ( EQS= EQS==ggi ? -1 : ggi; eqin=1; drag=1; );
+      (ggt==4 || ggt==11 || ggt==19) && inr(slotx(ggi)+(ggt==4?226:ggt==19?231:218),TOP+(ggt==19?41:89),(ggt==4?50:55),(ggt==19?22:20)) ? ( EQS= EQS==ggi ? -1 : ggi; eqin=1; drag=1; );
       ggi+=1;);
     !eqin && EQS>=0 && EQS<NUSED ? ( EQGEO(EQS); eqt=slider(sbase(EQS))|0; eqb=sbase(EQS);
       inr(eqpx,eqpy,eqpw,eqph) ? ( eqin=1; drag=1; eqdrag=-1;
         inr(eqpx+eqpw-36,eqpy,36,34) ? EQS=-1 : (
-          eqk=0; loop(6, EQB(eqt,eqk); eqfrq= eqf>=0 ? pu(eqb,eqt,eqf) : eqfix; eqgn= eqg>=0 ? pu(eqb,eqt,eqg) : 0;
+          eqk=0; loop(6, EQB(eqt,eqk); eqfrq=EQFRQ(eqb,eqt,eqk); eqgn= eqg>=0 ? pu(eqb,eqt,eqg) : 0;
             (mx-EQX(eqfrq))^2+(my-EQY(eqgn))^2 < 100 ? eqdrag=eqk; eqk+=1;);
           eqdrag>=0 ? ( EQB(eqt,eqdrag); eqnow=time_precise();
-            eqkind>0 && eqnow-eqlast<0.35 && eqdrag==eqlastk ? ( EQSET(eqb,eqt,eqon,0); eqdrag=-1; );
+            eqkind>0 && eqnow-eqlast<0.35 && eqdrag==eqlastk ? ( eqt==19 ? EQSET(eqb,eqt,eqf,eqkind==1?20:20000) : EQSET(eqb,eqt,eqon,0); eqdrag=-1; gfx_dirty=1; );
             eqlast=eqnow; eqlastk=eqdrag; ); ); ); );
   ) : eqdrag>=0 && EQS>=0 ? (
     EQGEO(EQS); eqt=slider(sbase(EQS))|0; eqb=sbase(EQS); EQB(eqt,eqdrag);
-    eqf>=0 ? ( EQSET(eqb,eqt,eqf,20*10^(3*max(0,min(1,(mx-eqx0)/(eqx1-eqx0))))); eqon>=0 ? EQSET(eqb,eqt,eqon,1); );
+    eqf>=0 ? ( eqfrq=20*10^(3*max(0,min(1,(mx-eqx0)/(eqx1-eqx0)))); EQSET(eqb,eqt,eqf, eqt==19 && eqdrag<4 ? EQN19(eqdrag,eqfrq) : eqfrq); eqon>=0 ? EQSET(eqb,eqt,eqon,1); );
     eqg>=0 ? EQSET(eqb,eqt,eqg,18*((eqy0+eqy1)/2-my)/((eqy1-eqy0)/2));
     gfx_dirty=1; );
 ) : eqdrag=-1;
@@ -4412,19 +4758,23 @@ hnd!=hndlast ? ( gfx_setcursor(hnd ? 32649 : 32512); hndlast=hnd; );
     mx>=LFX+LEFT && mx<RPX ? ( ggi=0; loop(NUSED, inr(slotx(ggi),TOP,SW,SH) ? ( mvsrc=ggi; mvx0=mx; drag=1; ); ggi+=1;); );
   );
   mvsrc>=0 ? (
-    mvdst=max(0,min(NUSED-1,floor((mx-slotx(0)+153)/306)));
+    // V3.14: el destino es el modulo que queda debajo del raton (se suelta encima y ocupa su sitio)
+    mvdst=max(0,min(NUSED-1,floor((mx-slotx(0)+3)/306)));
     abs(mx-mvx0)>8 ? (
       // copia del modulo entero (cabecera, cara y pie) tal como se ve, para arrastrarlo en transparente
       mvw=SW*sc; mvh=1070*sc;
       !mvcap ? ( gfx_setimgdim(120,mvw,mvh); gfx_dest=120; gfx_set(1,1,1,1); gfx_blit(-1,1,0, X(slotx(mvsrc)),Y(TOP-62),mvw,mvh, 0,0,mvw,mvh); gfx_dest=-1; mvcap=1; );   // se copia una vez, al empezar
-      gfx_set(0,0,0,0.35); gfx_rect(X(slotx(mvsrc)),Y(TOP),SW*sc,SH*sc);
-      mvxx= mvdst<mvsrc ? slotx(mvdst)-3 : slotx(mvdst)+SW+3;
-      gfx_set(1,0.72,0.3,0.9); gfx_rect(X(mvxx)-2*sc,Y(TOP-60),4*sc,(SH+160)*sc);
+      gfx_set(0,0,0,0.55); gfx_rect(X(slotx(mvsrc)),Y(TOP-62),SW*sc,1070*sc);
+      gfx_set(0,0,0,0.35); gfx_rect(X(mx-150+6),Y(TOP-62+10),mvw,mvh);
       gfx_set(1,1,1,0.6); gfx_blit(120,1,0, 0,0,mvw,mvh, X(mx-150),Y(TOP-62),mvw,mvh);
+      mvdst!=mvsrc ? (   // destino: marco naranja encima de todo
+        gfx_set(1,0.6,0.15,0.3); gfx_rect(X(slotx(mvdst)),Y(TOP-62),SW*sc,1070*sc);
+        mvk=0; loop(max(3,floor(6*sc)), gfx_set(1,0.62,0.18,1-mvk*0.08); gfx_rect(X(slotx(mvdst))+mvk,Y(TOP-62)+mvk,SW*sc-2*mvk,1070*sc-2*mvk,0); mvk+=1;);
+      );
       gfx_set(1,1,1,1); );
   );
 ) : (
-  mvsrc>=0 ? ( abs(mx-mvx0)>8 ? mod_move(mvsrc,mvdst); mvsrc=-1; ); mvcap=0;
+  mvsrc>=0 ? ( abs(mx-mvx0)>8 && mvdst!=mvsrc ? mod_move(mvsrc,mvdst); mvsrc=-1; ); mvcap=0;
 );
 
 // barra de desplazamiento horizontal
@@ -4437,12 +4787,14 @@ sbov>0 ? (
   sbdrag ? ( scrollx=max(0,min(sbov,(mouse_x-sbgrab)/max(1,gfx_w-sbtw)*sbov)); drag=1; gfx_dirty=1; );
 ) : sbdrag=0;
 
+(mouse_cap&2) ? ( !lrn_rd ? ( lrn_rd=1; inr(RPX+79,314,52,52) ? ( slider(LRS)=0; aut(LRS); lrn_st=0; gfx_dirty=1; ); ); ) : lrn_rd=0;
 (mouse_cap&1) ? (
   !drag ? (
     drag=1; dragk=-1;
     hov>0 ? (
       ggtnow=time_precise();
       ggt=slider(sbase(hslot))|0; ggpk=hov-sbase(hslot)-5;
+      hkind==11 ? ( lev_set(hov,hEP,slotx(hslot),ggt,ggpk); dragk=hov; dragEP=hEP; dragkind=11; dragslot=hslot; lasty=mouse_y; ) :
       hkind==5 ? ( slider(hov)=(hEP[10]-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]); aut(hov); gfx_dirty=1; ) :
       hkind==8 ? ( ggiv=floor(pu(sbase(hslot),ggt,ggpk)+0.5); ggiv= (ggiv&hEP[10])==hEP[10] ? ggiv-hEP[10] : ggiv-(ggiv&hEP[11])+hEP[10];
                    slider(hov)=(ggiv-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]); aut(hov); gfx_dirty=1; ) :
@@ -4453,7 +4805,7 @@ sbov>0 ? (
       hkind==2 && ggt==19 && (ggpk==0 || ggpk==3 || ggpk==6 || ggpk==9) ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep= ggpk==0 ? 1/3 : ggpk==9 ? 1/4 : 1/5; ) :   // NEVAPI: FREQ por pasos; arrastrar o clic
       hkind==2 && ggt==12 && ggpk==0 ? ( dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/4; ) :   // DRIVE MODE: 5 pasos; arrastrar arriba/abajo o clic
       hkind==2 ? ( ggst=PSTEP[ggt*32+ggpk]; ggn=floor((PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk])/max(ggst,1)+0.5);
-                   slider(hov)= slider(hov)>=1-0.5/max(ggn,1) ? 0 : min(1,slider(hov)+1/max(ggn,1)); aut(hov); gfx_dirty=1; ) :
+                   dragk=hov; dragEP=hEP; dragkind=12; dragslot=hslot; lasty=mouse_y; dacc=0; dmov=0; dtot=0; dstep=1/max(ggn,1); ) :   // V3.14: todos por pasos
       (ggtnow-lastclick<0.35 && hov==lasthov) ? ( slider(hov)=PDEF[ggt*32+ggpk]; aut(hov);
           hkind==9 ? ( slider(sbase(hslot)+5+hEP[10])=0; aut(sbase(hslot)+5+hEP[10]); ); gfx_dirty=1; )
                                              : ( dragk=hov; dragEP=hEP; dragkind=hkind; dragslot=hslot; lasty=mouse_y; );
@@ -4483,8 +4835,14 @@ sbov>0 ? (
         ggsel=gfx_showmenu(#mn);
         ggsel==1 ? ( cpu_nc=-1; gmem[49990]=-1; ) : ggsel>=2 && ggsel<=11 ? ( ggk=ggsel-2;
           cpu_nc= ggk==0?2:ggk==1?4:ggk==2?6:ggk==3?8:ggk==4?10:ggk==5?12:ggk==6?16:ggk==7?20:ggk==8?24:32; gmem[49990]=cpu_nc; );
+      ) : gmem[PB+30]==1 && pm_alive() && inr(RPX+18,BH-46,RIGHT-36,30) ? ( gmem[PB+32]=1;
+      ) : inr(RPX+30,1136,150,22) ? (
+        zmz=floor((mx-RPX-30)/50); zmz= zmz<=0 ? 1 : zmz==1 ? 1.25 : 1.5; zmts=0.75*(zmret>=1.9?zmret:1)*zmz;
+        pm_alive() ? ( gmem[PB+21]=floor(boxw(nsl)*zmts-gfx_w+0.5); gmem[PB+22]=floor((BH-CUT)*zmts-gfx_h+0.5); gmem[PB+23]=max(1,zmret); gmem[PB+20]=1; )
+                   : ( zmmsg=-4; zmmt=time_precise(); );
       ) : inr(RPX+48,916,44,44) ? ( slider(QLS)=1; aut(QLS); gfx_dirty=1;
       ) : inr(RPX+118,916,44,44) ? ( slider(QLS)=0; aut(QLS); gfx_dirty=1;
+      ) : inr(RPX+79,314,52,52) ? ( lrn_click();
       ) : inr(RPX+60,470,90,180) ? (
         slider(PWR)=pw?0:1; aut(PWR);
       ) : (
@@ -4513,6 +4871,7 @@ sbov>0 ? (
     );
   ) : dragk>0 ? (
     ggd=(lasty-mouse_y); lasty=mouse_y;
+    dragkind==11 ? ( ggt=slider(sbase(dragslot))|0; lev_set(dragk,dragEP,slotx(dragslot),ggt,dragk-sbase(dragslot)-5); ) :
     dragkind==3 ? ( ggt=slider(sbase(dragslot))|0; ggpk=dragk-sbase(dragslot)-5;
       ggu=pu(sbase(dragslot),ggt,ggpk)+ggd/((dragEP[9]-dragEP[3])/2*sc)*(dragEP[11]-dragEP[10])*((mouse_cap&8)?0.25:1);
       slider(dragk)=max(0,min(1,(ggu-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]))); )
@@ -4549,3 +4908,36 @@ PHELP ? (
 );
 // menu de presets propio (encima de todo)
 CM_on ? cm_draw();
+// 19-12: ayuda de cada mando (ventanita amarilla al dejar el raton quieto encima)
+(hov>0 && hslot>=0 && !(mouse_cap&3) && !CM_on && abs(mx-hlp_x)<3 && abs(my-hlp_y)<3 && hov==hlp_h) ? 0 : ( hlp_t=time_precise(); hlp_x=mx; hlp_y=my; hlp_h=hov; );
+hov>0 && hslot>=0 && !(mouse_cap&3) && !CM_on && !PHELP && mvsrc<0 && time_precise()-hlp_t>0.7 && hlp_get(slider(sbase(hslot))|0,hov-sbase(hslot)-5) ? (
+  gfx_setfont(1,"Arial",max(8,13*sc)); gfx_measurestr(#hlpa,hw1,hh1); gfx_measurestr(#hlpb,hw2,hh2);
+  hlw=max(hw1,hw2)/sc+16; hlh= strlen(#hlpb) ? 42 : 24; hlx=min(mx+14,(gfx_w-ox)/sc-hlw-4); hly=my+18; hly+hlh>(gfx_h-oy)/sc-4 ? hly=my-hlh-8;
+  gfx_set(0,0,0,0.35); gfx_rect(X(hlx+3),Y(hly+3),hlw*sc,hlh*sc);
+  gfx_set(1,0.97,0.7,1); gfx_rect(X(hlx),Y(hly),hlw*sc,hlh*sc);
+  gfx_set(0.35,0.3,0.15,1); gfx_rect(X(hlx),Y(hly),hlw*sc,hlh*sc,0);
+  gfx_set(0.1,0.08,0.02,1); gfx_x=X(hlx+8); gfx_y=Y(hly+5); gfx_drawstr(#hlpa);
+  strlen(#hlpb) ? ( gfx_x=X(hlx+8); gfx_y=Y(hly+22); gfx_drawstr(#hlpb); );
+);
+// 18-12: ayuda del LEARN (ventanita amarilla al dejar el raton encima)
+inr(RPX+79,314,52,52) && !(mouse_cap&3) ? ( lrn_hv<0 ? lrn_hv=time_precise(); ) : lrn_hv=-1;
+lrn_hv>0 && time_precise()-lrn_hv>0.6 ? (
+  gfx_setfont(1,"Arial",max(8,13*sc));
+  lrw=300; lrh=150; lrbx=RPX-lrw+20; lrby=320;
+  gfx_set(0,0,0,0.35); gfx_rect(X(lrbx+4),Y(lrby+4),lrw*sc,lrh*sc);
+  gfx_set(1,0.97,0.7,1); gfx_rect(X(lrbx),Y(lrby),lrw*sc,lrh*sc);
+  gfx_set(0.35,0.3,0.15,1); gfx_rect(X(lrbx),Y(lrby),lrw*sc,lrh*sc,0);
+  gfx_set(0.1,0.08,0.02,1);
+  mtj=0; loop(8,
+    mtj==0 ? strcpy(#lrt,"LEARN - ajuste de entrada") :
+    mtj==1 ? strcpy(#lrt,"1. Reproduce la parte MAS FUERTE de la pista") :
+    mtj==2 ? strcpy(#lrt,"    (el estribillo o el golpe mas fuerte).") :
+    mtj==3 ? strcpy(#lrt,"2. Pulsa LEARN y deja que suene 8 s.") :
+    mtj==4 ? strcpy(#lrt,"    Los silencios no cuentan.") :
+    mtj==5 ? strcpy(#lrt,"3. Se queda fijo y muestra los dB.") :
+    mtj==6 ? strcpy(#lrt,"Los presets trabajan como se calibraron;") :
+             strcpy(#lrt,"el volumen no cambia. Clic dcho: 0 dB.");
+    gfx_x=X(lrbx+10); gfx_y=Y(lrby+8+mtj*17); gfx_drawstr(#lrt);
+    mtj+=1;);
+  gfx_set(1,1,1,1);
+);
