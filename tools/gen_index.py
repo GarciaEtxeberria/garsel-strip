@@ -92,5 +92,20 @@ x = f'''<?xml version="1.0" encoding="utf-8"?>
   </metadata>
 </index>
 '''
-out = os.path.join(ROOT, "index.xml"); open(out, "w").write(x)
+out = os.path.join(ROOT, "index.xml")
+# Versiones anteriores: se conservan las KEEP ultimas de cada paquete, para poder volver atras desde ReaPack.
+# La nueva va SIEMPRE la primera: el aviso de actualizacion (GarselStrip_Presets.lua) lee la primera de cada paquete.
+KEEP = 5
+PKG = re.compile(r'(<reapack name="([^"]+)".*?)(    </reapack>)', re.S)
+VRE = re.compile(r'      <version name="([^"]+)".*?</version>\n', re.S)
+old = {}
+if os.path.exists(out):
+    for m in PKG.finditer(open(out, encoding="utf-8").read()):
+        old[m[2]] = [(v[1], v[0]) for v in VRE.finditer(m[1])]
+def keep(m):
+    new = {v[1] for v in VRE.finditer(m[1])}
+    prev = [t for n, t in old.get(m[2], []) if n not in new][:KEEP]
+    return m[1] + "".join(prev) + m[3]
+x = PKG.sub(keep, x)
+open(out, "w", encoding="utf-8").write(x)
 xml.dom.minidom.parse(out); print("index.xml ok:", len(files) + 1, "archivos, version", VER, "|", len(tools), "herramientas")

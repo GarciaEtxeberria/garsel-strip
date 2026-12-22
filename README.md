@@ -15,7 +15,18 @@ Proyecto **educativo, sin uso comercial**, de Garsel Audio.
    Se instalan dos paquetes: el plugin (`JS: Garsel Strip`) y el gestor de presets.
 4. **Solo una vez, para poder guardar presets:** *Actions → Show action list*, busca `GarselStrip_Presets`, selecciónalo y pulsa **Run**. A partir de ahí arranca solo con REAPER. Si te lo saltas, al pulsar *Save* el plugin abre una ventana que explica los 3 pasos y se pone en verde cuando ya está.
 
-Para actualizar: **Extensions → ReaPack → Synchronize packages**.
+Para actualizar: cuando haya versión nueva, el plugin enseña un botón **ACTUALIZAR** abajo a la derecha (necesita el gestor de presets en marcha). También puedes hacerlo a mano con **Extensions → ReaPack → Synchronize packages**. Después, reinicia REAPER.
+
+**Volver a una versión anterior:** *Browse packages*, clic derecho en **Garsel Strip** y elige la versión en el menú. ReaPack guarda las últimas versiones a partir de la 3.14.
+
+## Uso rápido
+
+- **+** añade un módulo. Arrástralo por la cara para cambiarlo de sitio; la **X** lo quita.
+- **Ayudas:** deja el ratón quieto sobre un mando y sale una ventanita amarilla que explica qué hace.
+- **LEARN** (panel derecho, opcional): ajusta la entrada para que los presets trabajen como se calibraron, sea cual sea el nivel de tu pista. Reproduce la parte **más fuerte**, pulsa LEARN y deja que suene unos 8 segundos. El volumen de la pista no cambia. Clic derecho = volver a 0 dB.
+- **ECO / 2x:** ECO gasta menos CPU; 2x da más calidad en los módulos que saturan.
+- **VIEW:** tamaño de la ventana al 100, 125 o 150 % (necesita la extensión SWS o js_ReaScriptAPI).
+- **POWER:** apaga la caja entera para comparar, sin desplazar la pista.
 
 ## Garsel Tools
 
@@ -23,11 +34,11 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 **Iconos:** cada herramienta copia su icono a `Data/toolbar_icons` la primera vez que se ejecuta. Para ponérselo al botón: *clic derecho en la barra → Customize toolbar*, selecciona el botón → **Icon…** → elige `Garsel_….png`. Las ventanas se ven igual en cualquier ordenador: no hace falta instalar fuentes.
 
-| Script | Qué hace |
+| Herramienta | Qué hace |
 |---|---|
-| `Garsel_AlinearVoces.lua` | **Garsel Align**. Modo VOZ: eliges la pista de referencia y las pistas a cuadrar, y pone stretch markers dentro de los items (estilo VocAlign), también para coros a otra altura. Modo GUITARRA · BAJO (pensado para señal DI): cuantiza la referencia a tempo (1/8, 1/16, 1/32 y fuerza) y pega las demás a ella; DETECTAR marca sin tocar el audio lo que se va de la referencia (rojo) o del tempo (ámbar). Todo se corrige luego moviendo los stretch markers. |
-| `Garsel_Congelar.lua` | Ventana con todas las pistas, cada una CONGELADA (azul) o ACTIVA. Clic en una pista = congelar/descongelar con el Freeze de REAPER. Fader, paneo y envíos siguen funcionando en el mezclador. |
-| `Garsel_AutoGainStaging.lua` | Un clic: borra las partes sin señal de los items seleccionados (o de las pistas seleccionadas) y ajusta la ganancia de item a -18 dBFS RMS sin pasar de -6 dBFS de pico. |
+| **Autoalign** (`Garsel_AlinearVoces.lua`) | Cuadra pistas con una de referencia poniendo stretch markers dentro de los items. Modo VOZ para coros y dobles, también a otra altura. Modo GUITARRA · BAJO (pensado para señal DI), que además puede cuantizar a tempo. DETECTAR marca lo que se va sin tocar el audio; ALINEAR lo corrige. Se retoca a mano moviendo los stretch markers. |
+| **Autogain** (`Garsel_AutoGainStaging.lua`) | Iguala el nivel de la pista como un técnico moviendo el fader, para que el compresor reciba la señal ya nivelada. Escribe una curva de volumen en cada item, sin cortar nada y editable a mano. |
+| **Freezer** (`Garsel_Congelar.lua`) | Ventana con todas las pistas para congelarlas y descongelarlas con el Freeze de REAPER. El fader, el paneo y los envíos siguen funcionando. |
 
 ## Presets
 
@@ -46,8 +57,13 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 - `GarselStrip/data/`: constantes (se cargan al abrir)
 - `GarselStrip/img/`: caras de los módulos y del rack
 - `GarselStrip/IR/`: respuestas de impulso del CABINET de JIMMY BASS
-- `GarselStrip/editions/`: ediciones de presets de Garsel Audio (solo lectura)
+- `GarselStrip/editions/`: ediciones de presets de Garsel Audio, solo lectura (la carpeta aparece con la primera edición)
 - `GarselStrip/GarselStrip_Presets.lua`: gestor de presets
 - `Garsel Tools/`: scripts de utilidad para REAPER
+
+## Licencia
+
+- **Código** (plugin, scripts y herramientas): [GPL-3.0](LICENSE).
+- **Arte** (caras, fondos, iconos y logo): [CC BY-NC 4.0](LICENSE-ART.md).
 
 Créditos en [CREDITS.md](CREDITS.md).

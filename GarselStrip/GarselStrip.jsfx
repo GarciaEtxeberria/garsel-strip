@@ -320,6 +320,18 @@ function hlp_t3(k) (
   0;
 );
 function hlp_t9(k) (
+  k==0 ? ( #hlpa="INPUT: cuanto entra al compresor."; #hlpb="Mas = comprime mas."; 1; ) :
+  k==16 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  k==2 ? ( #hlpa="ATTACK: 0 rapido, 10 lento."; #hlpb="Lento = deja pasar el golpe."; 1; ) :
+  k==3 ? ( #hlpa="RELEASE: 0 rapido, 10 lento."; #hlpb="Rapido = mas bombeo y energia."; 1; ) :
+  k==4 ? ( #hlpa="RATIO: de 1:1 a NUKE."; #hlpb="NUKE = aplastado a tope (rooms, paralelo)."; 1; ) :
+  k==1 ? ( #hlpa="DRIVE: empuja el circuito."; #hlpb="Mas = mas compresion y color."; 1; ) :
+  k==15 ? ( #hlpa="MAKEUP: recupera el volumen perdido al comprimir."; #hlpb=""; 1; ) :
+  k==11 ? ( #hlpa="SAT: cantidad de saturacion."; #hlpb="El color se elige con TYPE."; 1; ) :
+  k==12 ? ( #hlpa="WARMTH: suaviza los agudos."; #hlpb="Mas = mas calido y oscuro."; 1; ) :
+  k==13 ? ( #hlpa="SAT MIX: mezcla solo de la saturacion."; #hlpb=""; 1; ) :
+  k==17 ? ( #hlpa="WIDTH: anchura estereo."; #hlpb="100 = normal, 0 = mono, 150 = mas ancho."; 1; ) :
+  k==14 ? ( #hlpa="MIX: mezcla de la compresion."; #hlpb="0 = sin comprimir, 100 = todo comprimido."; 1; ) :
   k==5 ? ( #hlpa="KNEE: como entra la compresion."; #hlpb="HARD = de golpe, SOFT = poco a poco."; 1; ) :
   k==6 ? ( #hlpa="DETECTOR: que escucha el compresor."; #hlpb="HP: ignora graves. BAND: reacciona mas a las eses. LINK: enlaza L y R."; 1; ) :
   k==10 ? ( #hlpa="TYPE: color de la distorsion."; #hlpb="AUDIO HP quita graves; DIST 2 armonicos pares; DIST 3 impares."; 1; ) :
@@ -340,6 +352,9 @@ function hlp_t12(k) (
   0;
 );
 function hlp_t14(k) (
+  k==2 ? ( #hlpa="LOW: graves del previo."; #hlpb=""; 1; ) :
+  k==3 ? ( #hlpa="MID: medios del previo."; #hlpb=""; 1; ) :
+  k==4 ? ( #hlpa="HIGH: agudos del previo."; #hlpb=""; 1; ) :
   k==16 ? ( #hlpa="VOICE: CLASSIC (previo clasico) o MODERN."; #hlpb="MODERN activa el selector CHARACTER."; 1; ) :
   k==17 ? ( #hlpa="CHARACTER (solo MODERN): TIGHT, SMOOTH, GROWL, WARM."; #hlpb="TIGHT/SMOOTH vacian medios; GROWL/WARM los adelantan."; 1; ) :
   k==0 ? ( #hlpa="INPUT: nivel que entra al previo."; #hlpb="Mas = mas saturacion."; 1; ) :
@@ -373,6 +388,18 @@ function hlp_t15(k) (
   0;
 );
 function hlp_t19(k) (
+  k==0 ? ( #hlpa="FREQ LOW: frecuencia de la banda (por pasos)."; #hlpb="Clic o arrastra. Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==1 ? ( #hlpa="GAIN LOW: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==3 ? ( #hlpa="FREQ MID 1: frecuencia de la banda (por pasos)."; #hlpb="Clic o arrastra. Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==4 ? ( #hlpa="GAIN MID 1: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==6 ? ( #hlpa="FREQ MID 2: frecuencia de la banda (por pasos)."; #hlpb="Clic o arrastra. Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==7 ? ( #hlpa="GAIN MID 2: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==9 ? ( #hlpa="FREQ HIGH: frecuencia de la banda (por pasos)."; #hlpb="Clic o arrastra. Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==10 ? ( #hlpa="GAIN HIGH: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==12 ? ( #hlpa="HPF: quita graves por debajo de esta frecuencia."; #hlpb="Todo a la izquierda = casi nada."; 1; ) :
+  k==13 ? ( #hlpa="LPF: quita agudos por encima de esta frecuencia."; #hlpb="Todo a la derecha = casi nada."; 1; ) :
+  k==16 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
+  k==18 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
   k==2 ? ( #hlpa="BLEND LOW: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
   k==5 ? ( #hlpa="BLEND MID 1: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
   k==8 ? ( #hlpa="BLEND MID 2: mezcla los circuitos N y A."; #hlpb="N = britanico, A = americano."; 1; ) :
@@ -382,8 +409,132 @@ function hlp_t19(k) (
   k==17 ? ( #hlpa="LINK: las 4 BLEND siguen a la de LOW."; #hlpb=""; 1; ) :
   0;
 );
+// V3.17: ayudas de los modulos que faltaban
+function hlp_t2(k) (
+  k==0 ? ( #hlpa="THRESH: nivel a partir del que abre la puerta."; #hlpb="Arrastra. Mas alto = corta mas."; 1; ) :
+  k==1 ? ( #hlpa="ATTACK: lo que tarda en abrir."; #hlpb="Corto = golpe entero. Muy corto puede hacer clic."; 1; ) :
+  k==2 ? ( #hlpa="RELEASE: lo que tarda en cerrar."; #hlpb="Largo = cola natural. Corto = corte seco."; 1; ) :
+  k==3 ? ( #hlpa="PRE-OPEN: abre un poco antes del golpe."; #hlpb="Salva el ataque. Anade latencia (REAPER la compensa)."; 1; ) :
+  k==4 ? ( #hlpa="HOLD: tiempo que aguanta abierta."; #hlpb="Subelo si la puerta tiembla o corta la cola."; 1; ) :
+  k==7 ? ( #hlpa="DRY: sonido original que se deja pasar."; #hlpb="Al minimo = silencio total al cerrar."; 1; ) :
+  k==8 ? ( #hlpa="WET: volumen del sonido que deja pasar la puerta."; #hlpb=""; 1; ) :
+  k==9 ? ( #hlpa="HYSTERESIS: diferencia entre abrir y cerrar."; #hlpb="En negativo cierra mas tarde: evita tembleques."; 1; ) :
+  k==10 ? ( #hlpa="RMS: como mide el nivel."; #hlpb="0 = picos (bateria). Mas = nivel medio (voz, guitarra)."; 1; ) :
+  k==11 ? ( #hlpa="INVERT: da la vuelta a la puerta."; #hlpb="Suena solo lo que normalmente quita."; 1; ) :
+  0;
+);
+function hlp_t13(k) (
+  k==5 ? ( #hlpa="THRESH: a partir de que nivel actua."; #hlpb="Mas bajo = quita mas eses."; 1; ) :
+  k==3 ? ( #hlpa="FREQ: donde estan las eses."; #hlpb="Lo normal es entre 5k y 8k."; 1; ) :
+  k==6 ? ( #hlpa="RATIO: con cuanta fuerza las baja."; #hlpb="Si la voz cecea, baja el RATIO o sube el THRESH."; 1; ) :
+  k==9 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t4(k) (
+  k==0 ? ( #hlpa="GAIN HF (agudos): sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==1 ? ( #hlpa="FREQ HF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==2 ? ( #hlpa="HF: forma de la banda de agudos."; #hlpb="Estante = todo lo de arriba. Campana = solo esa zona."; 1; ) :
+  k==3 ? ( #hlpa="GAIN HMF (medios-agudos): sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==4 ? ( #hlpa="FREQ HMF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==5 ? ( #hlpa="Q HMF: anchura de la banda."; #hlpb="Izquierda = ancha. Derecha = estrecha."; 1; ) :
+  k==6 ? ( #hlpa="GAIN LMF (medios-graves): sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==7 ? ( #hlpa="FREQ LMF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==8 ? ( #hlpa="Q LMF: anchura de la banda."; #hlpb="Izquierda = ancha. Derecha = estrecha."; 1; ) :
+  k==9 ? ( #hlpa="GAIN LF (graves): sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==10 ? ( #hlpa="FREQ LF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==11 ? ( #hlpa="LF: forma de la banda de graves."; #hlpb="Estante = todo lo de abajo. Campana = solo esa zona."; 1; ) :
+  k==13 ? ( #hlpa="HPF: quita graves por debajo de esta frecuencia."; #hlpb="Todo a la izquierda (OUT) = apagado."; 1; ) :
+  k==15 ? ( #hlpa="LPF: quita agudos por encima de esta frecuencia."; #hlpb="Todo a la izquierda (OUT) = apagado."; 1; ) :
+  0;
+);
+function hlp_t11(k) (
+  k==0 ? ( #hlpa="HF: agudos (estante de frecuencia fija)."; #hlpb="+ aire y brillo, - mas oscuro."; 1; ) :
+  k==1 ? ( #hlpa="GAIN HMF: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==2 ? ( #hlpa="FREQ HMF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==3 ? ( #hlpa="GAIN LMF: sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==4 ? ( #hlpa="FREQ LMF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==5 ? ( #hlpa="GAIN LF (graves): sube o baja esta banda."; #hlpb="Al centro (0) no hace nada."; 1; ) :
+  k==6 ? ( #hlpa="FREQ LF: frecuencia donde actua la banda."; #hlpb="Sola no cambia nada: necesita GAIN."; 1; ) :
+  k==8 ? ( #hlpa="HPF: quita graves por debajo de esta frecuencia."; #hlpb="Todo a la izquierda (OFF) = apagado."; 1; ) :
+  k==10 ? ( #hlpa="LPF: quita agudos por encima de esta frecuencia."; #hlpb="Todo a la derecha (OFF) = apagado."; 1; ) :
+  k==11 ? ( #hlpa="LINE: ganancia de entrada del previo."; #hlpb="Con DRIVE encendido, mas LINE = mas saturacion."; 1; ) :
+  k==12 ? ( #hlpa="DRIVE: enciende la saturacion del previo."; #hlpb="La cantidad se ajusta con LINE."; 1; ) :
+  k==13 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t5(k) (
+  k==0 ? ( #hlpa="INPUT: cuanto entra al compresor."; #hlpb="Mas = comprime mas (el umbral es fijo)."; 1; ) :
+  k==1 ? ( #hlpa="OUTPUT: volumen de salida."; #hlpb="Para compensar lo que sube el INPUT."; 1; ) :
+  k==2 ? ( #hlpa="RATIO: 4, 8, 12 o 20 a 1."; #hlpb="Mas alto = aplasta mas los picos."; 1; ) :
+  k==3 ? ( #hlpa="ATTACK: 1 lento, 7 rapido."; #hlpb="Lento = deja pasar el golpe. Rapido = lo frena."; 1; ) :
+  k==4 ? ( #hlpa="RELEASE: 1 lento, 7 rapido."; #hlpb="Rapido = mas energia y bombeo."; 1; ) :
+  k==5 ? ( #hlpa="COMPRESSION: enciende la compresion."; #hlpb="Apagado = solo el color del equipo."; 1; ) :
+  k==6 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  k==7 ? ( #hlpa="CIRCUIT: dos versiones del circuito."; #hlpb="Cambia el color. Prueba cual le va mejor."; 1; ) :
+  k==8 ? ( #hlpa="SIDECHAIN HP: el compresor ignora los graves."; #hlpb="Evita que el bombo o el bajo hagan bombear."; 1; ) :
+  0;
+);
+function hlp_t6(k) (
+  k==0 ? ( #hlpa="INPUT: cuanto entra al compresor."; #hlpb="Mas = comprime mas (el umbral es fijo)."; 1; ) :
+  k==1 ? ( #hlpa="OUTPUT: volumen de salida."; #hlpb="Para compensar lo que sube el INPUT."; 1; ) :
+  k==2 ? ( #hlpa="RATIO: 4, 8, 12 o 20 a 1."; #hlpb="Mas alto = aplasta mas los picos."; 1; ) :
+  k==3 ? ( #hlpa="ATTACK: 1 lento, 7 rapido."; #hlpb="Lento = deja pasar el golpe. Rapido = lo frena."; 1; ) :
+  k==4 ? ( #hlpa="RELEASE: 1 lento, 7 rapido."; #hlpb="Rapido = mas energia y bombeo."; 1; ) :
+  k==5 ? ( #hlpa="COMPRESSION: enciende la compresion."; #hlpb="Apagado = solo el color del equipo."; 1; ) :
+  k==6 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t7(k) (
+  k==0 ? ( #hlpa="INPUT: cuanto entra al compresor."; #hlpb="Mas = comprime mas (el umbral es fijo)."; 1; ) :
+  k==1 ? ( #hlpa="OUTPUT: volumen de salida."; #hlpb="Para compensar lo que sube el INPUT."; 1; ) :
+  k==2 ? ( #hlpa="RATIO: 4, 8, 12 o 20 a 1."; #hlpb="Mas alto = aplasta mas los picos."; 1; ) :
+  k==3 ? ( #hlpa="ATTACK: 1 lento, 7 rapido."; #hlpb="Lento = deja pasar el golpe. Rapido = lo frena."; 1; ) :
+  k==4 ? ( #hlpa="RELEASE: 1 lento, 7 rapido."; #hlpb="Rapido = mas energia y bombeo."; 1; ) :
+  k==5 ? ( #hlpa="COMPRESSION: enciende la compresion."; #hlpb="Apagado = solo el color del equipo."; 1; ) :
+  k==6 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  k==7 ? ( #hlpa="NOISE RED.: quita el soplido del equipo."; #hlpb="Apagado = con el ruido de fondo del original."; 1; ) :
+  0;
+);
+function hlp_t8(k) (
+  k==0 ? ( #hlpa="THRESHOLD: a partir de que nivel comprime."; #hlpb="Mas bajo = comprime mas."; 1; ) :
+  k==1 ? ( #hlpa="RATIO: cuanto aprieta (1 a 10)."; #hlpb="2 = suave, 4 = firme, 10 = casi limitador."; 1; ) :
+  k==2 ? ( #hlpa="ATTACK: 1 rapido, 6 lento."; #hlpb="Lento = deja pasar el golpe."; 1; ) :
+  k==3 ? ( #hlpa="RELEASE: 1 rapido, 6 lento."; #hlpb="Lento = mas suave. Rapido = mas bombeo."; 1; ) :
+  k==4 ? ( #hlpa="MAKE-UP: recupera el volumen perdido al comprimir."; #hlpb=""; 1; ) :
+  k==5 ? ( #hlpa="TRANSFORMER: anade el color del transformador."; #hlpb=""; 1; ) :
+  k==6 ? ( #hlpa="CIRCUIT: dos versiones del circuito."; #hlpb="Cambia como reacciona. Prueba cual le va mejor."; 1; ) :
+  k==7 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t10(k) (
+  k==0 ? ( #hlpa="GAIN: volumen de salida."; #hlpb="Para recuperar lo que baja PEAK REDUCTION."; 1; ) :
+  k==1 ? ( #hlpa="PEAK REDUCTION: cantidad de compresion."; #hlpb="Subelo hasta ver 3-5 dB en la aguja."; 1; ) :
+  k==2 ? ( #hlpa="LIMIT / COMPRESS: como aprieta."; #hlpb="COMPRESS = suave. LIMIT = mas firme."; 1; ) :
+  k==3 ? ( #hlpa="HF: tono de los agudos."; #hlpb="0 = sin tocar. A tope = algo mas de aire."; 1; ) :
+  k==4 ? ( #hlpa="HPF Hz: el compresor ignora los graves."; #hlpb="No quita graves del sonido. 20 = apagado."; 1; ) :
+  k==5 ? ( #hlpa="MID: que tanto escucha los medios."; #hlpb="+ comprime mas esa zona. 0 = apagado."; 1; ) :
+  k==6 ? ( #hlpa="MID kHz: la zona que escucha MID."; #hlpb=""; 1; ) :
+  k==7 ? ( #hlpa="CEILING: tope para los picos de salida."; #hlpb="0 = apagado. Mas bajo = recorta antes."; 1; ) :
+  k==9 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
+  0;
+);
+function hlp_t18(k) (
+  k==0 ? ( #hlpa="TRIM: sube o baja el volumen."; #hlpb="Hasta 24 dB, sin color."; 1; ) :
+  k==1 ? ( #hlpa="PHASE REVERSE: invierte la polaridad."; #hlpb="Prueba con dos micros a la vez (caja arriba y abajo)."; 1; ) :
+  0;
+);
 function hlp_get(t,k) (
   #hlpb="";
+  t==2 ? hlp_t2(k) :
+  t==13 ? hlp_t13(k) :
+  t==4 ? hlp_t4(k) :
+  t==11 ? hlp_t11(k) :
+  t==5 ? hlp_t5(k) :
+  t==6 ? hlp_t6(k) :
+  t==7 ? hlp_t7(k) :
+  t==8 ? hlp_t8(k) :
+  t==10 ? hlp_t10(k) :
+  t==18 ? hlp_t18(k) :
   (t==1 || t==3 || t==9 || t==12 || t==14 || t==15 || t==19) ? ( #hlpb=""; t==1 ? hlp_t1(k) : t==3 ? hlp_t3(k) : t==9 ? hlp_t9(k) : t==12 ? hlp_t12(k) : t==14 ? hlp_t14(k) : t==15 ? hlp_t15(k) : hlp_t19(k); ) :
   (t==16 && k==1) ? ( #hlpa="COMP: compresor de bateria."; #hlpb="Mas = mas pegada. La aguja marca lo que comprime."; 1; ) :
   (t==16 && k==3) ? ( #hlpa="ATTACK: golpe de cada pegada."; #hlpb="+ realza el ataque, - lo suaviza."; 1; ) :
@@ -4000,14 +4151,15 @@ function slot_run() instance(typ on ag dlt mtr lat DB dp fo fst clh) local(dl,dr
     // seco retrasado igual que el modulo: DELTA alineado y latencia fija aunque el modulo este apagado
     DB[dp]=xl; DB[65536+dp]=xr; j=(dp-lat+65536)%65536; dl=DB[j]; dr=DB[65536+j]; dp=(dp+1)%65536;
     // fundido de 10 ms al encender/apagar (sin clic)
-    on ? fo=min(1,fo+fst) : fo=max(0,fo-fst);
+    // V3.17: con el POWER de la caja apagado se hace lo mismo que con el modulo apagado (antes el sonido salia adelantado)
+    (on && PWON) ? fo=min(1,fo+fst) : fo=max(0,fo-fst);
     fo>0 ? (
       this.mod_run();
       dlt ? ( xl-=dl; xr-=dr; ) : ( ag ? this.ag_run(dl,dr); );
       fo<1 ? ( xl=dl+(xl-dl)*fo; xr=dr+(xr-dr)*fo; );
     ) : ( xl=dl; xr=dr; );
   );
-  mtr=max(mtr*mdec, max(abs(xl),abs(xr))); mtr>=0.999 ? clh=1;
+  mtr=max(mtr*mdec, max(abs(xl),abs(xr))); (mtr>=0.999 && PWON) ? clh=1;
 );
 function S_setup(i) ( i==0?s0.slot_setup(0):i==1?s1.slot_setup(1):i==2?s2.slot_setup(2):i==3?s3.slot_setup(3):
                       i==4?s4.slot_setup(4):i==5?s5.slot_setup(5):i==6?s6.slot_setup(6):s7.slot_setup(7); );
@@ -4349,7 +4501,7 @@ lrn_gt=10^(slider(LRS)/20); !lrn_i ? ( lrn_g=lrn_gt; lrn_i=1; );
 lrn_gs=(lrn_gt-lrn_g)/max(samplesblock,1);
 lrn_st==1 && time_precise()-lrn_t0>30 ? lrn_fin();
 gmem[49985]!=lrn_gc ? ( lrn_gc=gmem[49985]; lrn_start(); );   // prueba automatica del banco
-cpu_t0=time_precise(); cpu_n=0; GECO=slider(QLS)>0.5;
+cpu_t0=time_precise(); cpu_n=0; GECO=slider(QLS)>0.5; PWON=slider(PWR)>0.5;
 drvneed ? ( zbi=0; loop(NS, (slider(sbase(zbi))|0)==12 ? ( slider(sbase(zbi)+5+5)=0; aut(sbase(zbi)+5+5); ); zbi+=1;); drvneed=0; );
 gfx_dirty ? ( gfx_dirty=0; setup_all(); );
 ksr!=srate ? (
@@ -4376,7 +4528,7 @@ lrn_st==1 ? (
     lrn_ms>0.00001 ? ( lrn_ss+=lrn_ms; lrn_na+=1; lrn_pk=max(lrn_pk,lrn_pkb); );
     lrn_sb=0; lrn_nb=0; lrn_pkb=0; lrn_na>=160 ? lrn_fin(); );
 );
-slider(PWR)>0.5 ? ( xl*=lrn_g; xr*=lrn_g; zsi=0; loop(NUSED, S_run(zsi); zsi+=1;); xl/=lrn_g; xr/=lrn_g; );
+xl*=lrn_g; xr*=lrn_g; zsi=0; loop(NUSED, S_run(zsi); zsi+=1;); xl/=lrn_g; xr/=lrn_g;   // V3.17: tambien con POWER apagado (solo pasa el retardo)
 spl0=xl; spl1=xr;
 outpk=max(outpk*mdec,max(abs(spl0),abs(spl1)));
 cpu_n+=1; cpu_n==samplesblock ? ( cpu_ld=(time_precise()-cpu_t0)*srate/samplesblock*100; cpu=cpu*0.9+cpu_ld*0.1; cpu_pk=max(cpu_ld,cpu_pk*0.995); cpu_tl=time_precise(); );
@@ -4754,7 +4906,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.16",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.16"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.17",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.17"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
