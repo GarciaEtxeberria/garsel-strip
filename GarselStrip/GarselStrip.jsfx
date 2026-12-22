@@ -272,14 +272,14 @@ filename:12,data/BGI.txt
 filename:13,data/ELN.txt
 filename:14,data/ELT.txt
 filename:15,data/MPNS.txt
-filename:16,data/MPR.txt
+filename:16,data/MPR2.txt
 filename:17,data/MPRN.txt
 filename:18,data/PDEF.txt
 filename:19,data/PMAX.txt
 filename:20,data/PMIN.txt
 filename:21,data/PSTEP.txt
 filename:22,data/PUNIT.txt
-filename:23,data/RPO.txt
+filename:23,data/RPO2.txt
 filename:24,data/RPT.txt
 filename:25,data/q11_mem2.txt
 filename:26,data/q3_mem.txt
@@ -303,9 +303,9 @@ function hlp_t1(k) (
   k==2 ? ( #hlpa="EXCITE: realce de agudos: brillo y ataque."; #hlpb="Al subirlo quita un poco de graves."; 1; ) :
   k==4 ? ( #hlpa="TIGHT: graves-medios (zona de 120 Hz)."; #hlpb="+ mas apretado y seco, - mas gordo."; 1; ) :
   k==5 ? ( #hlpa="EDGE: velocidad del compresor del SMACK."; #hlpb="+ mas rapido (aplasta el golpe), - deja pasar el ataque."; 1; ) :
-  k==6 ? ( #hlpa="BOOM: graves del resultado."; #hlpb="100 = intactos; bajalo para quitar graves."; 1; ) :
-  k==7 ? ( #hlpa="RING: medios del resultado."; #hlpb="100 = intactos; bajalo para quitar resonancia."; 1; ) :
-  k==8 ? ( #hlpa="SHINE: agudos del resultado."; #hlpb="100 = intactos; bajalo para oscurecer."; 1; ) :
+  k==6 ? ( #hlpa="BOOM: cola de los graves."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
+  k==7 ? ( #hlpa="RING: cola de los medios (resonancia)."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
+  k==8 ? ( #hlpa="SHINE: cola de los agudos (platos, aire)."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
   k==0 ? ( #hlpa="IN: nivel de entrada."; #hlpb="Mas = empuja mas al compresor y al EXCITE."; 1; ) :
   k==1 ? ( #hlpa="GAIN: ganancia antes del proceso (se suma a IN)."; #hlpb=""; 1; ) :
   k==9 ? ( #hlpa="TRIM: baja la salida (0 a -24 dB)."; #hlpb="Para compensar lo que sube el SMACK."; 1; ) :
@@ -918,11 +918,6 @@ gs_load(12,BGI);gs_load(13,ELN);
 gs_load(14,ELT);
 gs_load(11,ADDT);
 
-// ---------------- SMACK: modelo v4 (ajustado con el banco de pruebas, escala de mandos como el original) ----------------
-SFN=10.000000; SGN=0.029006; SFT=122.798540; SQT=0.847031; SKTP=6.509185; SKTN=10.194122;
-SFX=2887.894281; SGXM=10.664044; SGXT=23.805075; SFXL=155.029669; SQXL=0.923694; SLX=3.750612; SEXPOST=0.000000;
-SFD=44.832630; STHR=-26.881277; SR50=1.703485; SR100=2.824193; SKNEE=0.686669; SATT=7.357547; SREL=112.585052; SM50=8.326976; SM100=19.769348;
-SCL=0.563492; SCP=4.650746; SFSUB=63.566579; SSUBG=0.000000; SFL=266.516653; SFH=3156.046035; SFLB=0.160242; SFLR=0.092798; SFLS=0.294984; SPB=1.865514; SCLL=10^(SCL/20);
 function interp5(t,v) local(i,u) ( v=min(max(v,0),100)/25; i=min(floor(v),3); u=v-i; t[i]*(1-u)+t[i+1]*u; );
 function rbj(c,type,f,q,g) local(w,al,cs,A,a0,sq,sn)
 (
@@ -949,58 +944,82 @@ function split3b(u,s,co) local(a,r) (
 );
 
 // ---------------- un modulo por ranura (espacios de nombres s0..s7) ----------------
-function smk_setup(b) instance(CO ST gin gn tg gout mixw EXON ratio mk SMON AA RR thr knee BON ab ar as)
-  local(vin,vg,vex,vsm,vti,ved,vbo,vri,vshn,vtr,vou,vmx,u,gx,att)
+// ---------------- SMACK v6 (V3.17): medido mando a mando con las grabaciones del original ----------------
+// EQ (TIGHT, EXCITE) -> compresor de banda ancha con detector de media (SMACK, EDGE) -> puertas por banda -> techo.
+// BOOM, RING y SHINE no son volumenes: cada una es un expansor con suelo fijo que recorta la cola de su banda.
+// BOOM y SHINE escuchan los agudos; RING, su propia banda de medios. El mando alarga la suelta (y baja el umbral en SHINE).
+function smk_rbj(c,t,f,q,g) local(w,cs,sn,al,A,a0,sq)
+( f=min(max(f,1),srate*0.49); w=2*$pi*f/srate; cs=cos(w); sn=sin(w); al=sn/(2*q); A=10^(g/40);
+  t==0 ? ( a0=1+al; c[0]=(1-cs)/2/a0; c[1]=(1-cs)/a0; c[2]=c[0]; c[3]=-2*cs/a0; c[4]=(1-al)/a0; ) :
+  t==1 ? ( a0=1+al; c[0]=(1+cs)/2/a0; c[1]=-(1+cs)/a0; c[2]=c[0]; c[3]=-2*cs/a0; c[4]=(1-al)/a0; ) :
+  t==2 ? ( a0=1+al/A; c[0]=(1+al*A)/a0; c[1]=-2*cs/a0; c[2]=(1-al*A)/a0; c[3]=-2*cs/a0; c[4]=(1-al/A)/a0; ) :
+  ( sq=2*sqrt(A)*al; a0=(A+1)-(A-1)*cs+sq;
+    c[0]=A*((A+1)+(A-1)*cs+sq)/a0; c[1]=-2*A*((A-1)+(A+1)*cs)/a0; c[2]=A*((A+1)+(A-1)*cs-sq)/a0; c[3]=2*((A-1)-(A+1)*cs)/a0; c[4]=((A+1)-(A-1)*cs-sq)/a0; );
+);
+function smk_t4(k,a,b,c,d) ( k<=25 ? a : k<50 ? a+(b-a)*(k-25)/25 : k<75 ? b+(c-b)*(k-50)/25 : c+(d-c)*min(k-75,25)/25; );   // tabla en 25/50/75/100
+function smk_t3(k,a,b,c) ( k<25 ? a+(b-a)*k/25 : b+(c-b)*min(k-25,25)/25; );                                                  // tabla en 0/25/50
+function smk_ex3(k,a,b,c) ( k<25 ? a*k/25 : k<50 ? a+(b-a)*(k-25)/25 : b+(c-b)*(k-50)/50; );                                  // tabla en 25/50/100 (0 = 0)
+function smk_cf(ms) ( 1-exp(-1/(ms*0.001*srate)) );
+function smk_setup(b) instance(CO ST gin tgon gout mixw EXON SMON BON aA aR aT aS aK aM dtl gBa gBr gBt gBs gBk gRa gRr gRt gRs gRk gSa gSr gSt gSs gSk onB onR onS)
+  local(vin,vg,vex,vsm,vti,ved,vbo,vri,vshn,vtr,vou,vmx,k,e)
 (
   vin=pu(b,1,0); vg=pu(b,1,1); vex=pu(b,1,2); vsm=pu(b,1,3); vti=pu(b,1,4); ved=pu(b,1,5);
   vbo=pu(b,1,6); vri=pu(b,1,7); vshn=pu(b,1,8); vtr=pu(b,1,9); vou=pu(b,1,10); vmx=pu(b,1,11);
-  gin=10^((vin+vg)/20); gn=10^(SGN/20);
-  rbj(CO+0,1,SFN,0.7071,0);
-  tg = vti>0 ? -SKTP*vti/100 : -SKTN*vti/100;
-  rbj(CO+5,2,SFT,SQT,tg);
-  EXON=vex>0.01; gx=SGXM*(1-exp(-vex/SGXT));
-  rbj(CO+10,4,SFX,0.7071,gx); rbj(CO+15,2,SFXL,SQXL,-SLX*vex/100);
-  SMON=vsm>0.01; u=vsm/100;
-  ratio=1+(SR50-1)*min(u*2,1)+(SR100-SR50)*max(u*2-1,0);
-  mk=10^((SM50*min(u*2,1)+(SM100-SM50)*max(u*2-1,0))/20);
-  rbj(CO+20,1,SFD,0.7071,0); rbj(CO+45,3,SFSUB,0.7071,-SSUBG*u);
-  att=SATT*2^(-ved/100);
-  AA=1-exp(-1/(att*0.001*srate)); RR=1-exp(-1/(SREL*0.001*srate)); thr=STHR; knee=SKNEE;
-  rbj(CO+25,0,SFL,0.7071,0); rbj(CO+30,1,SFL,0.7071,0);
-  rbj(CO+35,0,SFH,0.7071,0); rbj(CO+40,1,SFH,0.7071,0);
-  BON=min(vbo,min(vri,vshn))<99.99;
-  ab=SFLB+(1-SFLB)*(vbo/100)^SPB; ar=SFLR+(1-SFLR)*(vri/100)^SPB; as=SFLS+(1-SFLS)*(vshn/100)^SPB;
+  gin=10^((vin+vg+0.783323)/20);
+  smk_rbj(CO+0,1,3.53096,0.156123,0); smk_rbj(CO+5,0,22845.8,0.262153,0);
+  tgon=abs(vti)>0.01; smk_rbj(CO+10,2,122.8,0.847,-(vti>0?6.51:10.19)*vti/100);
+  EXON=vex>0.01;
+  smk_rbj(CO+15,2,190.313,0.470555,smk_ex3(vex,-0.658608,-2.00613,-5.42622));
+  smk_rbj(CO+20,3,4045.9,0.518107,smk_ex3(vex,9.60407,11.8231,13.0313));
+  smk_rbj(CO+25,2,5435.52,2.86794,smk_ex3(vex,-0.809893,-2.21605,-5.06114));
+  smk_rbj(CO+30,2,11988.9,3.58885,smk_ex3(vex,-1.55254,-3.16228,-6.19805));
+  smk_rbj(CO+35,2,2258.6,0.0771318,smk_ex3(vex,-0.356422,0.189481,2.24433));
+  SMON=vsm>0.01; k=vsm; e=abs(ved)/100;
+  aA=smk_cf(exp(smk_t4(k,1.92931,2.79015,3.51953,3.8254))); aR=smk_cf(exp(smk_t4(k,3.90889,3.31105,2.62695,2.01841)));
+  aT=smk_t4(k,-17.6816,-27.3836,-33.468,-25.2239)+(ved>0?-2.02195:1.22777)*e;
+  aS=smk_t4(k,0.888369,0.842673,0.960137,1.46589)*min(k/25,1)*(1+(ved>0?-0.125288:0.0493231)*e);
+  aK=exp(smk_t4(k,1.65991,1.98023,2.38835,2.92767)+(ved>0?0.19596:-0.097116)*e);
+  aM=smk_t4(k,5.75162,11.9322,18.4004,25.9662)*min(k/25,1);
+  dtl=10^((k<50 ? -5*k/50 : k<75 ? -5+5*(k-50)/25 : (k-75)/25)/20);   // nivel que ven las puertas
+  smk_rbj(CO+40,0,267,0.7071,0); smk_rbj(CO+45,1,267,0.7071,0); smk_rbj(CO+50,0,3150,0.7071,0); smk_rbj(CO+55,1,3150,0.7071,0);
+  onB=vbo<99.9; onR=vri<99.9; onS=vshn<99.9; BON=onB||onR||onS;
+  k=vbo;  gBa=smk_cf(exp(smk_t3(k,1.70086,0.518265,0.581772))); gBr=smk_cf(exp(smk_t3(k,2.85283,5.29245,6.01497))*max(k/50,1)); gBs=smk_t3(k,0.902494,0.733134,0.736735); gBk=exp(smk_t3(k,1.5,0.312096,-0.151736));
+          gBt=smk_t3(k,-24.9253,-22.126,-22.0257); k>85 ? gBt+=(-60-gBt)*(k-85)/15;
+  k=vri;  gRa=smk_cf(exp(smk_t3(k,-0.765162,0.159303,0.0739893))); gRr=smk_cf(exp(smk_t3(k,2.3,5.14626,5.89638))*max(k/50,1)); gRs=smk_t3(k,0.672221,0.622843,0.658206); gRk=exp(smk_t3(k,-0.0966676,-0.451166,0.104825));
+          gRt=smk_t3(k,6.8244,0.264005,-3.46011); k>50 ? gRt-=8.5*(min(k,85)-50)/35; k>85 ? gRt+=(-60-gRt)*(k-85)/15;
+  k=vshn; gSa=smk_cf(exp(smk_t3(k,-2.29091,-2.65344,-3.13956))); gSr=smk_cf(exp(smk_t3(k,4.83791,5.12594,4.77488))*max(k/50,1)); gSs=smk_t3(k,1.2415,0.663395,0.682953); gSk=exp(smk_t3(k,1.49851,0.161759,1.28582));
+          gSt=smk_t3(k,-1.66713,-13.6902,-30.7673); k>50 ? gSt+=(-62-gSt)*(k-50)/50;
   gout=10^((vtr+vou)/20); mixw=vmx/100;
 );
-// cadena de un canal (s: base de estados del canal)
-function smk_ex(u,s) instance(CO) ( bq(bq(u,CO+10,s+6),CO+15,s+8); );
-function smk_bands(u,s) instance(CO ab ar as) local(lo,re,mi,hi)
+function smk_eq(u,s) instance(CO tgon EXON)
+( u=bq(bq(u,CO+0,s),CO+5,s+2); tgon ? u=bq(u,CO+10,s+4);
+  EXON ? u=bq(bq(bq(bq(bq(u,CO+15,s+6),CO+20,s+8),CO+25,s+10),CO+30,s+12),CO+35,s+14); u; );
+// ganancia de una puerta: baja con pendiente S desde el umbral T hasta el suelo F, con codo suave K
+function smk_gt(e,T,S,F,K) local(u) ( u=S*(T-8.685889638*log(e+0.0000001)); u=K*log(1+exp(min(u/K,60))); u=F-K*log(1+exp(min((F-u)/K,60))); exp(-max(u,0)*0.115129255); );
+function smk_cl(u) ( u=u/(1+abs(u*0.501187)^4.65)^0.2150538; min(max(u,-0.989),0.989); );
+function smk_run() instance(CO ST gin gout mixw SMON BON aA aR aT aS aK aM dtl gBa gBr gBt gBs gBk gRa gRr gRt gRs gRk gSa gSr gSt gSs gSk onB onR onS e1 vEb vEr vEs vGc vGb vGr vGs vCn)
+  local(dl0,dr0,ul,ur,d,z,s,ll,lr,re,ml,mr,hl,hr)
 (
-  lo=bq(bq(u,CO+25,s+10),CO+25,s+12); re=bq(bq(u,CO+30,s+14),CO+30,s+16);
-  mi=bq(bq(re,CO+35,s+18),CO+35,s+20); hi=bq(bq(re,CO+40,s+22),CO+40,s+24);
-  lo=bq(bq(lo,CO+35,s+26),CO+35,s+28)+bq(bq(lo,CO+40,s+30),CO+40,s+32);
-  lo*ab+mi*ar+hi*as;
-);
-function smk_run() instance(CO ST gin gn tg gout mixw EXON ratio mk SMON AA RR thr knee BON ab ar as e1)
-  local(dl,dr,ul,ur,d,L,o,gr,g)
-(
-  dl=xl; dr=xr;
-  ul=bq(dl*gin,CO+0,ST+0)*gn; ur=bq(dr*gin,CO+0,ST+50)*gn;
-  abs(tg)>0.01 ? ( ul=bq(ul,CO+5,ST+2); ur=bq(ur,CO+5,ST+52); );
-  EXON && SEXPOST<0.5 ? ( ul=this.smk_ex(ul,ST); ur=this.smk_ex(ur,ST+50); );
+  dl0=xl; dr0=xr; vCn=(vCn+1)&3; s=ST+50;
+  ul=this.smk_eq(xl*gin,ST); ur=this.smk_eq(xr*gin,s);
   SMON ? (
-    d=max(abs(bq(ul,CO+20,ST+4)),abs(bq(ur,CO+20,ST+54)));
-    e1+=(d-e1)*(d>e1?AA:RR);
-    L=20*log10(e1+0.000000001); o=L-thr;
-    gr = o<=-knee/2 ? 0 : o>=knee/2 ? o*(1-1/ratio) : (1-1/ratio)*(o+knee/2)*(o+knee/2)/(2*knee);
-    g=10^(-gr/20)*mk; ul*=g; ur*=g;
-    abs(SSUBG)>0.01 ? ( ul=bq(ul,CO+45,ST+36); ur=bq(ur,CO+45,ST+86); );
+    d=max(abs(ul),abs(ur)); e1+=(d-e1)*(d>e1?aA:aR);
+    vCn==0 ? ( z=(8.685889638*log(e1+0.000000001)-aT)/aK; vGc=exp((aM-aS*aK*(z<50?log(1+exp(z)):z))*0.115129255); );
+    ul*=vGc; ur*=vGc;
   );
-  EXON && SEXPOST>=0.5 ? ( ul=this.smk_ex(ul,ST); ur=this.smk_ex(ur,ST+50); );
-  ul=ul/(1+abs(ul/SCLL)^SCP)^(1/SCP); ur=ur/(1+abs(ur/SCLL)^SCP)^(1/SCP);
-  BON ? ( ul=this.smk_bands(ul,ST); ur=this.smk_bands(ur,ST+50); );
-  ul=min(max(ul,-1),1)*gout; ur=min(max(ur,-1),1)*gout;
-  xl=dl+(ul-dl)*mixw; xr=dr+(ur-dr)*mixw;
+  BON ? (
+    // tres bandas LR4 (267 Hz y 3150 Hz), graves con la misma fase que el resto
+    ll=bq(bq(ul,CO+40,ST+16),CO+40,ST+18); ll=bq(bq(ll,CO+50,ST+20),CO+50,ST+22)+bq(bq(ll,CO+55,ST+24),CO+55,ST+26);
+    re=bq(bq(ul,CO+45,ST+28),CO+45,ST+30); ml=bq(bq(re,CO+50,ST+32),CO+50,ST+34); hl=bq(bq(re,CO+55,ST+36),CO+55,ST+38);
+    lr=bq(bq(ur,CO+40,s+16),CO+40,s+18); lr=bq(bq(lr,CO+50,s+20),CO+50,s+22)+bq(bq(lr,CO+55,s+24),CO+55,s+26);
+    re=bq(bq(ur,CO+45,s+28),CO+45,s+30); mr=bq(bq(re,CO+50,s+32),CO+50,s+34); hr=bq(bq(re,CO+55,s+36),CO+55,s+38);
+    d=max(abs(hl),abs(hr))*dtl; vEb+=(d-vEb)*(d>vEb?gBa:gBr); vEs+=(d-vEs)*(d>vEs?gSa:gSr);
+    d=max(abs(ml),abs(mr))*dtl; vEr+=(d-vEr)*(d>vEr?gRa:gRr);
+    vCn==0 ? ( vGb=onB?smk_gt(vEb,gBt,gBs,29.7,gBk):1; vGr=onR?smk_gt(vEr,gRt,gRs,22.1,gRk):1; vGs=onS?smk_gt(vEs,gSt,gSs,12.6,gSk):1; );
+    ul=ll*vGb+ml*vGr+hl*vGs; ur=lr*vGb+mr*vGr+hr*vGs;
+  );
+  ul=smk_cl(ul)*gout; ur=smk_cl(ur)*gout;
+  xl=dl0+(ul-dl0)*mixw; xr=dr0+(ur-dr0)*mixw;
 );
 // auto gain perceptivo (ponderacion K, entrada contra salida del modulo)
 function ag_run(i0,i1) instance(za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 zp1 zp2 zq1 zq2 pi po g) local(y,z,e)
@@ -1014,9 +1033,9 @@ function ag_run(i0,i1) instance(za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 
   (pi>0.000001 && po>0.000001) ? g+=(min(max(sqrt(pi/po),0.0631),15.85)-g)*kkg;
   xl*=g; xr*=g;
 );
-function slot_reset() instance(CO ST e1 ef es za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 zp1 zp2 zq1 zq2 pi po g mtr)
+function slot_reset() instance(CO ST e1 vEb vEr vEs vGc vGb vGr vGs vCn ef es za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 zp1 zp2 zq1 zq2 pi po g mtr)
 (
-  memset(ST,0,400); e1=0; ef=-100; es=-100;
+  memset(ST,0,400); e1=0; vEb=vEr=vEs=0; vGc=vGb=vGr=vGs=1; vCn=3; ef=-100; es=-100;
   za1=za2=zb1=zb2=zc1=zc2=zd1=zd2=zm1=zm2=zn1=zn2=zp1=zp2=zq1=zq2=pi=po=0; g=1; mtr=0;
 );
 // ===== modulo tipo 2 (convertido) =====
