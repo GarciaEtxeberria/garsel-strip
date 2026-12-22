@@ -361,7 +361,8 @@ function hlp_t15(k) (
   k==2 ? ( #hlpa="LOW COMP: compresor solo para los graves."; #hlpb="Fondo estable. El LED LOW COMP se enciende al apretar."; 1; ) :
   k==3 ? ( #hlpa="GRIT: distorsion en medios y agudos."; #hlpb="Los graves quedan limpios (por debajo de SPLIT)."; 1; ) :
   k==10 ? ( #hlpa="GRIT PRES.: brillo de la distorsion."; #hlpb="- mas oscura, + mas mordida."; 1; ) :
-  k==4 ? ( #hlpa="WEIGHT: cuerpo y peso en los graves."; #hlpb=""; 1; ) :
+  k==4 ? ( #hlpa="WEIGHT (perilla negra): realce de graves con armonicos."; #hlpb="Mas = bajo mas grande, tambien en altavoces pequenos."; 1; ) :
+  k==7 ? ( #hlpa="WEIGHT Hz (aro de fuera): frecuencia del realce."; #hlpb="70-210 Hz. Bajo grave: 70-100. Mas pegada: 120-165."; 1; ) :
   k==5 ? ( #hlpa="MUD: limpia el barro de los medios-graves."; #hlpb="Mas = bajo mas definido."; 1; ) :
   k==6 ? ( #hlpa="CLANK: realza el ataque metalico de las cuerdas."; #hlpb="Ayuda a que el bajo se oiga en mezclas densas."; 1; ) :
   k==11 ? ( #hlpa="SPLIT: donde se separan graves limpios y grit."; #hlpb="AUTO = segun el STYLE."; 1; ) :
@@ -2963,6 +2964,20 @@ function q15_gritm(x,s,u,d) local(i a b)
   i=0; loop(this.q15_NMPOST, x=this.q15_bq(x,this.q15_CMQ+5*i,s+14+2*i); i+=1;);
   x;
 );
+function q15_lmk(c,t,f,q,g) local(A w cs sn al sq b0 b1 b2 a0 a1 a2)
+( f=min(f,srate*0.49); A=10^(g/40); w=2*$pi*f/srate; cs=cos(w); sn=sin(w); al=sn/(2*q);
+  t==1 ? ( sq=2*sqrt(A)*al; b0=A*((A+1)-(A-1)*cs+sq); b1=2*A*((A-1)-(A+1)*cs); b2=A*((A+1)-(A-1)*cs-sq); a0=(A+1)+(A-1)*cs+sq; a1=-2*((A-1)+(A+1)*cs); a2=(A+1)+(A-1)*cs-sq; );
+  t==3 ? ( b0=(1+cs)/2; b1=-(1+cs); b2=(1+cs)/2; a0=1+al; a1=-2*cs; a2=1-al; );
+  t==4 ? ( b0=(1-cs)/2; b1=1-cs; b2=(1-cs)/2; a0=1+al; a1=-2*cs; a2=1-al; );
+  c[0]=b0/a0; c[1]=b1/a0; c[2]=b2/a0; c[3]=a1/a0; c[4]=a2/a0; );
+function q15_lbq(x,c,s) local(y) ( y=c[0]*x+s[0]; s[0]=c[1]*x-c[3]*y+s[1]; s[1]=c[2]*x-c[4]*y; y; );
+function q15_ltb(t) ( t[this.q15_li]+(t[this.q15_li+1]-t[this.q15_li])*this.q15_lf; );
+function q15_lov(y,s) local(t c) ( c=this.q15_LVC;
+  y=y+this.q15_la3*y*abs(y);
+  y=this.q15_lbq(this.q15_lbq(y,c,s),c+5,s+2)*this.q15_LLW;
+  t=this.q15_lbq(this.q15_lbq(y,c+10,s+4),c+15,s+6);
+  y+=this.q15_lbq(this.q15_lbq(this.q15_lbq(abs(t),c+20,s+8),c+25,s+10),c+30,s+12)*this.q15_lge;
+  1.26*(y/1.26)/(1+abs(y/1.26)^8)^(1/8); );
 function q15_recalc() local(s k)
 (
   s=this.zs1|0;
@@ -3011,7 +3026,16 @@ function q15_recalc() local(s k)
   this.q15_MU = this.zs4<=6 ? this.zs4/6*5 : 5+(this.zs4-6)/4*5;
   this.q15_MGIN=10^((this.q15_mtaper(this.q15_MU)+this.q15_MGPRE)/20); this.q15_MB0=this.q15_mclip(this.q15_MB); this.q15_rbj(this.q15_CMS,1,this.q15_MSF,this.q15_MSQ,this.q15_mbass(this.q15_MU));
   this.q15_GRITW = min(this.zs4/3,1)*(0.55+0.45*min(this.zs4/6,1));
-  this.q15_WEI = this.zs5/10;
+  this.q15_WEI = 0;   // V3.15: el WEIGHT antiguo (saturacion de graves) se sustituye por el realce con armonicos
+  // WEIGHT 0..10 -> cantidad (0 = apagado) y realce en la escala del LOVEND (-16..+8); Hz 70..210 (k7, antes Kick Duck)
+  this.q15_lu=max(0,min(1,this.zs5/10)); this.q15_lon=this.q15_lu>0; this.q15_llam=this.q15_lu; this.q15_llb=-16+this.q15_lu*24; this.q15_lfc=max(70,min(210,this.zs8));
+  this.q15_li=floor((this.q15_llb+16)/6); this.q15_li<0?this.q15_li=0; this.q15_li>6?this.q15_li=6; this.q15_lf=(this.q15_llb+16)/6-this.q15_li; this.q15_lf<0?this.q15_lf=0; this.q15_lf>1?this.q15_lf=1;
+  this.q15_lmk(this.q15_LVC,1,this.q15_lfc,0.682,this.q15_ltb(this.q15_LG1)*this.q15_llam); this.q15_lmk(this.q15_LVC+5,1,this.q15_lfc,2.2,this.q15_ltb(this.q15_LG2)*this.q15_llam);
+  this.q15_LLW=10^(this.q15_ltb(this.q15_LGW)*this.q15_llam/20);
+  this.q15_lmk(this.q15_LVC+10,4,this.q15_lfc*1.212,1,0); this.q15_lmk(this.q15_LVC+15,4,this.q15_lfc*1.212,1,0); this.q15_lmk(this.q15_LVC+20,3,15,0.7071,0);
+  this.q15_lmk(this.q15_LVC+25,4,this.q15_lfc*1.731,1,0); this.q15_lmk(this.q15_LVC+30,4,this.q15_lfc*1.731,1,0);
+  this.q15_lge=this.q15_llam*10^(this.q15_ltb(this.q15_LGH)/20)/0.4244; this.q15_la3=this.q15_llam*0.26;
+  !this.q15_lon ? memset(this.q15_LVS,0,28);
   this.q15_mixw=this.zs10/100; this.q15_outg=this.q15_db2(this.zs11); this.q15_agk=1-exp(-1/(0.4*srate));
   
   this.q15_FAT=this.zs14/10; this.q15_SUBG=1.4*this.q15_FAT;   // 19-12: FAT = subarmonico (octava abajo) que se SUMA a la salida
@@ -3100,6 +3124,11 @@ this.q15_TQP=this.MB+300; this.q15_TQH=this.MB+310; this.q15_TQS=this.MB+1800; m
 
 
 this.q15_gl=this.q15_gs=this.q15_gd=0; this.q15_ag=1; this.q15_ein=this.q15_eout=0;
+this.q15_LVC=this.MB+510000; this.q15_LVS=this.MB+510100; memset(this.q15_LVS,0,28);
+this.q15_LG1=this.MB+510200; this.q15_LG1[0]=3.36; this.q15_LG1[1]=4.23; this.q15_LG1[2]=5.93; this.q15_LG1[3]=8.41; this.q15_LG1[4]=11.59; this.q15_LG1[5]=15.3; this.q15_LG1[6]=19.5; this.q15_LG1[7]=24.1;
+this.q15_LG2=this.MB+510210; this.q15_LG2[0]=2.38; this.q15_LG2[1]=2.54; this.q15_LG2[2]=2.67; this.q15_LG2[3]=3.17; this.q15_LG2[4]=4.01; this.q15_LG2[5]=5.31; this.q15_LG2[6]=6.68; this.q15_LG2[7]=8.2;
+this.q15_LGW=this.MB+510220; this.q15_LGW[0]=0.34; this.q15_LGW[1]=0.92; this.q15_LGW[2]=1.43; this.q15_LGW[3]=1.97; this.q15_LGW[4]=2.52; this.q15_LGW[5]=3.16; this.q15_LGW[6]=3.85; this.q15_LGW[7]=4.5;
+this.q15_LGH=this.MB+510230; this.q15_LGH[0]=-49.9; this.q15_LGH[1]=-44.1; this.q15_LGH[2]=-40; this.q15_LGH[3]=-35.8; this.q15_LGH[4]=-32.6; this.q15_LGH[5]=-30; this.q15_LGH[6]=-27.7; this.q15_LGH[7]=-21.9;
 this.q15_recalc();
 );
 function q15_setup(b) (
@@ -3135,7 +3164,7 @@ this.q15_hi0=this.q15_bq(this.q15_bq(this.q15_x0,this.q15_XHP,this.q15_ST+16),th
 this.q15_L=20*log10(max(abs(this.q15_lo0),abs(this.q15_lo1))+0.000000001); this.q15_o=this.q15_L-this.q15_LTH;
 this.q15_t = this.q15_o>0 ? this.q15_LSL*this.q15_o : 0;
 this.q15_gl += (this.q15_t-this.q15_gl)*(this.q15_t>this.q15_gl?this.q15_lA:this.q15_lR);
-this.q15_lgain=this.q15_db2(-this.q15_gl);   // 19-12: Kick Duck quitado this.q15_lo0*=this.q15_lgain; this.q15_lo1*=this.q15_lgain; this.q15_grmax=max(this.q15_grmax,this.q15_gl);
+this.q15_lgain=this.q15_db2(-this.q15_gl); this.q15_lo0*=this.q15_lgain; this.q15_lo1*=this.q15_lgain; this.q15_grmax=max(this.q15_grmax,this.q15_gl);   // V3.15: el LOW COMP vuelve a actuar (se habia quedado comentado al quitar el Kick Duck)
 
 this.q15_WEI>0 ? (
   this.q15_w0=this.q15_bq(this.q15_lo0,this.q15_WHP,this.q15_ST+24); this.q15_w1=this.q15_bq(this.q15_lo1,this.q15_WHP,this.q15_ST+26);
@@ -3171,6 +3200,7 @@ this.q15_L=20*log10(max(abs(this.q15_y0),abs(this.q15_y1))+0.000000001); this.q1
 this.q15_t = this.q15_o<=-3 ? 0 : this.q15_o>=3 ? this.q15_GSL*this.q15_o : this.q15_GSL*(this.q15_o+3)*(this.q15_o+3)/12;
 this.q15_gs += (this.q15_t-this.q15_gs)*(this.q15_t>this.q15_gs?this.q15_gA:this.q15_gR);
 this.q15_ggain=this.q15_db2(-this.q15_gs); this.q15_y0*=this.q15_ggain; this.q15_y1*=this.q15_ggain;
+this.q15_lon ? ( this.q15_y0=this.q15_lov(this.q15_y0,this.q15_LVS); this.q15_y1=this.q15_lov(this.q15_y1,this.q15_LVS+14); );   // V3.15: WEIGHT
 
 0 ? (   
 
@@ -4088,7 +4118,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_2.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_3.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -4435,6 +4465,11 @@ ggi=0; loop(nsl,
                 EB(ggEP,ggf,ggsx,ggEP[3]); ) :
       ggkd==9 ? ( ggf=floor(K9u(ggb,ggEP)*63+0.5);
                 EB(ggEP,ggf,ggsx,ggEP[3]); ) :
+      ggkd==12 ? ( // V3.15: perilla concentrica: aro (E9, imagen girada) y perilla de dentro (E1, fotogramas reducidos)
+                ggv2=max(0,min(1,slider(ggb+5+ggEP[9]))); ggrs=ggEP[10];
+                gfx_blit(ggEP[4],1,(-135+270*ggv2)*$pi/180, ggEP[14],ggEP[15],ggrs,ggrs, X(ggsx+(ggEP[2]-ggrs/2)/2),Y(TOP+(ggEP[3]-ggrs/2)/2),ggrs/2*sc,ggrs/2*sc);
+                ggf=floor(max(0,min(1,ggv))^(1/ggEP[8])*63+0.5);
+                gfx_blit(ggEP[4],1,0, ggEP[12]+(ggf%8)*ggw,ggEP[13]+floor(ggf/8)*ggh,ggw,ggh, X(ggsx+(ggEP[2]-ggEP[7]/2)/2),Y(TOP+(ggEP[3]-ggEP[7]/2)/2),ggEP[7]/2*sc,ggEP[7]/2*sc); ) :
       ggkd==10 ? ( EB(ggEP,0,ggsx,ggEP[3]);
                  gfx_a=max(0,min(1,-METER(ggi,ggt,ggEP[11])/12));
                  EB(ggEP,1,ggsx,ggEP[3]); gfx_a=1; ) :
@@ -4624,6 +4659,9 @@ ggi=0; loop(NUSED,
         ggsc=ggdd/((ggEP[7]/2+8)^2);
         (hkind==0 || ((hkind==1 || hkind==9) && ggsc<hbest)) ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; hbest=ggsc; ); ); );
     ggEP[0]==11 && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4+10 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=11; );
+    ggEP[0]==12 ? ( ggdd=sqrt(ggddx*ggddx+ggddy*ggddy); ggdd<ggEP[11]/4+22 ? nearctl=1;
+      ggdd<ggEP[7]/4+3 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=1; hbest=0; )
+      : ggdd<ggEP[11]/4+12 ? ( hov=ggb+5+ggEP[9]; hslot=ggi; hEP=ggEP; hkind=1; hbest=0; ); );
     ggEP[0]==2 && abs(ggddx)<ggEP[5]/4+4 && abs(ggddy)<ggEP[6]/4+4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=2; );
     ggEP[0]==3 && abs(ggddx)<ggEP[5]/4 && my>TOP+ggEP[3]/2-20 && my<TOP+ggEP[9]/2+20 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=3; );
     (ggEP[0]==5 || ggEP[0]==6 || ggEP[0]==8) && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; );
@@ -4716,7 +4754,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.14",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.14"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.15",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.15"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
