@@ -363,10 +363,10 @@ function hlp_t15(k) (
   k==10 ? ( #hlpa="GRIT PRES.: brillo de la distorsion."; #hlpb="- mas oscura, + mas mordida."; 1; ) :
   k==4 ? ( #hlpa="WEIGHT (perilla negra): realce de graves con armonicos."; #hlpb="Mas = bajo mas grande, tambien en altavoces pequenos."; 1; ) :
   k==7 ? ( #hlpa="WEIGHT Hz (aro de fuera): frecuencia del realce."; #hlpb="70-210 Hz. Bajo grave: 70-100. Mas pegada: 120-165."; 1; ) :
-  k==5 ? ( #hlpa="MUD: limpia el barro de los medios-graves."; #hlpb="Mas = bajo mas definido."; 1; ) :
+  k==5 ? ( #hlpa="DE-MUD: quita el barro de los medios-graves."; #hlpb="Al subirlo QUITA: mas = bajo mas definido."; 1; ) :
   k==6 ? ( #hlpa="CLANK: realza el ataque metalico de las cuerdas."; #hlpb="Ayuda a que el bajo se oiga en mezclas densas."; 1; ) :
   k==11 ? ( #hlpa="SPLIT: donde se separan graves limpios y grit."; #hlpb="AUTO = segun el STYLE."; 1; ) :
-  k==12 ? ( #hlpa="FAT: anade una octava abajo (subgrave)."; #hlpb="Se suma a la salida; con poco basta."; 1; ) :
+  k==12 ? ( #hlpa="OCT (octavador): anade una octava abajo."; #hlpb="Subgrave que se suma a la salida; con poco basta."; 1; ) :
   k==15 ? ( #hlpa="GRIT TYPE: CLASSIC (previo clasico) o MODERN."; #hlpb="MODERN: el caracter cambia con el STYLE."; 1; ) :
   k==8 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
   k==9 ? ( #hlpa="OUTPUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
@@ -4118,7 +4118,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_3.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_4.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -4754,7 +4754,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.15",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.15"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.16",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.16"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
