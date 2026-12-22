@@ -1,6 +1,8 @@
 desc:Garsel Strip
 options:maxmem=8388608 no_meter gmem=GarselStrip
 // GARSEL STRIP - caja serie 500 (lunchbox) con modulos GarselStrip. Uso educativo.
+// Required Notice: Copyright (c) 2026 Garsel Audio (https://github.com/GarciaEtxeberria/garsel-strip)
+// Licencia: PolyForm Noncommercial 1.0.0 (prohibido venderlo). Ver LICENSE en el repositorio.
 slider1:0<0,32,1>-S1 Modulo
 slider2:1<0,1,1>-S1 On
 slider3:0<0,1,1>-S1 Auto Gain
@@ -279,7 +281,7 @@ filename:21,data/PSTEP.txt
 filename:22,data/PUNIT.txt
 filename:23,data/RPO.txt
 filename:24,data/RPT.txt
-filename:25,data/q11_mem.txt
+filename:25,data/q11_mem2.txt
 filename:26,data/q3_mem.txt
 filename:27,data/q4_mem.txt
 filename:28,data/q19_mem.txt
@@ -1263,6 +1265,9 @@ function q4_recalc() local(x k t p hz j)
     this.q4_addsec(3,hz*exp(this.q4_VT[0]),exp(this.q4_VT[1]),0); this.q4_addsec(1,hz*exp(this.q4_VT[2]),exp(this.q4_VT[3]),this.q4_VT[4]);
   );
   this.zs15 ? this.q4_addsec(4,this.zs16,0.7071,0);
+  // V3.17: en el original HF y HMF se suman en paralelo cuando las dos suben (medido: error medio 0,44 -> 0,17 dB).
+  // Secciones 0-2 = base, 3-5 = HF, 6-8 = HMF. La marca va en SEC[98] para que la grafica dibuje lo mismo
+  this.q4_par=(this.zs1>0.001 && this.zs4>0.001); this.q4_SEC[98]=this.q4_par;
   this.q4_outg=1; this.q4_mixw=1;   
 );
 function q4_init() (
@@ -1299,10 +1304,14 @@ function q4_run() (
 
 this.q4_dl=xl; this.q4_dr=xr; this.q4_xl=xl; this.q4_xr=xr;
 this.q4_i=0; loop(this.q4_NSEC,
+  this.q4_par ? ( this.q4_i==3 ? ( this.q4_sl=this.q4_xl; this.q4_sr=this.q4_xr; )
+    : this.q4_i==6 ? ( this.q4_hl=this.q4_xl; this.q4_hr=this.q4_xr; this.q4_xl=this.q4_sl; this.q4_xr=this.q4_sr; )
+    : this.q4_i==9 ? ( this.q4_xl+=this.q4_hl-this.q4_sl; this.q4_xr+=this.q4_hr-this.q4_sr; ); );
   this.q4_p=this.q4_SEC+this.q4_i*5; this.q4_s=this.q4_ST+this.q4_i*4;
   this.q4_yl=this.q4_p[0]*this.q4_xl+this.q4_s[0]; this.q4_s[0]=this.q4_p[1]*this.q4_xl-this.q4_p[3]*this.q4_yl+this.q4_s[1]; this.q4_s[1]=this.q4_p[2]*this.q4_xl-this.q4_p[4]*this.q4_yl; this.q4_xl=this.q4_yl;
   this.q4_yr=this.q4_p[0]*this.q4_xr+this.q4_s[2]; this.q4_s[2]=this.q4_p[1]*this.q4_xr-this.q4_p[3]*this.q4_yr+this.q4_s[3]; this.q4_s[3]=this.q4_p[2]*this.q4_xr-this.q4_p[4]*this.q4_yr; this.q4_xr=this.q4_yr;
   this.q4_i+=1;);
+this.q4_par && this.q4_NSEC==9 ? ( this.q4_xl+=this.q4_hl-this.q4_sl; this.q4_xr+=this.q4_hr-this.q4_sr; );
 xl=(this.q4_dl+(this.q4_xl*this.q4_basegain-this.q4_dl)*this.q4_mixw)*this.q4_outg;
 xr=(this.q4_dr+(this.q4_xr*this.q4_basegain-this.q4_dr)*this.q4_mixw)*this.q4_outg;
 );
@@ -2231,19 +2240,27 @@ function q11_band(FL,n,LV,TB,t0,t1,f,g) local(si a k t j u i v c0 c1)
     c0=TB+((si*n+k)*4+j)*6+i; v=(c0[0]*(1-u)+c0[6]*u);
     n>1 ? ( c1=TB+((si*n+k+1)*4+j)*6+i; v=v*(1-t)+(c1[0]*(1-u)+c1[6]*u)*t; );
     this.q11_VT[i]=v; i+=1;);
-  this.q11_addsec(t0, f*exp(this.q11_VT[0]), exp(this.q11_VT[1]), g*this.q11_VT[2]);
-  this.q11_addsec(t1, f*exp(this.q11_VT[3]), exp(this.q11_VT[4]), g*this.q11_VT[5]);
+  this.q11_addsec(t0, f*this.q11_ks*exp(this.q11_VT[0]), this.q11_kq*exp(this.q11_VT[1]), this.q11_kg*g*this.q11_VT[2]);
+  this.q11_addsec(t1, f*this.q11_ks*exp(this.q11_VT[3]), this.q11_kq*exp(this.q11_VT[4]), this.q11_kg*g*this.q11_VT[5]);
 );
+// V3.17: campana y su falda de agudos (medido con ganancias de hasta 6 dB; la correccion se apaga entre 6 y 12 dB)
+function q11_bell(f,g)
+( this.q11_kf=max(0,min(1,(12-abs(g))/6)); this.q11_kq=exp(-0.050*this.q11_kf); this.q11_kg=1+0.014*this.q11_kf;
+  this.q11_band(0,9,9,13,0,0,f,g); this.q11_kq=1; this.q11_kg=1; this.q11_ks=1;
+  this.q11_addsec(2,f*1.639,0.6,0.212*this.q11_kf*max(-3,min(3,g))); );
 function q11_recalc() local(k t j p hz)
 (
-  this.q11_NSEC=0;
+  this.q11_NSEC=0; this.q11_ks=1; this.q11_kq=1;
   this.q11_addsec(1,14868.0197580389,0.6422897861,0.8878111921);
   this.q11_addsec(2,1406.9353266759,0.158976185,-1.8173335841);
   this.q11_addsec(0,64.537877015,0.2041935909,-0.7370956377);
   this.q11_addsec(3,7.3943357079,0.7360337513,0);
+  t=max(0,min(1,(8-abs(this.zs1))/4)); this.q11_kg=1+0.195*t; this.q11_ks=exp(-0.071*t);
   abs(this.zs1)>0.01 ? this.q11_band(890,1,891,895,2,0,10000,this.zs1);
-  abs(this.zs2)>0.01 ? this.q11_band(0,9,9,13,0,0,this.zs3,this.zs2);
-  abs(this.zs4)>0.01 ? this.q11_band(0,9,9,13,0,0,this.zs5,this.zs4);
+  this.q11_kg=1; this.q11_ks=1;
+  abs(this.zs2)>0.01 ? this.q11_bell(this.zs3,this.zs2);
+  abs(this.zs4)>0.01 ? this.q11_bell(this.zs5,this.zs4);
+  this.q11_kg=1-0.044*max(0,min(1,(16-abs(this.zs6))/6));
   abs(this.zs6)>0.01 ? this.q11_band(445,9,454,458,1,0,this.zs7,this.zs6);
   this.zs8 ? (
     hz=this.zs9; this.q11_fpos(943,12,log(hz)); k=this.q11_KK; t=this.q11_TT; p=955;
@@ -4380,6 +4397,9 @@ function EQBQ(p) local(nr,ni,dr,di,m) ( nr=p[0]+p[1]*eqc1+p[2]*eqc2; ni=p[1]*eqs
   m=dr*dr+di*di+0.000000000001; ebr=(nr*dr+ni*di)/m; ebi=(ni*dr-nr*di)/m; );
 function EQBQ2(p) local(a,b,c) ( EQBQ(p); a=ebr; b=ebi; EQBQ(p+5); c=a*ebr-b*ebi; ebi=a*ebi+b*ebr; ebr=c; );
 // NEVAPI: cada banda es la suma de sus dos ramas (N y A) segun BLEND; mas HPF y LPF. C: coeficientes (+400 filtros, +450 encendidas, +460 blend)
+// V3.17: SERIE E, |HF + HMF - 1| (tres secciones cada una)
+function EQBQ3(p) local(a,b,c) ( EQBQ2(p); a=ebr; b=ebi; EQBQ(p+10); c=a*ebr-b*ebi; ebi=a*ebi+b*ebr; ebr=c; );
+function EQPAR(C) local(a,b) ( EQBQ3(C+15); a=ebr; b=ebi; EQBQ3(C+30); a+=ebr-1; b+=ebi; sqrt(a*a+b*b); );
 function EQM19(C) local(m,j,bl,r,i) ( EQBQ2(C+400); m=sqrt(ebr*ebr+ebi*ebi);
   j=0; loop(4, C[450+j] ? ( bl=C[460+j]; r=0; i=0;
       bl<1 ? ( EQBQ2(C+j*20); r=ebr*(1-bl); i=ebi*(1-bl); );
@@ -4774,10 +4794,12 @@ EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11 || eqt==19)
   eqsec= eqt==4 ? G_q4_SEC(EQS) : eqt==19 ? G_q19_C(EQS) : G_q11_SEC(EQS); eqn= eqt==4 ? G_q4_NSEC(EQS) : eqt==19 ? 0 : G_q11_NSEC(EQS);
   eqsr= (eqt==4 || eqt==19) ? srate : max(srate,G_q11_srate_x(EQS)); eqbg= eqt==4 ? G_q4_basegain(EQS) : 1; eqbg<=0 ? eqbg=1;
   eqk=0; loop(121, eqfr=20*1000^(eqk/120); eqw=2*$pi*eqfr/eqsr; eqc1=cos(eqw); eqs1=-sin(eqw); eqc2=cos(2*eqw); eqs2=-sin(2*eqw);
-    eqm= eqt==19 ? EQM19(eqsec) : eqbg; eqj=0; loop(eqn, eqp=eqsec+eqj*5;
+    eqm= eqt==19 ? EQM19(eqsec) : eqbg;
+    eqpar= eqt==4 && eqsec[98]; eqpar ? eqm*=EQPAR(eqsec);
+    eqj=0; loop(eqn, eqpar && eqj==3 ? eqj=9; eqj<eqn ? ( eqp=eqsec+eqj*5;
       eqnr=eqp[0]+eqp[1]*eqc1+eqp[2]*eqc2; eqni=eqp[1]*eqs1+eqp[2]*eqs2;
       eqdr=1+eqp[3]*eqc1+eqp[4]*eqc2; eqdi=eqp[3]*eqs1+eqp[4]*eqs2;
-      eqm*=sqrt((eqnr*eqnr+eqni*eqni)/(eqdr*eqdr+eqdi*eqdi+0.000000000001)); eqj+=1;);
+      eqm*=sqrt((eqnr*eqnr+eqni*eqni)/(eqdr*eqdr+eqdi*eqdi+0.000000000001)); ); eqj+=1;);
     eqdb=20*log10(max(eqm,0.000001)); eqxx=X(EQX(eqfr)); eqyy=Y(EQY(eqdb));
     gfx_set(1,0.7,0.27,0.16); gfx_line(eqxx,eqyy,eqxx,Y(EQY(0)));
     eqk>0 ? ( gfx_set(1,0.82,0.55,1); gfx_line(eqlx,eqly,eqxx,eqyy,1); gfx_line(eqlx,eqly+1,eqxx,eqyy+1,1); );

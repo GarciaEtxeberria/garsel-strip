@@ -63,7 +63,15 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 ## Licencia
 
-- **Código** (plugin, scripts y herramientas): [GPL-3.0](LICENSE).
-- **Arte** (caras, fondos, iconos y logo): [CC BY-NC 4.0](LICENSE-ART.md).
+© 2026 Garsel Audio. **Gratis para usar y compartir; prohibido venderlo.**
+
+| | |
+|---|---|
+| ✅ Puedes | Usarlo, estudiarlo, modificarlo y pasarlo gratis, citando a Garsel Audio y con esta misma licencia. |
+| ✅ Puedes | Usarlo en tu música y en tus mezclas, también en trabajos cobrados. Es un permiso adicional de Garsel Audio: lo que hagas *con* el plugin es tuyo. |
+| ❌ No puedes | Vender el plugin, sus módulos, scripts, caras, presets o impulsos, ni meterlos en un producto o servicio de pago, ni enteros ni modificados. |
+
+- **Código** (plugin, scripts, herramientas y presets): [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Arte e impulsos** (caras, fondos, iconos, logo e IR): [CC BY-NC 4.0](LICENSE-ART.md).
 
 Créditos en [CREDITS.md](CREDITS.md).
