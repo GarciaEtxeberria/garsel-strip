@@ -270,7 +270,7 @@ filename:10,IR/JIMMY_4.wav
 filename:11,data/ADDT.txt
 filename:12,data/BGI.txt
 filename:13,data/ELN.txt
-filename:14,data/ELT.txt
+filename:14,data/ELT2.txt
 filename:15,data/MPNS.txt
 filename:16,data/MPR2.txt
 filename:17,data/MPRN.txt
@@ -4306,7 +4306,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_4.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_5.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -4853,7 +4853,7 @@ ggi=0; loop(NUSED,
         (hkind==0 || ((hkind==1 || hkind==9) && ggsc<hbest)) ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; hbest=ggsc; ); ); );
     ggEP[0]==11 && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4+10 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=11; );
     ggEP[0]==12 ? ( ggdd=sqrt(ggddx*ggddx+ggddy*ggddy); ggdd<ggEP[11]/4+22 ? nearctl=1;
-      ggdd<ggEP[7]/4+3 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=1; hbest=0; )
+      ggdd<ggEP[7]/4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=1; hbest=0; )
       : ggdd<ggEP[11]/4+12 ? ( hov=ggb+5+ggEP[9]; hslot=ggi; hEP=ggEP; hkind=1; hbest=0; ); );
     ggEP[0]==2 && abs(ggddx)<ggEP[5]/4+4 && abs(ggddy)<ggEP[6]/4+4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=2; );
     ggEP[0]==3 && abs(ggddx)<ggEP[5]/4 && my>TOP+ggEP[3]/2-20 && my<TOP+ggEP[9]/2+20 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=3; );
