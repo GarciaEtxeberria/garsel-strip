@@ -42,7 +42,7 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 ## Presets
 
-- **Tus presets**: se guardan con *Save* en `<REAPER>/Effects/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`). ReaPack nunca toca esta carpeta.
+- **Tus presets**: se guardan con *Save* en `<REAPER>/Data/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`). ReaPack nunca toca esta carpeta.
 - **Ediciones de Garsel Audio**: salen en el menú de presets dentro de **SIGNATURE** y llegan solas con *Synchronize packages*. Son de solo lectura: si cambias una y le das a *Save* (con el mismo nombre o con otro), se guarda como preset tuyo y la edición queda igual.
 
 ### Publicar una edición (para el autor)

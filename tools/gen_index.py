@@ -84,6 +84,8 @@ x = f'''<?xml version="1.0" encoding="utf-8"?>
       <version name="{SVER}" author="Garsel Audio" time="{now}">
         <changelog><![CDATA[{SCL}]]></changelog>
         <source main="main">{base}GarselStrip_Presets.lua</source>
+        <source file="ui/Garsel_UI.lua">{tbase}Garsel_UI.lua</source>
+        <source file="ui/garsel_ui.png">{tbase}garsel_ui.png</source>
       </version>
     </reapack>
   </category>{tcat}
