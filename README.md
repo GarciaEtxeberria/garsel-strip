@@ -42,14 +42,15 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 ## Presets
 
-- **Tus presets**: se guardan con *Save* en `<REAPER>/Data/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`). ReaPack nunca toca esta carpeta.
-- **Ediciones de Garsel Audio**: salen en el menú de presets dentro de **SIGNATURE** y llegan solas con *Synchronize packages*. Son de solo lectura: si cambias una y le das a *Save* (con el mismo nombre o con otro), se guarda como preset tuyo y la edición queda igual.
+- Pincha en el nombre del preset (del rack o de un módulo) y se abre el navegador. Se queda abierto mientras pruebas; las flechas arriba y abajo pasan al siguiente.
+- **DRUMS, BASS, GUITARS, VOCALS…**: presets de fábrica.
+- **GARSEL**: presets de Garsel Audio. Llegan solos con *Synchronize packages* y son de solo lectura.
+- **USER**: los tuyos, con las carpetas y subcarpetas que quieras. En **Favorites** aparece todo lo que marques con la estrella. Están en `<REAPER>/Data/GarselStrip/presets/<MÓDULO>/…` (archivos `.gsp`); ReaPack nunca toca esa carpeta.
 
-### Publicar una edición (para el autor)
+### Publicar presets en GARSEL (para el autor)
 
-1. En el plugin, guarda los presets con *Save* en una carpeta con el nombre de la edición (p. ej. `Pop Punk`).
-2. Copia esa carpeta de `presets/<MÓDULO>/` a `GarselStrip/editions/<MÓDULO>/` en este repo (mismo nombre de módulo).
-3. Commit + push, `python3 tools/gen_index.py <hash> <versión nueva> "<changelog>" <versión Presets.lua> "<changelog Presets.lua>"`, commit + push del `index.xml`. La versión del plugin tiene que subir para que *Synchronize* traiga los archivos.
+1. Copia los `.gsp` a `GarselStrip/garsel/<MÓDULO>/<grupo>/` en este repo (el rack es `RACK`).
+2. Commit + push, `python3 tools/gen_index.py <hash> <versión nueva> "<changelog>" <versión Presets.lua> "<changelog Presets.lua>"`, commit + push del `index.xml`. La versión del plugin tiene que subir para que *Synchronize* traiga los archivos.
 
 ## Contenido
 
@@ -57,7 +58,7 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 - `GarselStrip/data/`: constantes (se cargan al abrir)
 - `GarselStrip/img/`: caras de los módulos y del rack
 - `GarselStrip/IR/`: respuestas de impulso del CABINET de JIMMY BASS
-- `GarselStrip/editions/`: ediciones de presets de Garsel Audio, solo lectura (la carpeta aparece con la primera edición)
+- `GarselStrip/garsel/`: presets de la familia GARSEL (la carpeta aparece con los primeros)
 - `GarselStrip/GarselStrip_Presets.lua`: gestor de presets
 - `Garsel Tools/`: scripts de utilidad para REAPER
 

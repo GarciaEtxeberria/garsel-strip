@@ -1,18 +1,19 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 1.9
--- @changelog Ventana de guardar mas grande (se puede estirar) y con carpetas: crear carpeta y subcarpeta. Los presets pasan a Data/GarselStrip/presets para que no salgan en la lista de efectos (se mueven solos)
+-- @version 2.0
+-- @changelog Navegador de presets en una sola ventana: familias (DRUMS, BASS, GUITARS, VOCALS), GARSEL y USER con favoritos y carpetas; se queda abierto al elegir, buscador, flechas y guardar desde ahi. Los presets pasan a Data/GarselStrip para que no salgan en la lista de efectos (se mueven solos)
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
---   Ediciones de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Effects/GarselStrip/editions/<MODULO>/<edicion>/<nombre>.gsp
---   Las ediciones son de solo lectura: Save siempre guarda en presets/, nunca en editions/.
+--   Familia GARSEL, presets de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Data/GarselStrip/garsel/<MODULO>/<carpetas...>/<nombre>.gsp
+--   GARSEL es de solo lectura: Save siempre guarda en presets/. Favoritos: <REAPER>/Data/GarselStrip/favorites.txt
 
-local PB, MNU = 70000, 80000
+local PB, MNU, BR = 70000, 80000, 220000
 local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER",[19]="NEVAPI"}
-local ROOT = reaper.GetResourcePath() .. "/Data/GarselStrip/presets"
+local DATA = reaper.GetResourcePath() .. "/Data/GarselStrip"
+local ROOT = DATA .. "/presets"
 local OLDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/presets"   -- hasta la 1.8: REAPER los ensenaba como efectos JS
-local EDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/editions"   -- solo lectura (lo gestiona ReaPack)
-local EDLABEL = "SIGNATURE"
+local EDROOT = DATA .. "/garsel"   -- solo lectura (lo gestiona ReaPack)
+local EDLABEL = "GARSEL"
 local SEP = package.config:sub(1,1)
 reaper.gmem_attach("GarselStrip")
 
@@ -122,8 +123,8 @@ do
   end
 end
 
-local function write_preset(key, folder, name)
-  local n = math.floor(reaper.gmem_read(PB + 99))
+-- guarda los n valores que hay en vb; devuelve si se pudo y la ruta dentro de presets/<MODULO>/
+local function write_preset(key, folder, name, vb, n)
   local segs = {}; for s0 in (folder or ""):gmatch("[^/\\]+") do local s = clean(s0); if s ~= "" then segs[#segs+1] = s end end
   name = clean(name); if name == "" then return false end
   local dir = ROOT .. "/" .. NAMES[key] .. (#segs > 0 and "/" .. table.concat(segs, "/") or "")
@@ -132,90 +133,271 @@ local function write_preset(key, folder, name)
   if reaper.file_exists(path) and reaper.ShowMessageBox('"' .. name .. '" already exists. Replace it?', "Garsel Strip", 4) ~= 6 then return false end
   local f = io.open(path, "w"); if not f then reaper.ShowMessageBox("Could not write:\n" .. path, "Garsel Strip", 0); return false end
   f:write("GarselStrip preset 1\nkey=" .. key .. "\n")
-  local v = {}; for i = 0, n - 1 do v[#v+1] = string.format("%.6f", reaper.gmem_read(PB + 100 + i)) end
+  local v = {}; for i = 0, n - 1 do v[#v+1] = string.format("%.6f", reaper.gmem_read(vb + i)) end
   f:write("v=" .. table.concat(v, ",") .. "\n"); f:close()
   reaper.SetExtState("GarselStrip", "lastfolder_" .. key, table.concat(segs, "/"), true)
-  put_str(PB + 600, name); refresh(); return true
+  put_str(PB + 600, name); refresh(); return true, (#segs > 0 and table.concat(segs, "/") .. "/" or "") .. name .. ".gsp"
 end
 
--- carpetas que ya existen para ese modulo (para el desplegable)
-local function folders(key)
-  local out = {}
-  local function walk(p, rel)
-    local dirs = listdir(p)
-    for _, d in ipairs(dirs) do local r = rel == "" and d or (rel .. "/" .. d); out[#out+1] = r; walk(p .. "/" .. d, r) end
-  end
-  walk(ROOT .. "/" .. NAMES[key], ""); return out
+local function read_preset(path, key, vb, nb)
+  local f = io.open(path, "r"); if not f then return false end
+  local txt = f:read("*a"); f:close()
+  if tonumber(txt:match("key=(%d+)")) ~= key then return false end
+  local i = 0; for x in (txt:match("v=([^\n]*)") or ""):gmatch("[^,]+") do reaper.gmem_write(vb + i, tonumber(x) or 0); i = i + 1 end
+  put_str(nb, name_of(path)); return i > 0
+end
+local function load(key, item) local p = ITEMS[key] and ITEMS[key][item]; return p and read_preset(p, key, PB + 100, PB + 600) or false end
+
+local function open_folder(key)
+  local p = ROOT .. (key and NAMES[key] and ("/" .. NAMES[key]) or ""); mkdirs(p)
+  if reaper.CF_ShellExecute then reaper.CF_ShellExecute(p)
+  elseif SEP == "\\" then os.execute('explorer "' .. p:gsub("/", "\\") .. '"') else os.execute('open "' .. p .. '"') end
 end
 
--- ventana de guardar (no bloquea: se dibuja en el bucle; al terminar responde al plugin)
--- 1.9: medidas logicas W x H; la ventana se puede estirar y todo crece con ella (se recuerda el tamano)
-local DLG
-local W, H = 600, 540
-local LX, LY, LW, RH, NR = 24, 214, W - 48, 34, 6   -- lista de carpetas: 6 filas a la vista
+-- ===== NAVEGADOR DE PRESETS (2.0): una sola ventana para elegir y guardar =====
+-- Izquierda: familias de fabrica (DRUMS, BASS, GUITARS, VOCALS...), GARSEL (presets de Garsel Audio, solo lectura) y USER
+-- (favoritos y carpetas del usuario). Derecha: los presets; al pinchar uno se carga y la ventana sigue abierta.
+-- Buzon con el plugin (gmem, desde BR): 0 version viva; 1 peticion de abrir; 2 id de la instancia; 3 modulo; 4 ranura;
+-- 5 preset puesto; 6 abrir guardando; 10 orden (1 fabrica, 2 usuario, 3 pedir valores, 4 poner nombre; responde -1 bien, -2 no);
+-- 11 indice; 12 modulo; 13 ranura; 100 menu de fabrica; 9000 nombre; 9999 numero de valores; 10000 valores; 10600 nombre
+local BW
+local W, H = 820, 662
+local LX, LW, RX, RW, TY, RH, NR = 24, 236, 272, 524, 122, 34, 13
+local FAV = DATA .. "/favorites.txt"
+local FAMS = { KICK = "DRUMS", SNARE = "DRUMS", TOMS = "DRUMS", OH = "DRUMS", ROOM = "DRUMS", ["DRUM BUS"] = "DRUMS", DRUMS = "DRUMS",
+  BASS = "BASS", GTR = "GUITARS", LEAD = "GUITARS", VOX = "VOCALS", SCREAM = "VOCALS", BGV = "VOCALS", GANG = "VOCALS", ["MIX BUS"] = "MIX" }
+local GRPS = { OH = "OVERHEADS", BGV = "BACKING VOCALS", VOX = "LEAD VOCALS", GTR = "GUITARS", LEAD = "LEAD GUITARS", SCREAM = "SCREAMS" }
+local ORDER = { "DRUMS", "BASS", "GUITARS", "VOCALS", "MIX" }
 
+local function get_str(base)
+  local t = {}; for i = 1, math.min(8000, math.floor(reaper.gmem_read(base))) do t[i] = string.char(math.floor(reaper.gmem_read(base + i)) & 255) end
+  return table.concat(t)
+end
 local function segments(folder)
   local t = {}; for s0 in (folder or ""):gmatch("[^/\\]+") do local s = clean(s0); if s ~= "" then t[#t+1] = s end end
   return t
 end
 
--- filas de la lista: "sin carpeta", las carpetas y, si se esta creando una, el hueco para escribir su nombre
-local function dlg_rows(d)
-  local rows = { { rel = "", name = "(no folder)", dep = 0 } }
-  if d.new and d.new.parent == "" then rows[#rows+1] = { new = true, dep = 0 } end
-  for _, r in ipairs(d.list) do
-    local _, dep = r:gsub("/", "")
-    rows[#rows+1] = { rel = r, name = r:match("([^/]+)$"), dep = dep }
-    if d.new and d.new.parent == r then rows[#rows+1] = { new = true, dep = dep + 1 } end
+-- presets de fabrica: salen del mismo menu que usa el plugin; idx = numero de orden, que es lo que entiende el plugin
+local function factory(menu)
+  local out, grp, idx = {}, nil, 0
+  for e in (menu .. "|"):gmatch("([^|]*)|") do
+    local folder = e:match("^>(.*)$")
+    if folder then grp = folder
+    elseif e ~= "" then
+      idx = idx + 1
+      local last, raw = e:match("^(<?)(.*)$")
+      local g = grp or ""
+      local nm = raw; if g ~= "" and raw:sub(1, #g + 3) == g .. " - " then nm = raw:sub(#g + 4) end
+      out[#out+1] = { id = "F:" .. raw, kind = "F", idx = idx, name = nm, grp = GRPS[g] or g, fam = FAMS[g] or g }
+      if last == "<" then grp = nil end
+    end
+  end
+  return out
+end
+
+-- presets en disco bajo una carpeta, y la lista de sus carpetas
+local function scan(kind, root)
+  local items, dirs = {}, {}
+  local function walk(rel)
+    local ds, fs = listdir(root .. (rel ~= "" and "/" .. rel or ""))
+    for _, f in ipairs(fs) do
+      local r = (rel ~= "" and rel .. "/" or "") .. f
+      items[#items+1] = { id = kind .. ":" .. r, kind = kind, path = root .. "/" .. r, name = name_of("/" .. f), grp = rel }
+    end
+    for _, d in ipairs(ds) do local r = (rel ~= "" and rel .. "/" or "") .. d; dirs[#dirs+1] = r; walk(r) end
+  end
+  walk(""); return items, dirs
+end
+
+local FAVS = {}
+local function favs_load()
+  FAVS = {}; local f = io.open(FAV, "r"); if not f then return end
+  for l in f:lines() do l = l:gsub("\r$", ""); if l ~= "" then FAVS[l] = true end end
+  f:close()
+end
+local function fav_key(it) return NAMES[BW.key] .. "\t" .. it.id end
+local function fav_toggle(it)
+  local k = fav_key(it); if FAVS[k] then FAVS[k] = nil else FAVS[k] = true end
+  mkdirs(DATA); local t = {}; for x in pairs(FAVS) do t[#t+1] = x end; table.sort(t)
+  local f = io.open(FAV, "w")
+  if f then f:write(table.concat(t, "\n"), "\n"); f:close() else BW.msg = "Could not save favorites" end
+end
+
+local function nav_scan()
+  local b = BW; local nm = NAMES[b.key]
+  b.user, b.udirs = scan("U", ROOT .. "/" .. nm)
+  b.gars, b.gdirs = scan("G", EDROOT .. "/" .. nm)
+  b.byid = {}
+  for _, l in ipairs({ b.fact, b.gars, b.user }) do for _, it in ipairs(l) do b.byid[it.id] = it end end
+end
+
+local function under(rel, folder) return folder == "" or rel == folder or rel:sub(1, #folder + 1) == folder .. "/" end
+local function pretty(s) return (s:gsub("/", " / ")) end
+
+-- filas de la izquierda
+local function nav_left()
+  local b, rows = BW, {}
+  local has, extra = {}, {}
+  for _, it in ipairs(b.fact) do if it.fam ~= "" and not has[it.fam] then has[it.fam] = true; extra[#extra+1] = it.fam end end
+  for _, f in ipairs(ORDER) do if has[f] then rows[#rows+1] = { id = "F:" .. f, name = f, dep = 0 }; has[f] = nil end end
+  for _, f in ipairs(extra) do if has[f] then rows[#rows+1] = { id = "F:" .. f, name = f, dep = 0 } end end
+  local function tree(kind, dirs, dep0)
+    for _, r in ipairs(dirs) do
+      local _, n = r:gsub("/", "")
+      rows[#rows+1] = { id = kind .. ":" .. r, name = r:match("([^/]+)$"), dep = dep0 + n, dir = true }
+      if kind == "U" and b.new and b.new.parent == r then rows[#rows+1] = { new = true, dep = dep0 + n + 1 } end
+    end
+  end
+  rows[#rows+1] = { id = "G:", name = "GARSEL", dep = 0, line = true }; tree("G", b.gdirs, 1)
+  rows[#rows+1] = { id = "U:", name = "USER", dep = 0, line = true }
+  rows[#rows+1] = { id = "*", name = "Favorites", dep = 1, star = true }
+  if b.new and b.new.parent == "" then rows[#rows+1] = { new = true, dep = 1 } end
+  tree("U", b.udirs, 1)
+  return rows
+end
+
+-- filas de la derecha: titulos de grupo y presets
+local function nav_right()
+  local b, rows = BW, {}
+  local function add(list, test, head, hint)
+    local last
+    for _, it in ipairs(list) do if test(it) then
+      local h = head and head(it) or ""
+      if h ~= "" and h ~= last then rows[#rows+1] = { head = h } end
+      last = h; rows[#rows+1] = { it = it, hint = hint and hint(it) }
+    end end
+  end
+  local function where(it) return it.kind == "F" and (it.grp ~= it.fam and it.fam .. " / " .. it.grp or it.fam) or ((it.kind == "G" and "GARSEL" or "USER") .. (it.grp ~= "" and " / " .. pretty(it.grp) or "")) end
+  if b.find ~= "" then
+    local q = UI.mayus(b.find)
+    local t = function(it) return UI.mayus(it.name .. " " .. where(it)):find(q, 1, true) ~= nil and it.idx ~= 1 end
+    add(b.fact, t, nil, where); add(b.gars, t, nil, where); add(b.user, t, nil, where)
+  elseif b.sel == "*" then
+    local t = function(it) return FAVS[fav_key(it)] end
+    add(b.fact, t, nil, where); add(b.gars, t, nil, where); add(b.user, t, nil, where)
+  else
+    local kind, rel = b.sel:match("^(%a):(.*)$")
+    if kind == "F" then
+      local n, last = 0, nil; for _, it in ipairs(b.fact) do if it.fam == rel and it.grp ~= last then n = n + 1; last = it.grp end end
+      add(b.fact, function(it) return it.fam == rel end, n > 1 and function(it) return it.grp end)
+    else
+      add(kind == "G" and b.gars or b.user, function(it) return under(it.grp, rel) end,
+        function(it) return it.grp == rel and "" or pretty(rel == "" and it.grp or it.grp:sub(#rel + 2)) end)
+    end
   end
   return rows
 end
-local function dlg_show(d)   -- desplaza la lista hasta que se vea la fila elegida (o la nueva)
-  for i, r in ipairs(dlg_rows(d)) do
-    if (d.new and r.new) or (not d.new and r.rel == d.folder) then
-      if i - 1 < d.sc then d.sc = i - 1 elseif i > d.sc + NR then d.sc = i - NR end
-    end
-  end
+
+local function nav_show(id)   -- deja a la vista esa fila de la izquierda
+  for i, r in ipairs(nav_left()) do if (id == "new" and r.new) or r.id == id then
+    if i - 1 < BW.ls then BW.ls = i - 1 elseif i > BW.ls + NR then BW.ls = i - NR end end end
 end
-local function dlg_new(d, parent) d.new = { parent = parent, txt = "" }; dlg_show(d) end
-local function dlg_create(d)   -- crea la carpeta escrita y la deja elegida
-  local seg = segments(d.new.txt); local parent = d.new.parent; d.new = nil
-  if #seg == 0 then return true end
-  local rel = (parent ~= "" and parent .. "/" or "") .. table.concat(seg, "/")
-  mkdirs(ROOT .. "/" .. NAMES[d.key] .. "/" .. rel)
-  d.list = folders(d.key); d.folder = nil
-  for _, r in ipairs(d.list) do if r:lower() == rel:lower() then d.folder = r end end   -- si ya existia, se elige esa
-  if not d.folder then d.folder = ""; reaper.ShowMessageBox("Could not create the folder:\n" .. rel, "Garsel Strip", 0); return false end
-  dlg_show(d); return true
+local function nav_select(id) if BW.sel ~= id then BW.rs = 0 end; BW.sel = id; BW.find = "" end
+
+-- preset que tiene puesto el plugin ahora
+local function nav_current()
+  local c = math.floor(reaper.gmem_read(BR + 5))
+  if c == 199 then return BW.uid end
+  if c > 100 then return nil end
+  local it = BW.fact[BW.key == 0 and c or c + 1]; return it and it.id
 end
 
-local function dlg_open(key)
-  local lastf = reaper.GetExtState("GarselStrip", "lastfolder_" .. key)
-  if not UI then   -- sin la piel: ventana de REAPER de siempre
-    local ok, ans = reaper.GetUserInputs("Garsel Strip - Save " .. (key == 0 and "rack" or NAMES[key]) .. " preset", 2,
-      "Folder (e.g. DRUMS/Kick),Preset name,extrawidth=300", lastf .. ",")
-    if not ok then return false end
-    local folder, name = ans:match("^(.-),(.*)$")
-    return write_preset(key, folder, name)
+local function nav_save_mode()
+  BW.save = { name = "" }; BW.new = nil
+  if not BW.sel:match("^U:") then
+    local last = reaper.GetExtState("GarselStrip", "lastfolder_" .. BW.key); local id = "U:"
+    for _, d in ipairs(BW.udirs) do if d == last then id = "U:" .. d end end
+    nav_select(id); nav_show(id)
   end
+end
+local function nav_folder() return BW.sel:match("^U:(.*)$") or "" end
+
+local function nav_close()
+  reaper.SetExtState("GarselStrip", "browser_zoom", string.format("%.2f", UI.S / math.max(1, gfx.ext_retina or 1)), true)
+  gfx.quit(); BW = nil; reaper.gmem_write(BR + 2, 0)
+end
+
+local function nav_open()
+  local key, slot = math.floor(reaper.gmem_read(BR + 3)), math.floor(reaper.gmem_read(BR + 4))
+  local id, save = reaper.gmem_read(BR + 2), reaper.gmem_read(BR + 6) == 1
+  if not NAMES[key] then return end
+  if BW then
+    local same = BW.key == key and BW.slot == slot and BW.id == id
+    if same and save then nav_save_mode(); return end
+    nav_close(); if same then return end   -- pinchar otra vez en el nombre: se cierra
+    reaper.gmem_write(BR + 2, id)
+  end
+  favs_load()
+  BW = { key = key, slot = slot, id = id, ls = 0, rs = 0, find = "", sel = "", fact = factory(get_str(BR + 100)) }
+  nav_scan()
+  local cur, code = nil, math.floor(reaper.gmem_read(BR + 5))
+  if code == 199 then
+    local nm = get_str(BR + 9000)
+    for _, l in ipairs({ BW.gars, BW.user }) do for _, it in ipairs(l) do if it.name == nm then BW.uid = it.id; cur = it end end end
+  else cur = BW.byid[nav_current() or ""] end
+  local rows = nav_left()
+  nav_select(cur and (cur.kind == "F" and cur.fam ~= "" and "F:" .. cur.fam or cur.kind ~= "F" and cur.kind .. ":" .. cur.grp) or rows[1].id)
   local mx, my = reaper.GetMousePosition()
-  local z = tonumber(reaper.GetExtState("GarselStrip", "savedlg_zoom") or "") or 1.5
+  local z = tonumber(reaper.GetExtState("GarselStrip", "browser_zoom") or "") or 1.25
   local l, t, r, b = reaper.my_getViewport(0, 0, 0, 0, mx, my, mx + 1, my + 1, true)
   local vt, vb = math.min(t, b), math.max(t, b)
-  if r - l > 200 and vb - vt > 200 then z = math.min(z, (r - l - 40) / W, (vb - vt - 80) / H) else l, r, vt, vb = nil end
-  z = math.max(0.8, z)
+  if r - l > 200 and vb - vt > 200 then z = math.min(z, (r - l - 40) / W, (vb - vt - 90) / H) else l = nil end
+  z = math.max(0.7, z)
   local w, h = math.floor(W * z), math.floor(H * z)
-  local x, y = mx - w / 2, my - 60
-  if l then x = math.max(l + 10, math.min(r - w - 20, x)); y = math.max(vt + 30, math.min(vb - h - 50, y)) end
-  UI.tema("oscuro")
-  UI.abrir("Garsel Strip - Save preset", w, h, math.floor(x), math.floor(y))
-  DLG = { key = key, name = "", folder = "", list = folders(key), sc = 0, z = z }
-  for _, f in ipairs(DLG.list) do if f == lastf then DLG.folder = f end end
-  dlg_show(DLG)
-  return nil   -- sigue abierta
+  local x, y = mx + 30, my + 40
+  if l then x = math.max(l + 10, math.min(r - w - 20, x)); y = math.max(vt + 35, math.min(vb - h - 50, y)) end
+  UI.tema("oscuro"); UI.abrir("Garsel Strip - Presets", w, h, math.floor(x), math.floor(y))
+  if save then nav_save_mode() end
+  nav_show(BW.sel); BW.center = true
 end
 
-local function caret(x, y, h) if math.floor(reaper.time_precise() * 2) % 2 == 0 then UI.rect(x, y, 2, h, { 235, 225, 205 }) end end
+-- manda una orden al plugin (si aun no ha recogido la anterior, espera; de varias cargas seguidas solo vale la ultima)
+local function nav_send(cmd, it, name) BW.q = { cmd = cmd, it = it, name = name } end
+local function nav_pump(now)
+  local b = BW; local r = reaper.gmem_read(BR + 10)
+  if r < 0 then
+    reaper.gmem_write(BR + 10, 0); b.sent = nil
+    if r == -2 then b.msg = "That module is no longer there"; b.q = nil
+    elseif b.sv then
+      local s = b.sv; b.sv = nil
+      local ok, rel = write_preset(b.key, s.folder, s.name, BR + 10000, math.floor(reaper.gmem_read(BR + 9999)))
+      if ok then
+        b.save = nil; nav_scan(); b.uid = "U:" .. rel; b.msg = "Saved"
+        nav_select("U:" .. (rel:match("^(.*)/[^/]+$") or "")); nav_show(b.sel); b.center = true
+        nav_send(4, nil, clean(s.name))
+      end
+    end
+    return
+  end
+  if r > 0 then
+    if b.sent and now - b.sent > 1.5 then
+      reaper.gmem_write(BR + 10, 0); b.sent = nil; b.sv = nil; b.msg = "Open the Garsel Strip window and try again"
+    end
+    return
+  end
+  local q = b.q; if not q then return end
+  b.q = nil
+  if q.cmd == 1 then reaper.gmem_write(BR + 11, q.it.idx)
+  elseif q.cmd == 2 then
+    if not read_preset(q.it.path, b.key, BR + 10000, BR + 10600) then b.msg = "This preset cannot be read"; return end
+    b.uid = q.it.id
+  elseif q.cmd == 4 then put_str(BR + 10600, q.name) end
+  reaper.gmem_write(BR + 12, b.key); reaper.gmem_write(BR + 13, b.slot)
+  reaper.gmem_write(BR + 10, q.cmd); b.sent = now
+end
+local function nav_load(it) BW.msg = nil; nav_send(it.kind == "F" and 1 or 2, it) end
+
+local function nav_create()   -- crea la carpeta escrita y la deja elegida
+  local seg, parent = segments(BW.new.txt), BW.new.parent; BW.new = nil
+  if #seg == 0 then return end
+  local rel = (parent ~= "" and parent .. "/" or "") .. table.concat(seg, "/")
+  mkdirs(ROOT .. "/" .. NAMES[BW.key] .. "/" .. rel); nav_scan()
+  for _, r in ipairs(BW.udirs) do if r:lower() == rel:lower() then nav_select("U:" .. r); nav_show(BW.sel); return end end
+  BW.msg = "Could not create the folder"
+end
+
+local function caret(x, y, h) if math.floor(reaper.time_precise() * 2) % 2 == 0 then UI.rect(x, y, 2, h, UI.C.crema) end end
 -- texto que se esta escribiendo: si no cabe, se ve el final
 local function typed(x, y, txt, maxw, active)
   local s = txt
@@ -224,121 +406,156 @@ local function typed(x, y, txt, maxw, active)
   if active then caret(x + tw + 2, y + 3, 22) end
 end
 local function del_last(s) return (s:gsub("[%z\1-\127\194-\244][\128-\191]*$", "")) end
+local function star(cx, cy, r, full, c)
+  local S, p = UI.S, {}
+  for i = 0, 9 do local a = -math.pi / 2 + i * math.pi / 5; local q = i % 2 == 0 and r or r * 0.45; p[i] = { (cx + math.cos(a) * q) * S, (cy + math.sin(a) * q) * S } end
+  UI.col(c)
+  for i = 0, 9 do local a, b = p[i], p[(i + 1) % 10]
+    if full then gfx.triangle(cx * S, cy * S, a[1], a[2], b[1], b[2]) else gfx.line(a[1], a[2], b[1], b[2], 1) end end
+end
+local function bar(x, n, sc)
+  if n > NR then local th = RH * NR - 6; UI.rect(x, TY + 3 + th * sc / n, 5, th * NR / n, UI.C.barra) end
+end
 
--- devuelve true/false al terminar, nil mientras sigue abierta
-local function dlg_step()
-  local d = DLG
-  UI.S = math.max(0.5, math.min(gfx.w / W, gfx.h / H))
-  UI.empezar()
-  UI.sello(W / 2, 18)
-  UI.texto(W / 2, 48, "SAVE " .. (d.key == 0 and "RACK" or NAMES[d.key]) .. " PRESET", 18, { alinear = "centro", color = UI.T.titulo, track = 2 })
+local function nav_step()
+  local b = BW; local now = reaper.time_precise()
+  nav_pump(now)
+  UI.S = math.max(0.4, math.min(gfx.w / W, gfx.h / H)); UI.empezar()
+  local dark, edge, gold = { 18, 17, 16 }, { 70, 68, 64 }, UI.C.primario
+  UI.sello(W / 2, 14)
+  UI.texto(W / 2, 36, (b.key == 0 and "RACK" or NAMES[b.key]) .. " PRESETS", 14, { alinear = "centro", color = UI.T.titulo, track = 2 })
 
-  UI.texto(LX + 2, 86, "PRESET NAME", 14, { track = 1 })
-  local act = not d.new
-  UI.rect(LX, 112, LW, 44, { 10, 10, 10 })
-  UI.rect(LX, 112, LW, 44, act and UI.C.borde or { 70, 68, 64 }, 1, false)
-  typed(LX + 12, 120, d.name, LW - 28, act)
+  -- buscador
+  local act = not b.new and not b.save
+  UI.rect(LX, 66, W - 48, 42, { 10, 10, 10 }); UI.rect(LX, 66, W - 48, 42, act and UI.C.borde or edge, 1, false)
+  if b.find == "" then UI.texto(LX + 18, 76, "Search all presets", 14, { color = UI.T.suave }) end
+  typed(LX + 12, 73, b.find, W - 48 - 70, act)
+  local clr = b.find ~= "" and UI.dentro(W - 24 - 44, 66, 44, 42)
+  if b.find ~= "" then UI.texto(W - 24 - 22, 75, "X", 14, { alinear = "centro", color = clr and UI.T.texto or UI.T.suave }) end
 
-  -- botones de carpeta (la subcarpeta se crea dentro de la elegida)
-  UI.texto(LX + 2, 182, "SAVE IN FOLDER", 14, { track = 1 })
-  local mk
-  if UI.boton(W - 24 - 160, 172, 160, 36, "+ NEW FOLDER", false) then mk = "" end
-  if d.folder ~= "" and UI.boton(W - 24 - 160 - 10 - 160, 172, 160, 36, "+ SUBFOLDER", false) then mk = d.folder end
+  local left, right, cur = nav_left(), nav_right(), nav_current()
+  local lm, rm = math.max(0, #left - NR), math.max(0, #right - NR)
+  if b.center then b.center = nil; for i, r in ipairs(right) do if r.it and r.it.id == cur then b.rs = i - 6 end end end
+  if UI.rueda ~= 0 then local d = UI.rueda < 0 and 2 or -2; if UI.mx < RX - 6 then b.ls = b.ls + d else b.rs = b.rs + d end end
+  b.ls = math.max(0, math.min(lm, b.ls)); b.rs = math.max(0, math.min(rm, b.rs))
 
-  -- lista
-  local rows = dlg_rows(d)
-  local maxsc = math.max(0, #rows - NR)
-  if UI.rueda ~= 0 then d.sc = d.sc + (UI.rueda < 0 and 1 or -1) end
-  d.sc = math.max(0, math.min(maxsc, d.sc))
-  UI.rect(LX, LY, LW, RH * NR, { 18, 17, 16 })
-  local pick, newrow
+  -- izquierda
+  UI.rect(LX, TY, LW, RH * NR, dark)
+  local pick, onnew
   for k = 1, NR do
-    local r = rows[k + d.sc]; if not r then break end
-    local y = LY + (k - 1) * RH; local x = LX + 14 + math.min(r.dep, 8) * 24
-    local over = UI.dentro(LX, y, LW - 14, RH)
+    local r = left[k + b.ls]; if not r then break end
+    local y = TY + (k - 1) * RH; local x = LX + 14 + math.min(r.dep, 6) * 18
+    local over = UI.dentro(LX, y, LW - 10, RH)
     if r.new then
-      newrow = over
-      UI.rect(x - 6, y + 1, LX + LW - 18 - x, RH - 2, { 10, 10, 10 })
-      UI.rect(x - 6, y + 1, LX + LW - 18 - x, RH - 2, UI.C.borde, 1, false)
-      if d.new.txt == "" then UI.texto(x + 6, y + 6, "Folder name, then Enter", 14, { color = UI.T.suave }) end
-      typed(x + 2, y + 3, d.new.txt, LX + LW - 40 - x, true)
+      onnew = over
+      UI.rect(x - 6, y + 1, LX + LW - 12 - x, RH - 2, { 10, 10, 10 }); UI.rect(x - 6, y + 1, LX + LW - 12 - x, RH - 2, UI.C.borde, 1, false)
+      if b.new.txt == "" then UI.texto(x + 8, y + 6, "Folder name", 14, { color = UI.T.suave }) end
+      typed(x + 2, y + 3, b.new.txt, LX + LW - 34 - x, true)
     else
-      local sel = r.rel == d.folder and not d.new
-      if sel then UI.rect(LX + 1, y + 1, LW - 2, RH - 2, UI.C.primario)
-      elseif over then UI.rect(LX + 1, y + 1, LW - 2, RH - 2, UI.C.boton_sobre) end
-      local c = sel and UI.T.texto_primario or (r.rel == "" and UI.T.suave or UI.T.texto)
-      if r.rel ~= "" then   -- icono de carpeta
-        local fc = sel and { 31, 30, 28 } or { 200, 150, 60 }
-        UI.rect(x, y + 10, 8, 3, fc); UI.rect(x, y + 12, 18, 12, fc)
-      end
-      UI.texto(x + (r.rel ~= "" and 28 or 0), y + 3, r.name, 18, { color = c, maxw = LX + LW - 50 - x })
-      if over and UI.clic then pick = r.rel end
+      local sel = r.id == b.sel and b.find == ""
+      if sel then UI.rect(LX + 1, y + 1, LW - 2, RH - 2, gold) elseif over then UI.rect(LX + 1, y + 1, LW - 2, RH - 2, UI.C.boton_sobre) end
+      if r.line and k > 1 then UI.rect(LX + 10, y, LW - 20, 1, UI.C.borde, 0.6) end
+      local ink = sel and UI.C.oscuro or gold
+      if r.star then star(x + 9, y + 17, 9, true, ink); x = x + 26
+      elseif r.dir then UI.rect(x, y + 10, 8, 3, ink); UI.rect(x, y + 12, 18, 12, ink); x = x + 26 end
+      UI.texto(x, r.dep == 0 and y + 3 or y + 6, r.name, r.dep == 0 and 18 or 14, { color = sel and UI.T.texto_primario or UI.T.texto, maxw = LX + LW - 16 - x })
+      if over and UI.clic then pick = r.id end
     end
   end
-  UI.rect(LX, LY, LW, RH * NR, { 70, 68, 64 }, 1, false)
-  if maxsc > 0 then
-    local th = RH * NR
-    UI.rect(LX + LW - 9, LY + 3 + (th - 6) * d.sc / #rows, 5, (th - 6) * NR / #rows, UI.C.barra)
-  end
+  UI.rect(LX, TY, LW, RH * NR, edge, 1, false); bar(LX + LW - 8, #left, b.ls)
 
-  -- donde va a quedar
-  local dest = (d.folder ~= "" and d.folder:gsub("/", " / ") .. " / " or "") .. (clean(d.name) ~= "" and clean(d.name) or "...")
-  UI.texto(LX + 2, 430, "Saves as:  " .. dest, 14, { color = UI.T.suave, maxw = LW - 4 })
-  local cancel = UI.boton(LX, 466, 180, 46, "CANCEL", false)
-  local save = UI.boton(W - 24 - 180, 466, 180, 46, "SAVE", true)
+  -- derecha
+  UI.rect(RX, TY, RW, RH * NR, dark)
+  local go
+  for k = 1, NR do
+    local r = right[k + b.rs]; if not r then break end
+    local y = TY + (k - 1) * RH
+    if r.head then
+      UI.texto(RX + 14, y + 11, r.head, 12, { color = UI.T.titulo, track = 1.5, maxw = RW - 40 }); UI.rect(RX + 12, y + RH - 2, RW - 32, 1, edge)
+    else
+      local it, over, on = r.it, UI.dentro(RX, y, RW - 10, RH), r.it.id == cur
+      if on then UI.rect(RX + 1, y + 1, RW - 2, RH - 2, gold) elseif over then UI.rect(RX + 1, y + 1, RW - 2, RH - 2, UI.C.boton_sobre) end
+      local hw = 0
+      if r.hint and r.hint ~= "" then hw = math.min(190, UI.ancho(r.hint, 12)) + 14
+        UI.texto(RX + RW - 56 - hw + 14, y + 9, r.hint, 12, { color = on and UI.T.texto_primario or UI.T.suave, maxw = 190 }) end
+      UI.texto(RX + 16, y + 3, it.name, 18, { color = on and UI.T.texto_primario or UI.T.texto, maxw = RW - 76 - hw })
+      local os, fv = UI.dentro(RX + RW - 52, y, 40, RH), FAVS[fav_key(it)]
+      star(RX + RW - 30, y + 17, os and 11 or 10, fv, on and UI.C.oscuro or (fv or os) and gold or UI.C.barra)
+      if over and UI.clic then if os then fav_toggle(it) else go = it end end
+    end
+  end
+  if #right == 0 then
+    local m = b.find ~= "" and "Nothing found" or b.sel == "*" and "Click the star of any preset to keep it here"
+      or b.sel:match("^G:") and "Garsel Audio presets will appear here" or "Empty folder"
+    UI.texto(RX + RW / 2, TY + 90, m, 14, { alinear = "centro", color = UI.T.suave })
+  end
+  UI.rect(RX, TY, RW, RH * NR, edge, 1, false); bar(RX + RW - 8, #right, b.rs)
+
+  -- pie
+  local fy = 596; local mk, cancel, save, enter, def, dir
+  mk = UI.boton(LX, fy, LW, 44, (nav_folder() ~= "" and b.find == "") and "+ SUBFOLDER" or "+ NEW FOLDER", false)
+  if b.save then
+    UI.rect(RX, fy, RW - 220, 44, { 10, 10, 10 }); UI.rect(RX, fy, RW - 220, 44, not b.new and UI.C.borde or edge, 1, false)
+    if b.save.name == "" then UI.texto(RX + 18, fy + 11, "Preset name", 14, { color = UI.T.suave }) end
+    typed(RX + 12, fy + 8, b.save.name, RW - 250, not b.new)
+    cancel = UI.boton(RX + RW - 212, fy, 100, 44, "CANCEL", false); save = UI.boton(RX + RW - 104, fy, 104, 44, "SAVE", true)
+  else
+    def = UI.boton(RX, fy, 116, 44, "DEFAULT", false); dir = UI.boton(RX + 124, fy, 140, 44, "SHOW FILES", false)
+    enter = UI.boton(RX + RW - 184, fy, 184, 44, "SAVE PRESET", true)
+  end
+  local foot = b.msg or (b.save and "Saves in:  USER" .. (nav_folder() ~= "" and " / " .. pretty(nav_folder()) or ""))
+  if foot then UI.texto(RX + 2, fy - 26, foot, 12, { color = UI.T.titulo, maxw = RW }) end
   local ch = UI.terminar()
 
-  -- raton: pinchar fuera del hueco confirma la carpeta que se estaba escribiendo
-  if d.new and UI.clic and not newrow and not cancel then
-    if not dlg_create(d) then return nil end
-    if pick == nil and mk ~= "" and mk ~= nil then mk = d.folder end
+  if b.new and UI.clic and not onnew and not cancel then nav_create(); if mk then mk = nil end end   -- pinchar fuera confirma la carpeta
+  if clr and UI.clic then b.find = "" end
+  if pick then b.msg = nil; nav_select(pick) end
+  if go then
+    if b.save and go.kind == "U" then b.save.name = go.name   -- guardando: pinchar uno tuyo coge su nombre (para sustituirlo)
+      nav_select("U:" .. go.grp); nav_show(b.sel)
+    else nav_load(go) end
   end
-  if pick ~= nil then d.folder = pick end
-  if mk ~= nil then dlg_new(d, mk); return nil end
+  if def and b.fact[1] then nav_load(b.fact[1]) end
+  if dir then open_folder(b.key) end
+  if enter then b.msg = nil; nav_save_mode() end
+  if mk then local p = nav_folder(); if not b.sel:match("^U:") then nav_select("U:") end; b.new = { parent = p, txt = "" }; nav_show("new"); return end
+  if cancel then b.save = nil; b.new = nil end
 
-  local function close() reaper.SetExtState("GarselStrip", "savedlg_zoom", string.format("%.3f", UI.S / math.max(1, gfx.ext_retina or 1)), true); gfx.quit(); DLG = nil end
-  if ch == 27 and d.new then d.new = nil; return nil end
-  if ch == -1 or ch == 27 or cancel then close(); return false end
-  if ch == 13 and d.new then dlg_create(d); return nil end
-  if ch == 13 or save then
-    if clean(d.name) == "" then return nil end
-    local k, f, n = d.key, d.folder, d.name
-    close(); return write_preset(k, f, n)
+  if ch == -1 then nav_close(); return end
+  if ch == 27 then
+    if b.new then b.new = nil elseif b.save then b.save = nil elseif b.find ~= "" then b.find = "" else nav_close() end
+    return
   end
-  if ch == 30064 or ch == 1685026670 then   -- flechas arriba / abajo: cambian de carpeta
-    if not d.new then
-      for i, r in ipairs(rows) do if r.rel == d.folder then
-        local q = rows[i + (ch == 30064 and -1 or 1)]; if q then d.folder = q.rel end; break end end
-      dlg_show(d)
-    end
-    return nil
+  if ch == 13 and b.new then nav_create(); return end
+  if (ch == 13 or save) and b.save then
+    if clean(b.save.name) ~= "" and not b.sv then b.sv = { folder = nav_folder(), name = b.save.name }; b.msg = nil; nav_send(3) end
+    return
+  end
+  if (ch == 30064 or ch == 1685026670) and act then   -- flechas arriba / abajo: carga el anterior o el siguiente de la lista
+    local dn, at = ch ~= 30064, nil
+    local want = b.q and b.q.it and b.q.it.id or cur
+    for i, r in ipairs(right) do if r.it and r.it.id == want then at = i end end
+    local i = at and at + (dn and 1 or -1) or (dn and 1 or #right)
+    while right[i] and not right[i].it do i = i + (dn and 1 or -1) end
+    if right[i] then nav_load(right[i].it); if i - 1 < b.rs then b.rs = math.max(0, i - 2) elseif i > b.rs + NR then b.rs = i - NR end end
+    return
   end
   if ch >= 0x75000000 and ch < 0x76000000 then ch = ch - 0x75000000 end   -- letras Unicode ("u" + codigo)
-  if ch == 8 then
-    if d.new then d.new.txt = del_last(d.new.txt) else d.name = del_last(d.name) end
-  elseif ch >= 32 and ch ~= 127 and ch < 0x10000 and not (ch >= 26161 and ch <= 26169) then   -- 26161-26169: F1-F9
-    local ok, c = pcall(utf8.char, ch)
-    if ok then
-      if d.new then if #d.new.txt < 60 then d.new.txt = d.new.txt .. c end
-      elseif #d.name < 60 then d.name = d.name .. c end
-    end
+  if ch ~= 0 then b.msg = nil end
+  local box, fld = b.new or b.save or b, (b.new and "txt") or (b.save and "name") or "find"
+  if ch == 8 then box[fld] = del_last(box[fld]); b.rs = 0
+  elseif ch >= 32 and ch ~= 127 and ch < 0x10000 and ch ~= 30064 and not (ch >= 26161 and ch <= 26169) then   -- 26161-26169: F1-F9
+    local ok, c = pcall(utf8.char, ch); if ok and #box[fld] < 60 then box[fld] = box[fld] .. c; if fld == "find" then b.rs = 0 end end
   end
-  return nil
 end
 
-local function load(key, item)
-  local path = ITEMS[key] and ITEMS[key][item]; if not path then return false end
-  local f = io.open(path, "r"); if not f then return false end
-  local txt = f:read("*a"); f:close()
-  local fk = tonumber(txt:match("key=(%d+)")); if fk ~= key then return false end
-  local i = 0; for x in (txt:match("v=([^\n]*)") or ""):gmatch("[^,]+") do reaper.gmem_write(PB + 100 + i, tonumber(x) or 0); i = i + 1 end
-  put_str(PB + 600, name_of(path)); return true
-end
-
-local function open_folder(key)
-  local p = ROOT .. (key and NAMES[key] and ("/" .. NAMES[key]) or ""); mkdirs(p)
-  if reaper.CF_ShellExecute then reaper.CF_ShellExecute(p)
-  elseif SEP == "\\" then os.execute('explorer "' .. p:gsub("/", "\\") .. '"') else os.execute('open "' .. p .. '"') end
+-- ventana de REAPER de siempre, si falta la piel (Garsel_UI) o el plugin es anterior a la V3.19
+local function dlg_open(key)
+  local ok, ans = reaper.GetUserInputs("Garsel Strip - Save " .. (key == 0 and "rack" or NAMES[key]) .. " preset", 2,
+    "Folder (e.g. DRUMS/Kick),Preset name,extrawidth=300", reaper.GetExtState("GarselStrip", "lastfolder_" .. key) .. ",")
+  if not ok then return false end
+  local folder, name = ans:match("^(.-),(.*)$")
+  return (write_preset(key, folder, name, PB + 100, math.floor(reaper.gmem_read(PB + 99))))
 end
 
 -- V3.14: VIEW 100 / 125 / 150 % del plugin. El plugin pide cuanto debe crecer (o encoger) su zona de dibujo
@@ -432,6 +649,7 @@ local function view_resize()
 end
 
 refresh()
+reaper.gmem_write(BR + 1, 0); reaper.gmem_write(BR + 2, 0); reaper.gmem_write(BR + 10, 0)
 reaper.gmem_write(PB + 10, 0)   -- al arrancar, ninguna peticion pendiente (si quedo una respuesta vieja, bloqueaba los Save)
 local beat, tscan, tdone = 0, 0, nil
 local function loop()
@@ -440,27 +658,25 @@ local function loop()
   reaper.SetExtState("GarselStrip", "pm_alive", tostring(t), false)
   pcall(upd_tick, reaper.time_precise())
   if reaper.gmem_read(PB + 20) == 1 then local okv, rv = pcall(view_resize); reaper.gmem_write(PB + 20, okv and rv or -3) end
+  if UI then   -- navegador de presets
+    reaper.gmem_write(BR, 2)
+    if reaper.gmem_read(BR + 1) == 1 then reaper.gmem_write(BR + 1, 0); nav_open() end
+    if BW then nav_step() end
+  end
   local cmd = reaper.gmem_read(PB + 10)
   if cmd > 0 then
     local key = math.floor(reaper.gmem_read(PB + 12)); local item = math.floor(reaper.gmem_read(PB + 13))
-    if cmd == 1 then
-      if not DLG then
-        local r = dlg_open(key)
-        if r ~= nil then reaper.gmem_write(PB + 10, r and -3 or -4) end
-      else
-        local r = dlg_step()
-        if r ~= nil then reaper.gmem_write(PB + 10, r and -3 or -4) end
-      end
+    if cmd == 1 then reaper.gmem_write(PB + 10, dlg_open(key) and -3 or -4)
     elseif cmd == 2 then reaper.gmem_write(PB + 10, load(key, item) and -2 or -4)
     elseif cmd == 3 then open_folder(key); reaper.gmem_write(PB + 10, -4)
     else reaper.gmem_write(PB + 10, 0) end
   elseif cmd < 0 and t - (tdone or t) > 2 then reaper.gmem_write(PB + 10, 0)   -- respuesta que nadie recogio (plugin cerrado o reiniciado)
   end
   if cmd < 0 then tdone = tdone or t else tdone = nil end
-  if t - tscan > 3 then tscan = t; refresh() end   -- recoge presets copiados a mano o llegados por ReaPack
+  if t - tscan > 3 then tscan = t; refresh(); if BW and not BW.new then nav_scan() end end   -- recoge presets copiados a mano o llegados por ReaPack
   reaper.defer(loop)
 end
-reaper.atexit(function() reaper.gmem_write(PB + 1, -1); reaper.SetExtState("GarselStrip", "pm_alive", "0", false) end)
+reaper.atexit(function() reaper.gmem_write(PB + 1, -1); reaper.gmem_write(BR, 0); reaper.SetExtState("GarselStrip", "pm_alive", "0", false) end)
 loop()
 -- Required Notice: Copyright (c) 2026 Garsel Audio (https://github.com/GarciaEtxeberria/garsel-strip)
 -- Licencia: PolyForm Noncommercial 1.0.0 (prohibido venderlo). Ver LICENSE en el repositorio.

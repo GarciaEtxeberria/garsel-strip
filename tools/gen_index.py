@@ -22,7 +22,9 @@ for r, _, fs in os.walk(PK):
 files.sort()
 src = [f'        <source file="GarselStrip.jsfx">{base}GarselStrip.jsfx</source>']
 # las rutas pueden llevar espacios o acentos (ediciones de presets): URL codificada y atributo escapado
-src += [f'        <source file="{escape(p, {chr(34): "&quot;"})}">{base}{urllib.parse.quote(p)}</source>' for p in files]
+# garsel/<MODULO>/...gsp (familia GARSEL del navegador) se instala en Data/GarselStrip/garsel: dentro de Effects saldrian como efectos
+src += [(f'        <source type="data" file="GarselStrip/{escape(p, {chr(34): "&quot;"})}">' if p.startswith("garsel/") else f'        <source file="{escape(p, {chr(34): "&quot;"})}">')
+        + f'{base}{urllib.parse.quote(p)}</source>' for p in files]
 NL = "\n"
 
 TD = os.path.join(ROOT, "Garsel Tools")

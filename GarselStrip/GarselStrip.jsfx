@@ -4476,11 +4476,29 @@ function nm_move(a,c) local(j) ( a!=c ? ( strcpy(920,PNM+a);
   strcpy(PNM+c,920); ); );
 function gm_str(dst,base) local(k,n) ( n=gmem[base]; strcpy(dst,""); k=0; loop(n, sprintf(921,"%c",gmem[base+1+k]); strcat(dst,921); k+=1;); );
 function pm_alive() ( time_precise()-hbt<2; );
-function pm_req(cmd,key,slot,item) local(k,b) ( pm_alive() && gmem[PB+10]==0 ? (
+// valores del modulo (key>0) o de toda la caja (key=0) a gmem; aplicar los que ha leido el script; poner nombre
+function pm_vals(key,slot,vb,nb) local(k,b) ( k=0;
+  key>0 ? ( b=sbase(slot); loop(26, gmem[vb+k]=slider(b+5+k); k+=1;); gmem[nb]=26; )
+        : ( loop(NS*PS, gmem[vb+k]=slider(1+k); k+=1;); gmem[nb]=NS*PS; ); );
+function pm_apply(key,slot,vb,nb) local(k,b) ( k=0;
+  key>0 ? ( key==(slider(sbase(slot))|0) ? ( b=sbase(slot); loop(26, slider(b+5+k)=gmem[vb+k]; k+=1;);
+              slider(b+3)=0; slider(b+4)=199; gm_str(PNM+slot,nb); k=0; loop(PS, aut(b+k); k+=1;); ); )
+        : ( loop(NS*PS, !lk_get(floor(k/PS)) ? slider(1+k)=gmem[vb+k]; k+=1;); k=0; loop(NS, S_inval(k); k+=1;);
+            slider(RPS)=199; gm_str(910,nb); k=0; loop(NS*PS, aut(1+k); k+=1;); aut(RPS); ); );
+function pm_named(key,slot,nb) ( key>0 ? ( slider(sbase(slot)+4)=199; aut(sbase(slot)+4); gm_str(PNM+slot,nb); )
+                                       : ( slider(RPS)=199; aut(RPS); gm_str(910,nb); ); );
+// V3.19: navegador de presets: una ventana del script (GarselStrip_Presets.lua 2.0). Se le pasa el menu de fabrica y el preset puesto
+BR=220000;
+function br_ok() ( pm_alive() && gmem[BR]>=2; );
+function br_put(base) local(k,n) ( n=min(strlen(#brt),8000); k=0; loop(n, gmem[base+1+k]=str_getchar(#brt,k)&255; k+=1;); gmem[base]=n; );
+function br_open(key,slot,save) ( strcpy(#brt, key>0 ? 400+key : 450); br_put(BR+100); strcpy(#brt, key>0 ? PNM+slot : 910); br_put(BR+9000);
+  gmem[BR+2]=myid; gmem[BR+3]=key; gmem[BR+4]=slot; gmem[BR+5]= key>0 ? slider(sbase(slot)+4)|0 : slider(RPS)|0;
+  gmem[BR+6]=save; gmem[BR+10]=0; gmem[BR+1]=1; );
+function pm_req(cmd,key,slot,item) ( pm_alive() && gmem[PB+10]==0 ? (
   gmem[PB+11]=myid; gmem[PB+12]=key; gmem[PB+13]=item; rqslot=slot;
-  cmd==1 ? ( key>0 ? ( b=sbase(slot); k=0; loop(26, gmem[PB+100+k]=slider(b+5+k); k+=1;); gmem[PB+99]=26; )
-                   : ( k=0; loop(NS*PS, gmem[PB+100+k]=slider(1+k); k+=1;); gmem[PB+99]=NS*PS; ); );
+  cmd==1 ? pm_vals(key,slot,PB+100,PB+99);
   gmem[PB+10]=cmd; ); );
+function pm_save(key,slot) ( br_ok() ? br_open(key,slot,1) : pm_req(1,key,slot,0); );
 function mod_move(a,c) local(k,j) ( a!=c ? (
   k=0; loop(PS, MVT[k]=slider(sbase(a)+k); k+=1;);
   a<c ? ( j=a; loop(c-a, k=0; loop(PS, slider(sbase(j)+k)=slider(sbase(j+1)+k); k+=1;); j+=1;); )
@@ -4612,16 +4630,20 @@ CM_on ? ( mouse_wheel!=0 ? ( CM_sc=max(0,min(CM_max,CM_sc-(mouse_wheel>0?2:-2)))
 PHELP ? mouse_wheel=0;   // con la ayuda de presets abierta, la rueda no mueve mandos de detras
 hbv=gmem[PB+1]; hbv!=hbl ? ( hbl=hbv; hbt=time_precise(); );
 gmem[PB+11]==myid && gmem[PB+10]<0 ? (
-  gmem[PB+10]==-2 ? (   // preset leido: aplicar
-    gmem[PB+12]>0 ? ( gmem[PB+12]==(slider(sbase(rqslot))|0) ? ( zb=sbase(rqslot); zk=0; loop(26, slider(zb+5+zk)=gmem[PB+100+zk]; zk+=1;);
-                        slider(zb+3)=0; slider(zb+4)=199; gm_str(PNM+rqslot,PB+600); zk=0; loop(PS, aut(zb+zk); zk+=1;); ); )
-                  : ( zk=0; loop(NS*PS, !lk_get(floor(zk/PS)) ? slider(1+zk)=gmem[PB+100+zk]; zk+=1;); zk=0; loop(NS, S_inval(zk); zk+=1;);
-                      slider(RPS)=199; gm_str(910,PB+600); zk=0; loop(NS*PS, aut(1+zk); zk+=1;); aut(RPS); );
-  ) : gmem[PB+10]==-3 ? (   // guardado: el preset pasa a llamarse asi
-    gmem[PB+12]>0 ? ( slider(sbase(rqslot)+4)=199; aut(sbase(rqslot)+4); gm_str(PNM+rqslot,PB+600); )
-                  : ( slider(RPS)=199; aut(RPS); gm_str(910,PB+600); );
-  );
+  gmem[PB+10]==-2 ? pm_apply(gmem[PB+12],rqslot,PB+100,PB+600)      // preset leido: aplicar
+  : gmem[PB+10]==-3 ? pm_named(gmem[PB+12],rqslot,PB+600);          // guardado: el preset pasa a llamarse asi
   gmem[PB+10]=0; gfx_dirty=1; );
+// V3.19: ordenes del navegador de presets (ventana del script)
+gmem[BR+2]==myid ? (
+  gmem[BR+5]= gmem[BR+3]>0 ? slider(sbase(gmem[BR+4])+4)|0 : slider(RPS)|0;
+  brc=gmem[BR+10]; brc>0 ? ( brk=gmem[BR+12]; brs=gmem[BR+13];
+    (brk==0 || brk==(slider(sbase(brs))|0)) ? (
+      brc==1 ? ( brk==0 ? rack_load(gmem[BR+11]) : gmem[BR+11]==1 ? mod_default(brs,brk) : mod_preset(brs,gmem[BR+11]-1); )
+      : brc==2 ? pm_apply(brk,brs,BR+10000,BR+10600)
+      : brc==3 ? pm_vals(brk,brs,BR+10000,BR+9999)
+      : brc==4 ? pm_named(brk,brs,BR+10600);
+      brc<=2 ? ustouch=1; gmem[BR+10]=-1; gfx_dirty=1;
+    ) : gmem[BR+10]=-2; ); );
 nsl=min(NS,max(3,NUSED+1)); IW=innerw(nsl); WD=boxw(nsl);
 // tamano segun la altura de la ventana; si no cabe a lo ancho, barra de desplazamiento abajo
 SBH=18; CUT=48; sc=gfx_h/(BH-CUT); sbov=WD*sc-gfx_w;   // CUT: chapa lisa que se quita arriba (barra mas pegada)
@@ -4982,14 +5004,14 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.18",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.18"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.19",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.19"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
 // (y si ya esta listo, sigue con el guardado que se pidio). Aqui el raton; el dibujo va al final, encima de todo.
 PHELP ? (
   (mouse_cap&1) ? ( !drag ? phclk=1; drag=1; ) : phclk ? (
-    phclk=0; PHELP=0; pm_alive() ? pm_req(1,phk,phs,0); gfx_dirty=1; );
+    phclk=0; PHELP=0; pm_alive() ? pm_save(phk,phs); gfx_dirty=1; );
 );
 // menu de presets abierto: se lleva el raton (clic fuera: se cierra)
 CM_on ? ( (mouse_cap&1) ? ( !drag ? ( drag=1; cm_hit(); ); ); );
@@ -5080,10 +5102,10 @@ sbov>0 ? (
     ) : (
       gfx_x=mouse_x; gfx_y=mouse_y;
       // presets de caja
-      inr(LCX+30,TBY+11,316,30) ? (
+      inr(LCX+30,TBY+11,316,30) ? ( br_ok() ? br_open(0,0,0) : (
         strcpy(#mn,450);
         pm_alive() && gmem[MNU]>0 ? ( gm_str(#tmp,MNU); strcat(#mn,"|"); strcat(#mn,#tmp); );
-        strcpy(#cmsrc,#mn); cm_open(1,0,0,LCX+16,TBY+46,344); gfx_dirty=1;
+        strcpy(#cmsrc,#mn); cm_open(1,0,0,LCX+16,TBY+46,344); gfx_dirty=1; );
       ) : inr(LCX,TBY+11,30,30) ? ( rack_step(-1); gfx_dirty=1;
       ) : inr(LCX+346,TBY+11,30,30) ? ( rack_step(1); gfx_dirty=1;
       ) : inr(RX+12,TBY+11,40,30) ? ( do_undo(); ustouch=0;
@@ -5092,7 +5114,7 @@ sbov>0 ? (
         ggsel=gfx_showmenu(gmem[CLIP]==31415 ? "Copiar caja|Pegar caja||#Sirve para pasar la caja a otra pista" : "Copiar caja|#Pegar caja||#Sirve para pasar la caja a otra pista");
         ggsel==1 ? clip_copy() : ggsel==2 ? clip_paste();
       ) : inr(RX+196,TBY+11,72,30) ? (
-        pm_alive() ? ( ggsel=gfx_showmenu("Save rack as...|Open presets folder"); ggsel==1 ? pm_req(1,0,0,0) : ggsel==2 ? pm_req(3,0,0,0); )
+        br_ok() ? br_open(0,0,1) : pm_alive() ? ( ggsel=gfx_showmenu("Save rack as...|Open presets folder"); ggsel==1 ? pm_req(1,0,0,0) : ggsel==2 ? pm_req(3,0,0,0); )
                    : ( PHELP=1; phk=0; phs=0; gfx_dirty=1; );
       ) : inr(cpx-2,cpy-2,cpw+4,cph+4) ? (
         #mn= cpu_nc<=0 ? "!CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos" : "CORE: % de un nucleo (100 % = cortes)|>CPU como REAPER: procesadores logicos";
@@ -5116,12 +5138,12 @@ sbov>0 ? (
         ggi=0; loop(nsl,
           ggsx=slotx(ggi); ggb=sbase(ggi); ggt=slider(ggb)|0;
           ggt>0 ? (
-            inr(ggsx+10,TOP-62+11,198,34) ? (
+            inr(ggsx+10,TOP-62+11,198,34) ? ( br_ok() ? br_open(ggt,ggi,0) : (
               strcpy(#mn,400+ggt);   // menu con submenus por familia (generado)
               pm_alive() && gmem[MNU+ggt*6000]>0 ? ( gm_str(#tmp,MNU+ggt*6000); strcat(#mn,"|"); strcat(#mn,#tmp); );
-              strcpy(#cmsrc,#mn); cm_open(2,ggi,ggt,ggsx+8,TOP-18,284); gfx_dirty=1;
+              strcpy(#cmsrc,#mn); cm_open(2,ggi,ggt,ggsx+8,TOP-18,284); gfx_dirty=1; );
             ) : inr(ggsx+218,TOP-62+13,30,30) ? (
-              pm_alive() ? ( ggsel=gfx_showmenu("Save preset as...|Open presets folder"); ggsel==1 ? pm_req(1,ggt,ggi,0) : ggsel==2 ? pm_req(3,ggt,ggi,0); )
+              br_ok() ? br_open(ggt,ggi,1) : pm_alive() ? ( ggsel=gfx_showmenu("Save preset as...|Open presets folder"); ggsel==1 ? pm_req(1,ggt,ggi,0) : ggsel==2 ? pm_req(3,ggt,ggi,0); )
                          : ( PHELP=1; phk=ggt; phs=ggi; gfx_dirty=1; );
             ) : inr(ggsx+256,TOP-62+13,30,30) ? (
               mod_remove(ggi); gfx_dirty=1;
