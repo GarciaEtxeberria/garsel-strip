@@ -49,7 +49,7 @@ Herramientas para REAPER en **un solo paquete** (categoría **Garsel Tools** en 
 
 ### Publicar presets en GARSEL (para el autor)
 
-1. Copia los `.gsp` a `GarselStrip/garsel/<MÓDULO>/<grupo>/` en este repo (el rack es `RACK`).
+1. Copia los `.gsp` a `GarselStrip/garsel/<MÓDULO>/` en este repo (el rack es `RACK`), sin carpetas: en el navegador salen todos en una lista por nombre.
 2. Commit + push, `python3 tools/gen_index.py <hash> <versión nueva> "<changelog>" <versión Presets.lua> "<changelog Presets.lua>"`, commit + push del `index.xml`. La versión del plugin tiene que subir para que *Synchronize* traiga los archivos.
 
 ## Contenido

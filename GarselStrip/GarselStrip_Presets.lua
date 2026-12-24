@@ -227,7 +227,9 @@ end
 local function nav_scan()
   local b = BW; local nm = NAMES[b.key]
   b.user, b.udirs = scan("U", ROOT .. "/" .. nm)
-  b.gars, b.gdirs = scan("G", EDROOT .. "/" .. nm)
+  b.gars = scan("G", EDROOT .. "/" .. nm)   -- GARSEL: todos juntos en una lista por nombre, sin carpetas
+  for _, it in ipairs(b.gars) do it.grp = "" end
+  table.sort(b.gars, function(x, y) return x.name:lower() < y.name:lower() end)
   b.byid = {}
   for _, l in ipairs({ b.fact, b.gars, b.user }) do for _, it in ipairs(l) do b.byid[it.id] = it end end
 end
@@ -242,18 +244,18 @@ local function nav_left()
   for _, it in ipairs(b.fact) do if it.fam ~= "" and not has[it.fam] then has[it.fam] = true; extra[#extra+1] = it.fam end end
   for _, f in ipairs(ORDER) do if has[f] then rows[#rows+1] = { id = "F:" .. f, name = f, dep = 0 }; has[f] = nil end end
   for _, f in ipairs(extra) do if has[f] then rows[#rows+1] = { id = "F:" .. f, name = f, dep = 0 } end end
-  local function tree(kind, dirs, dep0)
+  local function tree(dirs)   -- carpetas del usuario
     for _, r in ipairs(dirs) do
       local _, n = r:gsub("/", "")
-      rows[#rows+1] = { id = kind .. ":" .. r, name = r:match("([^/]+)$"), dep = dep0 + n, dir = true }
-      if kind == "U" and b.new and b.new.parent == r then rows[#rows+1] = { new = true, dep = dep0 + n + 1 } end
+      rows[#rows+1] = { id = "U:" .. r, name = r:match("([^/]+)$"), dep = 1 + n, dir = true }
+      if b.new and b.new.parent == r then rows[#rows+1] = { new = true, dep = n + 2 } end
     end
   end
-  rows[#rows+1] = { id = "G:", name = "GARSEL", dep = 0, line = true }; tree("G", b.gdirs, 1)
+  rows[#rows+1] = { id = "G:", name = "GARSEL", dep = 0, line = true };
   rows[#rows+1] = { id = "U:", name = "USER", dep = 0, line = true }
   rows[#rows+1] = { id = "*", name = "Favorites", dep = 1, star = true }
   if b.new and b.new.parent == "" then rows[#rows+1] = { new = true, dep = 1 } end
-  tree("U", b.udirs, 1)
+  tree(b.udirs)
   return rows
 end
 
