@@ -1,6 +1,6 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 2.0
+-- @version 2.2
 -- @changelog Navegador de presets en una sola ventana: familias (DRUMS, BASS, GUITARS, VOCALS), GARSEL y USER con favoritos y carpetas; se queda abierto al elegir, buscador, flechas y guardar desde ahi. Los presets pasan a Data/GarselStrip para que no salgan en la lista de efectos (se mueven solos)
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
@@ -8,7 +8,7 @@
 --   GARSEL es de solo lectura: Save siempre guarda en presets/. Favoritos: <REAPER>/Data/GarselStrip/favorites.txt
 
 local PB, MNU, BR = 70000, 80000, 220000
-local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER",[19]="NEVAPI"}
+local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER",[19]="NEVAPI",[20]="IMAGER"}
 local DATA = reaper.GetResourcePath() .. "/Data/GarselStrip"
 local ROOT = DATA .. "/presets"
 local OLDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/presets"   -- hasta la 1.8: REAPER los ensenaba como efectos JS
@@ -124,10 +124,10 @@ do
 end
 
 -- guarda los n valores que hay en vb; devuelve si se pudo y la ruta dentro de presets/<MODULO>/
-local function write_preset(key, folder, name, vb, n)
+local function write_preset(key, folder, name, vb, n, root)
   local segs = {}; for s0 in (folder or ""):gmatch("[^/\\]+") do local s = clean(s0); if s ~= "" then segs[#segs+1] = s end end
   name = clean(name); if name == "" then return false end
-  local dir = ROOT .. "/" .. NAMES[key] .. (#segs > 0 and "/" .. table.concat(segs, "/") or "")
+  local dir = (root or ROOT) .. "/" .. NAMES[key] .. (#segs > 0 and "/" .. table.concat(segs, "/") or "")
   mkdirs(dir)
   local path = dir .. "/" .. name .. ".gsp"
   if reaper.file_exists(path) and reaper.ShowMessageBox('"' .. name .. '" already exists. Replace it?', "Garsel Strip", 4) ~= 6 then return false end
@@ -135,7 +135,7 @@ local function write_preset(key, folder, name, vb, n)
   f:write("GarselStrip preset 1\nkey=" .. key .. "\n")
   local v = {}; for i = 0, n - 1 do v[#v+1] = string.format("%.6f", reaper.gmem_read(vb + i)) end
   f:write("v=" .. table.concat(v, ",") .. "\n"); f:close()
-  reaper.SetExtState("GarselStrip", "lastfolder_" .. key, table.concat(segs, "/"), true)
+  if not root then reaper.SetExtState("GarselStrip", "lastfolder_" .. key, table.concat(segs, "/"), true) end
   put_str(PB + 600, name); refresh(); return true, (#segs > 0 and table.concat(segs, "/") .. "/" or "") .. name .. ".gsp"
 end
 
@@ -158,7 +158,7 @@ end
 -- Izquierda: familias de fabrica (DRUMS, BASS, GUITARS, VOCALS...), GARSEL (presets de Garsel Audio, solo lectura) y USER
 -- (favoritos y carpetas del usuario). Derecha: los presets; al pinchar uno se carga y la ventana sigue abierta.
 -- Buzon con el plugin (gmem, desde BR): 0 version viva; 1 peticion de abrir; 2 id de la instancia; 3 modulo; 4 ranura;
--- 5 preset puesto; 6 abrir guardando; 10 orden (1 fabrica, 2 usuario, 3 pedir valores, 4 poner nombre; responde -1 bien, -2 no);
+-- 5 preset puesto; 6 abrir guardando; 8 tamano del plugin (1 = VIEW 100 %); 10 orden (1 fabrica, 2 usuario, 3 pedir valores, 4 poner nombre; responde -1 bien, -2 no);
 -- 11 indice; 12 modulo; 13 ranura; 100 menu de fabrica; 9000 nombre; 9999 numero de valores; 10000 valores; 10600 nombre
 local BW
 local W, H = 820, 662
@@ -305,9 +305,16 @@ local function nav_current()
   local it = BW.fact[BW.key == 0 and c or c + 1]; return it and it.id
 end
 
+-- modo dueno: si existe Data/GarselStrip/owner.txt (solo en el PC de Garsel Audio) tambien se puede guardar en GARSEL
+local function nav_owner() return reaper.file_exists(DATA .. "/owner.txt") end
+local function nav_garsel() return BW.owner and BW.sel == "G:" end
+
 local function nav_save_mode()
-  BW.save = { name = "" }; BW.new = nil
-  if not BW.sel:match("^U:") then
+  -- sale escrito el nombre del preset puesto; al escribir se sustituye entero
+  local it = BW.byid[nav_current() or ""]
+  local nm = it and not (it.kind == "F" and it.idx == 1) and it.name or ""
+  BW.save = { name = nm, fresh = nm ~= "" }; BW.new = nil; BW.owner = nav_owner()
+  if not BW.sel:match("^U:") and not nav_garsel() then
     local last = reaper.GetExtState("GarselStrip", "lastfolder_" .. BW.key); local id = "U:"
     for _, d in ipairs(BW.udirs) do if d == last then id = "U:" .. d end end
     nav_select(id); nav_show(id)
@@ -316,8 +323,30 @@ end
 local function nav_folder() return BW.sel:match("^U:(.*)$") or "" end
 
 local function nav_close()
-  reaper.SetExtState("GarselStrip", "browser_zoom", string.format("%.2f", UI.S / math.max(1, gfx.ext_retina or 1)), true)
   gfx.quit(); BW = nil; reaper.gmem_write(BR + 2, 0)
+end
+
+-- tamano de la ventana: el mismo que el plugin (VIEW 100 / 125 / 150 % o estirado a mano), sin salirse de la pantalla
+local function nav_zoom(px, py)
+  local z = reaper.gmem_read(BR + 8); if not (z > 0) then z = 1 end
+  local l, t, r, b = reaper.my_getViewport(0, 0, 0, 0, px, py, px + 1, py + 1, true)
+  local vt, vb = math.min(t, b), math.max(t, b)
+  if r - l > 200 and vb - vt > 200 then z = math.min(z, (r - l - 40) / W, (vb - vt - 90) / H) else l = nil end
+  return math.max(0.7, math.min(2.5, z)), l, vt, r, vb
+end
+-- si el plugin cambia de tamano con la ventana abierta, cambia tambien (cuando deja de moverse)
+local function nav_follow(now)
+  local b, v = BW, reaper.gmem_read(BR + 8)
+  if not (v > 0) or math.abs(v - b.view) < 0.01 then b.vt = nil; return end
+  if b.vlast ~= v then b.vlast = v; b.vt = now; return end
+  if not b.vt or now - b.vt < 0.15 then return end
+  b.view = v; b.vt = nil
+  local _, x, y = gfx.dock(-1, 0, 0, 0, 0)
+  local z, l, vt, r, vb = nav_zoom(math.floor(x + 20), math.floor(y + 20))
+  local w, h = math.floor(W * z), math.floor(H * z)
+  if l and (x + w > r or y + h > vb - 30) then
+    gfx.init("", w, h, 0, math.floor(math.max(l + 10, math.min(r - w - 20, x))), math.floor(math.max(vt + 35, math.min(vb - h - 50, y))))
+  else gfx.init("", w, h) end
 end
 
 local function nav_open()
@@ -341,14 +370,11 @@ local function nav_open()
   local rows = nav_left()
   nav_select(cur and (cur.kind == "F" and cur.fam ~= "" and "F:" .. cur.fam or cur.kind ~= "F" and cur.kind .. ":" .. cur.grp) or rows[1].id)
   local mx, my = reaper.GetMousePosition()
-  local z = tonumber(reaper.GetExtState("GarselStrip", "browser_zoom") or "") or 1.25
-  local l, t, r, b = reaper.my_getViewport(0, 0, 0, 0, mx, my, mx + 1, my + 1, true)
-  local vt, vb = math.min(t, b), math.max(t, b)
-  if r - l > 200 and vb - vt > 200 then z = math.min(z, (r - l - 40) / W, (vb - vt - 90) / H) else l = nil end
-  z = math.max(0.7, z)
+  local z, l, vt, r, vb = nav_zoom(mx, my)
   local w, h = math.floor(W * z), math.floor(H * z)
   local x, y = mx + 30, my + 40
   if l then x = math.max(l + 10, math.min(r - w - 20, x)); y = math.max(vt + 35, math.min(vb - h - 50, y)) end
+  BW.view = reaper.gmem_read(BR + 8)
   UI.tema("oscuro"); UI.abrir("Garsel Strip - Presets", w, h, math.floor(x), math.floor(y))
   if save then nav_save_mode() end
   nav_show(BW.sel); BW.center = true
@@ -363,10 +389,10 @@ local function nav_pump(now)
     if r == -2 then b.msg = "That module is no longer there"; b.q = nil
     elseif b.sv then
       local s = b.sv; b.sv = nil
-      local ok, rel = write_preset(b.key, s.folder, s.name, BR + 10000, math.floor(reaper.gmem_read(BR + 9999)))
+      local ok, rel = write_preset(b.key, s.folder, s.name, BR + 10000, math.floor(reaper.gmem_read(BR + 9999)), s.garsel and EDROOT)
       if ok then
-        b.save = nil; nav_scan(); b.uid = "U:" .. rel; b.msg = "Saved"
-        nav_select("U:" .. (rel:match("^(.*)/[^/]+$") or "")); nav_show(b.sel); b.center = true
+        b.save = nil; nav_scan(); b.uid = (s.garsel and "G:" or "U:") .. rel; b.msg = "Saved"
+        nav_select(s.garsel and "G:" or "U:" .. (rel:match("^(.*)/[^/]+$") or "")); nav_show(b.sel); b.center = true
         nav_send(4, nil, clean(s.name))
       end
     end
@@ -374,7 +400,7 @@ local function nav_pump(now)
   end
   if r > 0 then
     if b.sent and now - b.sent > 1.5 then
-      reaper.gmem_write(BR + 10, 0); b.sent = nil; b.sv = nil; b.msg = "Open the Garsel Strip window and try again"
+      reaper.gmem_write(BR + 10, 0); b.sent = nil; b.sv = nil; b.msg = "Garsel Strip is not answering: open its window and try again"
     end
     return
   end
@@ -421,7 +447,7 @@ end
 
 local function nav_step()
   local b = BW; local now = reaper.time_precise()
-  nav_pump(now)
+  nav_pump(now); nav_follow(now)
   UI.S = math.max(0.4, math.min(gfx.w / W, gfx.h / H)); UI.empezar()
   local dark, edge, gold = { 18, 17, 16 }, { 70, 68, 64 }, UI.C.primario
   UI.sello(W / 2, 14)
@@ -499,13 +525,14 @@ local function nav_step()
   if b.save then
     UI.rect(RX, fy, RW - 220, 44, { 10, 10, 10 }); UI.rect(RX, fy, RW - 220, 44, not b.new and UI.C.borde or edge, 1, false)
     if b.save.name == "" then UI.texto(RX + 18, fy + 11, "Preset name", 14, { color = UI.T.suave }) end
+    if b.save.fresh then UI.rect(RX + 9, fy + 7, math.min(RW - 244, UI.ancho(b.save.name, 18) + 8), 30, UI.C.borde, 0.35) end
     typed(RX + 12, fy + 8, b.save.name, RW - 250, not b.new)
     cancel = UI.boton(RX + RW - 212, fy, 100, 44, "CANCEL", false); save = UI.boton(RX + RW - 104, fy, 104, 44, "SAVE", true)
   else
     def = UI.boton(RX, fy, 116, 44, "DEFAULT", false); dir = UI.boton(RX + 124, fy, 140, 44, "SHOW FILES", false)
     enter = UI.boton(RX + RW - 184, fy, 184, 44, "SAVE PRESET", true)
   end
-  local foot = b.msg or (b.save and "Saves in:  USER" .. (nav_folder() ~= "" and " / " .. pretty(nav_folder()) or ""))
+  local foot = b.msg or (b.save and (nav_garsel() and "Saves in:  GARSEL" or "Saves in:  USER") .. (nav_folder() ~= "" and " / " .. pretty(nav_folder()) or ""))
   if foot then UI.texto(RX + 2, fy - 26, foot, 12, { color = UI.T.titulo, maxw = RW }) end
   local ch = UI.terminar()
 
@@ -513,8 +540,8 @@ local function nav_step()
   if clr and UI.clic then b.find = "" end
   if pick then b.msg = nil; nav_select(pick) end
   if go then
-    if b.save and go.kind == "U" then b.save.name = go.name   -- guardando: pinchar uno tuyo coge su nombre (para sustituirlo)
-      nav_select("U:" .. go.grp); nav_show(b.sel)
+    if b.save and (go.kind == "U" or go.kind == "G" and nav_garsel()) then b.save.name = go.name; b.save.fresh = true   -- guardando: pinchar uno tuyo coge su nombre (para sustituirlo)
+      if go.kind == "U" then nav_select("U:" .. go.grp); nav_show(b.sel) end
     else nav_load(go) end
   end
   if def and b.fact[1] then nav_load(b.fact[1]) end
@@ -530,7 +557,7 @@ local function nav_step()
   end
   if ch == 13 and b.new then nav_create(); return end
   if (ch == 13 or save) and b.save then
-    if clean(b.save.name) ~= "" and not b.sv then b.sv = { folder = nav_folder(), name = b.save.name }; b.msg = nil; nav_send(3) end
+    if clean(b.save.name) ~= "" and not b.sv then b.sv = { folder = nav_folder(), name = b.save.name, garsel = nav_garsel() }; b.msg = nil; nav_send(3) end
     return
   end
   if (ch == 30064 or ch == 1685026670) and act then   -- flechas arriba / abajo: carga el anterior o el siguiente de la lista
@@ -545,6 +572,7 @@ local function nav_step()
   if ch >= 0x75000000 and ch < 0x76000000 then ch = ch - 0x75000000 end   -- letras Unicode ("u" + codigo)
   if ch ~= 0 then b.msg = nil end
   local box, fld = b.new or b.save or b, (b.new and "txt") or (b.save and "name") or "find"
+  if box == b.save and box.fresh and (ch == 8 or ch >= 32 and ch < 0x10000 and ch ~= 30064 and not (ch >= 26161 and ch <= 26169)) then box.name = ""; box.fresh = nil end
   if ch == 8 then box[fld] = del_last(box[fld]); b.rs = 0
   elseif ch >= 32 and ch ~= 127 and ch < 0x10000 and ch ~= 30064 and not (ch >= 26161 and ch <= 26169) then   -- 26161-26169: F1-F9
     local ok, c = pcall(utf8.char, ch); if ok and #box[fld] < 60 then box[fld] = box[fld] .. c; if fld == "find" then b.rs = 0 end end

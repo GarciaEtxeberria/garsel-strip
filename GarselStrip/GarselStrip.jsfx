@@ -527,6 +527,23 @@ function hlp_t18(k) (
   k==1 ? ( #hlpa="PHASE REVERSE: invierte la polaridad."; #hlpb="Prueba con dos micros a la vez (caja arriba y abajo)."; 1; ) :
   0;
 );
+function hlp_t20(k) (
+  k==0 ? ( #hlpa="WIDTH: abre o cierra lo que YA es estereo."; #hlpb="100 = igual, 0 = mono. En una pista mono no hace nada."; 1; ) :
+  k==1 ? ( #hlpa="MID: volumen del centro."; #hlpb="En reverbs y delays, bajalo 2-4 dB: deja sitio a la voz."; 1; ) :
+  k==2 ? ( #hlpa="SIDE: volumen de los lados."; #hlpb="Subelo para abrir sin tocar el centro."; 1; ) :
+  k==3 ? ( #hlpa="MONO BELOW: los graves se quedan, pero en el centro."; #hlpb="Por debajo de esta frecuencia, mono. OFF = apagado."; 1; ) :
+  k==4 ? ( #hlpa="AMOUNT: crea estereo a partir de una pista MONO."; #hlpb="Para reverbs y delays mono: prueba 50-70 %."; 1; ) :
+  k==5 ? ( #hlpa="TIME: retardo que crea los lados."; #hlpb="5-8 ms en cajas, 12-20 ms en voces y reverbs."; 1; ) :
+  k==6 ? ( #hlpa="LOW CUT: quita los graves del todo."; #hlpb="Reverbs y delays: 250-300 Hz. OFF = apagado."; 1; ) :
+  k==7 ? ( #hlpa="HIGH CUT: quita los agudos."; #hlpb="Reverbs: 7-9 kHz. Delays: 4-6 kHz. OFF = apagado."; 1; ) :
+  k==8 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo. En un retorno, dejalo a 100."; 1; ) :
+  k==9 ? ( #hlpa="LEVEL: volumen de salida del modulo."; #hlpb="Lo mas ancho suena mas fuerte: compara al mismo nivel."; 1; ) :
+  k==26 ? ( #hlpa="PANTALLA: lo que se abre el sonido."; #hlpb="Linea clara = entra. Naranja = sale. Rojo = fuera de fase."; 1; ) :
+  k==27 ? ( #hlpa="IN: apertura de lo que entra."; #hlpb="0 % = mono. Si sale 0, usa AMOUNT en vez de WIDTH."; 1; ) :
+  k==28 ? ( #hlpa="OUT: apertura de lo que sale."; #hlpb="Comparalo con IN para ver cuanto has abierto."; 1; ) :
+  k==29 ? ( #hlpa="CORRELATION: +1 mono, 0 muy abierto, -1 fuera de fase."; #hlpb="En retornos puede bajar de 0; comprueba la mezcla en mono."; 1; ) :
+  0;
+);
 function hlp_get(t,k) (
   #hlpb="";
   t==2 ? hlp_t2(k) :
@@ -539,6 +556,7 @@ function hlp_get(t,k) (
   t==8 ? hlp_t8(k) :
   t==10 ? hlp_t10(k) :
   t==18 ? hlp_t18(k) :
+  t==20 ? hlp_t20(k) :
   (t==1 || t==3 || t==9 || t==12 || t==14 || t==15 || t==19) ? ( #hlpb=""; t==1 ? hlp_t1(k) : t==3 ? hlp_t3(k) : t==9 ? hlp_t9(k) : t==12 ? hlp_t12(k) : t==14 ? hlp_t14(k) : t==15 ? hlp_t15(k) : hlp_t19(k); ) :
   (t==16 && k==1) ? ( #hlpa="COMP: compresor de bateria."; #hlpb="Mas = mas pegada. La aguja marca lo que comprime."; 1; ) :
   (t==16 && k==3) ? ( #hlpa="ATTACK: golpe de cada pegada."; #hlpb="+ realza el ataque, - lo suaviza."; 1; ) :
@@ -600,7 +618,7 @@ function sm_step(i,d) local(b,t,k,tg,e,ch) ( b=sbase(i); t=slider(b)|0; ch=0; k=
 // --- SMACK (tipo 1): parametros p0..p11 = Input, Gain, Excite, Smack, Tight, Edge, Boom, Ring, Shine, Trim, Output, Mix
 // presets de fabrica del SMACK (valores reales: p0..p11 + delta)
 MPR=5200000; MPRN=5290000; MPNS=5291000;            // presets: MPR+t*4096+n*32+k (valor real; -999999999 = no lo toca), nombres en cadenas MPNS[t]+n
-memset(MPR,-999999999,4096*20);
+memset(MPR,-999999999,4096*21);
 // presets de fabrica de todos los modulos (SMACK incluido) y de la caja: los genera gen_rack.py desde factory.py
 strcpy(101,"KICK - Round");
 strcpy(102,"KICK - Punch");
@@ -887,7 +905,7 @@ strcpy(382,"DRUM BUS - Console");
 strcpy(383,"MIX BUS - Color");
 strcpy(419,"Default|>VOX|VOX - Brit Presence|VOX - American Bite|VOX - Scream Cut|<VOX - Subtle Neve Air|>BGV|<BGV - Tuck Behind|>KICK|KICK - API Punch|KICK - Neve Thump|KICK - Subtle API Thump|<KICK - Subtle Metal Click|>SNARE|SNARE - Crack|SNARE - Fat Body|<SNARE - Subtle API Crack|>BASS|BASS - Warm Growl|BASS - Pick Clank|<BASS - Subtle Neve Weight|>GTR|GTR - Pop Punk Wall|GTR - Metal Tight|GTR - Emo Clean Sparkle|GTR - Subtle API Bite|GTR - Subtle Metal Tight|<GTR - Subtle Lead Presence|>DRUM BUS|<DRUM BUS - Console|>MIX BUS|<MIX BUS - Color");
 RPN=21; strcpy(51,"Default");
-RPT=5300000; RPO=5309000; memset(RPT,0,200); memset(RPO,-1,100);
+RPT=5300000; RPO=5309000; memset(RPT,0,240); memset(RPO,-1,100);
 strcpy(52,"DRUMS - Kick Pop Punk");
 strcpy(53,"DRUMS - Kick Metalcore");
 strcpy(54,"DRUMS - Snare Pop Punk");
@@ -923,6 +941,48 @@ i=0; loop(2, k=4*32+16+i; PMIN[k]=0; PMAX[k]=1; PSTEP[k]=1; PDEF[k]=0; PUNIT[k]=
   k=ELT+4*2000+(14+i)*16; memset(k,0,16); k[0]=2; k[1]=16+i; k[2]= i==0?456:504; k[3]= i==0?1105:326; k[4]=28; k[5]=136; k[6]= i==0?62:60; k[7]=28; k[8]=1;
   k[12]=2060; k[13]= i==0?3720:3790; i+=1;); ELN[4]=16;
 gs_load(11,ADDT);
+// ---- V3.21: modulo 20, IMAGER (tablas aqui: no toca los archivos de data/)
+function imgp(k,lo,hi,df,un) ( setp(20,k,lo,hi,df); PSTEP[640+k]=0; PUNIT[640+k]=un; );
+imgp(0,0,200,100,4); imgp(1,-12,12,0,3); imgp(2,-12,12,0,3); imgp(3,0,500,0,1); imgp(4,0,100,0,4);
+imgp(5,3,30,12,2); imgp(6,0,600,0,1); imgp(7,2000,20000,20000,1); imgp(8,0,100,100,4); imgp(9,-12,12,0,3);
+BGI[20]=31; BGI[120]=1856; BGI[220]=0; ELN[20]=10;
+function imge(e,p,x,y,big) local(k) ( k=ELT+40000+e*16; memset(k,0,16); k[0]=1; k[1]=p; k[2]=x; k[3]=y; k[4]=31; k[5]=k[6]= big?232:150; k[7]= big?68:44; k[8]=1; k[13]= big?0:1856; );
+imge(0,0,300,808,1); imge(1,1,105,824,0); imge(2,2,495,824,0); imge(3,4,190,1084,0); imge(4,5,410,1084,0);
+imge(5,6,105,1310,0); imge(6,3,300,1310,0); imge(7,7,495,1310,0); ELT[40000+5*16+8]=2; ELT[40000+7*16+8]=2;   // LOW CUT y HIGH CUT: recorrido curvo
+ imge(8,8,190,1556,0); imge(9,9,410,1556,0);
+MPNS[20]=500; MPRN[20]=26; ADDT[19]=20; ADDT[20]=18;
+function imgm(n,w,m,mb,am,tm,lc,hc) local(k) ( k=MPR+20*4096+n*32; k[0]=w; k[1]=m; k[2]=0; k[3]=mb; k[4]=am; k[5]=tm; k[6]=lc; k[7]=hc; k[8]=100; k[9]=0; );
+strcpy(501,"REVERB - Vocal Plate Wide"); imgm(1,130,-3,200,0,12,250,8000);
+strcpy(502,"REVERB - Vocal Big Chorus"); imgm(2,150,-3,200,0,12,300,7000);
+strcpy(503,"REVERB - Vocal Verse Tucked"); imgm(3,110,-1.5,180,0,12,250,6500);
+strcpy(504,"REVERB - Vocal Center Clear"); imgm(4,100,-6,250,0,12,300,7000);
+strcpy(505,"REVERB - Mono To Wide"); imgm(5,100,-2,200,60,14,250,8000);
+strcpy(506,"REVERB - Snare Plate Open"); imgm(6,135,-2,250,0,12,300,9000);
+strcpy(507,"REVERB - Drum Room Open"); imgm(7,140,-3,180,0,12,150,12000);
+strcpy(508,"REVERB - Guitar Ambience"); imgm(8,160,-4,250,0,12,300,7000);
+strcpy(509,"REVERB - Long Pad Wash"); imgm(9,175,-4,200,0,12,250,6000);
+strcpy(510,"REVERB - Subtle Open"); imgm(10,115,-1.5,180,0,12,200,10000);
+strcpy(511,"DELAY - Vocal Sides"); imgm(11,130,-4,250,0,12,300,5000);
+strcpy(512,"DELAY - Vocal Center Clear"); imgm(12,100,-6,250,0,12,300,5000);
+strcpy(513,"DELAY - Ping Pong Wider"); imgm(13,140,-2,200,0,12,250,6000);
+strcpy(514,"DELAY - Ping Pong Tamed"); imgm(14,70,0,200,0,12,250,6000);
+strcpy(515,"DELAY - Slap Mono To Wide"); imgm(15,100,0,250,50,11,250,4500);
+strcpy(516,"DELAY - Mono To Wide"); imgm(16,100,-2,250,70,18,300,5000);
+strcpy(517,"DELAY - Throw Extreme"); imgm(17,160,-5,300,0,12,400,3500);
+strcpy(518,"MOD - Chorus Doubler Wide"); imgm(18,130,-2,200,0,12,200,9000);
+strcpy(519,"BGV - Stack Wide"); imgm(19,140,-2,180,0,12,0,20000);
+strcpy(520,"BGV - Mono Double Wide"); imgm(20,100,0,200,45,13,0,20000);
+strcpy(521,"OH - Overheads Wide"); imgm(21,125,0,150,0,12,0,20000);
+strcpy(522,"SNARE - Mono Snare Width"); imgm(22,100,0,250,20,7,0,20000);
+strcpy(523,"GTR - Bus Open"); imgm(23,120,-0.5,150,0,12,0,20000);
+strcpy(524,"SYNTH - Pad Wide"); imgm(24,150,-2,150,0,12,0,20000);
+strcpy(525,"UTILITY - Mono Lows 120"); imgm(25,100,0,120,0,12,0,20000);
+strcpy(526,"UTILITY - Mono Check"); imgm(26,0,0,0,0,12,0,20000);
+strcpy(420,"Default|>REVERB|REVERB - Vocal Plate Wide|REVERB - Vocal Big Chorus|REVERB - Vocal Verse Tucked|REVERB - Vocal Center Clear|REVERB - Mono To Wide|REVERB - Snare Plate Open|REVERB - Drum Room Open|REVERB - Guitar Ambience|REVERB - Long Pad Wash|<REVERB - Subtle Open|>DELAY|DELAY - Vocal Sides|DELAY - Vocal Center Clear|DELAY - Ping Pong Wider|DELAY - Ping Pong Tamed|DELAY - Slap Mono To Wide|DELAY - Mono To Wide|<DELAY - Throw Extreme|>MOD|<MOD - Chorus Doubler Wide|>BGV|BGV - Stack Wide|<BGV - Mono Double Wide|>OH|<OH - Overheads Wide|>SNARE|<SNARE - Mono Snare Width|>GTR|<GTR - Bus Open|>SYNTH|<SYNTH - Pad Wide|>UTILITY|UTILITY - Mono Lows 120|<UTILITY - Mono Check");
+// presets de caja para retornos de efectos: un modulo delante del IMAGER
+strcpy(72,"FX - Vocal Reverb De-Essed"); RPT[176]=13002; RPT[177]=20001;
+strcpy(73,"FX - Lo-Fi Delay Throw"); RPT[184]=12010; RPT[185]=20017;
+strcat(450,"|>FX|FX - Vocal Reverb De-Essed|<FX - Lo-Fi Delay Throw"); RPN=23;
 
 function interp5(t,v) local(i,u) ( v=min(max(v,0),100)/25; i=min(floor(v),3); u=v-i; t[i]*(1-u)+t[i+1]*u; );
 function rbj(c,type,f,q,g) local(w,al,cs,A,a0,sq,sn)
@@ -4201,10 +4261,53 @@ function q19_run() local(x0,x1) (
   xl=(this.q19_dl+(xl-this.q19_dl)*this.q19_mixw);
   xr=(this.q19_dr+(xr-this.q19_dr)*this.q19_mixw);
 );
-function mod_init() ( this.typ==2 ? this.q2_init() : this.typ==3 ? this.q3_init() : this.typ==4 ? this.q4_init() : this.typ==5 ? this.q5_init() : this.typ==6 ? this.q6_init() : this.typ==7 ? this.q7_init() : this.typ==8 ? this.q8_init() : this.typ==9 ? this.q9_init() : this.typ==10 ? this.q10_init() : this.typ==11 ? this.q11_init() : this.typ==12 ? this.q12_init() : this.typ==13 ? this.q13_init() : this.typ==14 ? this.q14_init() : this.typ==15 ? this.q15_init() : this.typ==16 ? this.q16_init() : this.typ==17 ? this.q17_init() : this.typ==18 ? this.q18_init() : this.typ==19 ? this.q19_init(); );
-function mod_setup(b) ( this.typ==1 ? this.smk_setup(b) : this.typ==2 ? this.q2_setup(b) : this.typ==3 ? this.q3_setup(b) : this.typ==4 ? this.q4_setup(b) : this.typ==5 ? this.q5_setup(b) : this.typ==6 ? this.q6_setup(b) : this.typ==7 ? this.q7_setup(b) : this.typ==8 ? this.q8_setup(b) : this.typ==9 ? this.q9_setup(b) : this.typ==10 ? this.q10_setup(b) : this.typ==11 ? this.q11_setup(b) : this.typ==12 ? this.q12_setup(b) : this.typ==13 ? this.q13_setup(b) : this.typ==14 ? this.q14_setup(b) : this.typ==15 ? this.q15_setup(b) : this.typ==16 ? this.q16_setup(b) : this.typ==17 ? this.q17_setup(b) : this.typ==18 ? this.q18_setup(b) : this.typ==19 ? this.q19_setup(b); );
-function mod_block() ( this.typ==2 ? this.q2_block() : this.typ==3 ? this.q3_block() : this.typ==4 ? this.q4_block() : this.typ==5 ? this.q5_block() : this.typ==6 ? this.q6_block() : this.typ==7 ? this.q7_block() : this.typ==8 ? this.q8_block() : this.typ==9 ? this.q9_block() : this.typ==10 ? this.q10_block() : this.typ==11 ? this.q11_block() : this.typ==12 ? this.q12_block() : this.typ==13 ? this.q13_block() : this.typ==14 ? this.q14_block() : this.typ==15 ? this.q15_block() : this.typ==16 ? this.q16_block() : this.typ==17 ? this.q17_block() : this.typ==18 ? this.q18_block() : this.typ==19 ? this.q19_block(); );
-function mod_run() ( this.typ==1 ? this.smk_run() : this.typ==2 ? this.q2_run() : this.typ==3 ? this.q3_run() : this.typ==4 ? this.q4_run() : this.typ==5 ? this.q5_run() : this.typ==6 ? this.q6_run() : this.typ==7 ? this.q7_run() : this.typ==8 ? this.q8_run() : this.typ==9 ? this.q9_run() : this.typ==10 ? this.q10_run() : this.typ==11 ? this.q11_run() : this.typ==12 ? this.q12_run() : this.typ==13 ? this.q13_run() : this.typ==14 ? this.q14_run() : this.typ==15 ? this.q15_run() : this.typ==16 ? this.q16_run() : this.typ==17 ? this.q17_run() : this.typ==18 ? this.q18_run() : this.typ==19 ? this.q19_run(); );
+// ===== modulo tipo 20: IMAGER (28-12-2026) - imager estereo M/S propio =====
+// C: 10 valores en curso, 10 pasos de rampa, 10 destinos. 0 low cut, 1 high cut (0..1: entrada suave), 2 mid, 3 side, 4 cantidad, 5 retardo, 6 libre, 7 mix, 8 salida, 9 mono below
+// H: abanico de la pantalla: 49 cajas de entrada, 49 de salida (H+64) y correlacion (H+128)
+function q20_init() (
+  this.q20_C=this.MB+2000; this.q20_D=this.MB+10000; this.q20_H=this.MB+30000;
+  this.q20_dp=0; this.q20_i1=this.q20_i2=0; this.q20_cnt=0; this.q20_new=1; this.q20_dv=0; this.q20_vw=0;
+);
+function q20_cf(K,f) local(g) ( g=tan($pi*min(f,srate*0.49)/srate); K[0]=1/(1+g*(g+sqrt(2))); K[1]=g*K[0]; K[2]=g*K[1]; );
+// SVF 12 dB/oct; S: 2 estados. Deja paso bajo en q20_lo y paso alto en q20_hi
+function q20_sv(S,K,x) local(v1,v2,v3) ( v3=x-S[1]; v1=K[0]*S[0]+K[1]*v3; v2=S[1]+K[1]*S[0]+K[2]*v3; S[0]=2*v1-S[0]; S[1]=2*v2-S[1]; q20_lo=v2; q20_hi=x-sqrt(2)*v1-v2; );
+function q20_setup(b) local(C,T,a,k,e,g,n) (
+  C=this.q20_C; T=C+20;
+  a=pu(b,20,6); T[0]= a>=20 ? 1 : 0; a>=20 ? q20_cf(C+40,a);
+  a=pu(b,20,7); T[1]= a<19900 ? 1 : 0; a<19900 ? q20_cf(C+43,a);
+  T[2]=10^(pu(b,20,1)/20); T[3]=pu(b,20,0)/100*10^(pu(b,20,2)/20);
+  T[4]=pu(b,20,4)/100; T[5]=floor(pu(b,20,5)*0.001*srate+0.5); T[6]=0; T[7]=pu(b,20,8)/100; T[8]=10^(pu(b,20,9)/20);
+  a=pu(b,20,3); T[9]= a>=15 ? 1 : 0;
+  a>=15 ? ( g=tan($pi*a/srate); this.q20_a1=1/(1+g*(g+sqrt(2))); this.q20_a2=g*this.q20_a1; this.q20_a3=g*this.q20_a2; );
+  this.q20_new ? ( this.q20_new=0; memcpy(C,T,10); this.q20_cnt=0; ) : (
+    e=0; k=0; loop(10, T[k]!=C[k] ? e=1; k+=1;);
+    e ? ( n=max(1,floor(0.01*srate)); this.q20_cnt=n; k=0; loop(10, C[10+k]=(T[k]-C[k])/n; k+=1;); ); );
+);
+function q20_block() ( this.q20_vw= time_precise()-q20_gt<0.5; );   // la pantalla solo calcula con la ventana abierta
+function q20_bin(h,l,r) local(m,s) ( m=l+r; s=r-l; m<0 ? ( m=-m; s=-s; ); h[floor(atan2(s,m)*48/$pi+24.5)]+=m*m+s*s; );
+function q20_run() local(C,D,l,r,m,s,k,di,fr,d0,v1,v2,v3,h,dp) (
+  C=this.q20_C; D=this.q20_D; dp=this.q20_dp;
+  this.q20_cnt>0 ? ( this.q20_cnt-=1; this.q20_cnt==0 ? memcpy(C,C+20,10) : ( k=0; loop(10, C[k]+=C[10+k]; k+=1;); ); );
+  l=xl; r=xr;
+  C[0]>0 ? ( q20_sv(C+50,C+40,l); l+=(q20_hi-l)*C[0]; q20_sv(C+52,C+40,r); r+=(q20_hi-r)*C[0]; ) : C[50]=C[51]=C[52]=C[53]=0;   // low cut
+  C[1]>0 ? ( q20_sv(C+54,C+43,l); l+=(q20_lo-l)*C[1]; q20_sv(C+56,C+43,r); r+=(q20_lo-r)*C[1]; ) : C[54]=C[55]=C[56]=C[57]=0;   // high cut
+  m=(l+r)*0.5; s=(l-r)*0.5;
+  // mono a estereo: el mismo retardo sumado en L y restado en R; al pasar a mono se cancela
+  D[dp]=m;
+  C[4]>0 ? ( di=floor(C[5]); fr=C[5]-di; d0=D[(dp-di)&16383]; fr>0 ? d0+=(D[(dp-di-1)&16383]-d0)*fr; s+=d0*C[4]; );
+  this.q20_dp=(dp+1)&16383;
+  m*=C[2]; s*=C[3];
+  C[9]>0 ? ( v3=s-this.q20_i2; v1=this.q20_a1*this.q20_i1+this.q20_a2*v3; v2=this.q20_i2+this.q20_a2*this.q20_i1+this.q20_a3*v3;
+    this.q20_i1=2*v1-this.q20_i1; this.q20_i2=2*v2-this.q20_i2; s-=C[9]*(sqrt(2)*v1+v2); ) : this.q20_i1=this.q20_i2=0;
+  l=(xl+(m+s-xl)*C[7])*C[8]; r=(xr+(m-s-xr)*C[7])*C[8];
+  this.q20_vw ? ( this.q20_dv+=1; this.q20_dv>=4 ? ( this.q20_dv=0; h=this.q20_H;
+    q20_bin(h,xl,xr); q20_bin(h+64,l,r); h[128]+=l*r; h[129]+=l*l; h[130]+=r*r; ); );
+  xl=l; xr=r;
+);
+function mod_init() ( this.typ==2 ? this.q2_init() : this.typ==3 ? this.q3_init() : this.typ==4 ? this.q4_init() : this.typ==5 ? this.q5_init() : this.typ==6 ? this.q6_init() : this.typ==7 ? this.q7_init() : this.typ==8 ? this.q8_init() : this.typ==9 ? this.q9_init() : this.typ==10 ? this.q10_init() : this.typ==11 ? this.q11_init() : this.typ==12 ? this.q12_init() : this.typ==13 ? this.q13_init() : this.typ==14 ? this.q14_init() : this.typ==15 ? this.q15_init() : this.typ==16 ? this.q16_init() : this.typ==17 ? this.q17_init() : this.typ==18 ? this.q18_init() : this.typ==19 ? this.q19_init() : this.typ==20 ? this.q20_init(); );
+function mod_setup(b) ( this.typ==1 ? this.smk_setup(b) : this.typ==2 ? this.q2_setup(b) : this.typ==3 ? this.q3_setup(b) : this.typ==4 ? this.q4_setup(b) : this.typ==5 ? this.q5_setup(b) : this.typ==6 ? this.q6_setup(b) : this.typ==7 ? this.q7_setup(b) : this.typ==8 ? this.q8_setup(b) : this.typ==9 ? this.q9_setup(b) : this.typ==10 ? this.q10_setup(b) : this.typ==11 ? this.q11_setup(b) : this.typ==12 ? this.q12_setup(b) : this.typ==13 ? this.q13_setup(b) : this.typ==14 ? this.q14_setup(b) : this.typ==15 ? this.q15_setup(b) : this.typ==16 ? this.q16_setup(b) : this.typ==17 ? this.q17_setup(b) : this.typ==18 ? this.q18_setup(b) : this.typ==19 ? this.q19_setup(b) : this.typ==20 ? this.q20_setup(b); );
+function mod_block() ( this.typ==2 ? this.q2_block() : this.typ==3 ? this.q3_block() : this.typ==4 ? this.q4_block() : this.typ==5 ? this.q5_block() : this.typ==6 ? this.q6_block() : this.typ==7 ? this.q7_block() : this.typ==8 ? this.q8_block() : this.typ==9 ? this.q9_block() : this.typ==10 ? this.q10_block() : this.typ==11 ? this.q11_block() : this.typ==12 ? this.q12_block() : this.typ==13 ? this.q13_block() : this.typ==14 ? this.q14_block() : this.typ==15 ? this.q15_block() : this.typ==16 ? this.q16_block() : this.typ==17 ? this.q17_block() : this.typ==18 ? this.q18_block() : this.typ==19 ? this.q19_block() : this.typ==20 ? this.q20_block(); );
+function mod_run() ( this.typ==1 ? this.smk_run() : this.typ==2 ? this.q2_run() : this.typ==3 ? this.q3_run() : this.typ==4 ? this.q4_run() : this.typ==5 ? this.q5_run() : this.typ==6 ? this.q6_run() : this.typ==7 ? this.q7_run() : this.typ==8 ? this.q8_run() : this.typ==9 ? this.q9_run() : this.typ==10 ? this.q10_run() : this.typ==11 ? this.q11_run() : this.typ==12 ? this.q12_run() : this.typ==13 ? this.q13_run() : this.typ==14 ? this.q14_run() : this.typ==15 ? this.q15_run() : this.typ==16 ? this.q16_run() : this.typ==17 ? this.q17_run() : this.typ==18 ? this.q18_run() : this.typ==19 ? this.q19_run() : this.typ==20 ? this.q20_run(); );
 function slot_setup(i) instance(CO ST typ ltyp on ag dlt b)
 (
   this.MB=SLOTB+i*SLOTMEM; CO=this.MB; ST=CO+1000; b=sbase(i);
@@ -4289,7 +4392,32 @@ function VU_needle_r(sx,cx,cy,w,h,x) local(fw,fh,y0,px,py,pr,tt,a,r0,r1,c,s) (
 function METER(i,t,id) ( t==12 ? -12*max(0.06+0.3*slider(sbase(i)+6),min(1,G_q12_senv(i)/2.5)) : t==5 ? -G_q5_gg(i) : t==6 ? -G_q6_gg(i) : t==7 ? -G_q7_gg(i) : t==8 ? 20*log10(max(G_q8_gr(i),0.0001)) : t==10 ? 20*log10(max(G_q10_gr(i),0.0001)) : t==13 ? -max(G_q13_grl(i),G_q13_grr(i)) : t==15 ? -G_q15_gs(i) : t==16 ? -G_q16_gg(i) : t==17 ? -(0.6*G_q17_gs(i)+0.4*G_q17_gs2(i)) : -20; );
 function IND(i,t,id) ( t==2 ? ( id==1 ? G_q2_isopen(i) && G_q2_holdc(i)>=G_q2_HOLD(i) : id==3 ? G_q2_isopen(i) && G_q2_holdc(i)<G_q2_HOLD(i) : !G_q2_isopen(i) ) :
   t==12 ? ( id==16 ? G_q12_clipc(i)>0 : G_q12_senv(i) >= (id==11 ? 0.3 : id==12 ? 0.6 : id==13 ? 1 : id==14 ? 1.6 : 2.5) ) : t==9 ? max(G_q9_ggl(i),G_q9_ggr(i))>=id : t==15 ? G_q15_gl(i)>1 : 0; );
+// V3.21: pantalla del IMAGER: abanico estereo. Linea clara = lo que entra, relleno naranja = lo que sale; zona roja = fuera de fase
+function IMGR(E,q,k) local(u) ( u=(E[max(k-1,0)]+2*E[k]+E[min(k+1,48)])/4; u/q<0.0004 ? 0 : min(1,(u/q)^0.35); );
+function IMGFAN(E,sx,fill) local(k,q,a,rd,x,y,px,py,cx,cy,se,sa) (
+  cx=X(sx+150); cy=Y(TOP+286); q=0; se=0; sa=0; k=0;
+  loop(49, q=max(q,(E[max(k-1,0)]+2*E[k]+E[min(k+1,48)])/4); se+=E[k]; sa+=E[k]*abs(k-24)*3.75; k+=1;);
+  se>0.00001 ? ( k=0; px=cx; py=cy;
+    loop(49, a=(k-24)*$pi/48; rd=IMGR(E,q,k)*112*sc; x=cx+sin(a)*rd; y=cy-cos(a)*rd;
+      fill ? ( gfx_set(1,0.62,0.18,0.42); k>0 ? gfx_triangle(cx,cy,px,py,x,y); gfx_set(1,0.8,0.45,1); ) : gfx_set(0.72,0.92,0.95,0.9);
+      k>0 ? ( gfx_line(px,py,x,y,1); fill ? gfx_line(px,py-1,x,y-1,1); ); px=x; py=y; k+=1;);
+    sa/se/45*100; ) : -1; );
+function IMGSCR(i,sx) local(hb,k,wi,wo,co,tw,th,x0) (
+  hb=SLOTB+i*SLOTMEM+30000; q20_gt=time_precise();
+  wo=IMGFAN(hb+64,sx,1); wi=IMGFAN(hb,sx,0);
+  co= hb[129]*hb[130]>0 ? hb[128]/sqrt(hb[129]*hb[130]) : 0;
+  gfx_setfont(1,"Arial",max(7,11*sc),'b');
+  gfx_set(0.72,0.92,0.95,1); wi>=0 ? sprintf(#gt,"IN %.0f%%",wi) : strcpy(#gt,"IN --"); gfx_x=X(sx+27); gfx_y=Y(TOP+293); gfx_drawstr(#gt);
+  gfx_set(1,0.72,0.32,1); wo>=0 ? sprintf(#gt,"OUT %.0f%%",wo) : strcpy(#gt,"OUT --"); gfx_measurestr(#gt,tw,th); gfx_x=X(sx+273)-tw; gfx_y=Y(TOP+293); gfx_drawstr(#gt);
+  // correlacion: izquierda -1, centro 0, derecha +1
+  gfx_setfont(1,"Arial",max(6,8*sc),'b'); gfx_set(0.6,0.68,0.66,1); gfx_measurestr("CORRELATION",tw,th); gfx_x=X(sx+150)-tw/2; gfx_y=Y(TOP+295); gfx_drawstr("CORRELATION");
+  x0=sx+50; gfx_set(0.42,0.11,0.08,1); gfx_rect(X(x0),Y(TOP+313),100*sc,7*sc); gfx_set(0.13,0.36,0.2,1); gfx_rect(X(x0+100),Y(TOP+313),100*sc,7*sc);
+  gfx_set(0.6,0.68,0.66,1); gfx_x=X(x0-14); gfx_y=Y(TOP+316.5)-th/2; gfx_drawstr("-1"); gfx_x=X(x0+204); gfx_drawstr("+1");
+  wo>=0 ? ( gfx_set(1,0.95,0.8,1); gfx_rect(X(x0+100+max(-1,min(1,co))*99)-1.5*sc,Y(TOP+310.5),3*sc,12*sc); );
+  k=0; loop(131, hb[k]*=0.86; k+=1;);
+  gfx_set(1,1,1,1); );
 function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
+  t==20 ? IMGSCR(i,sx);
   t==3 ? (   // PREAMP: aguja del VU (nivel que entra en la distorsion, 0 VU = -18 dBFS)
     VU_needle_r(sx, 300, 350, 480, 300, 20*log10(max(G_q3_vu_e(i),0.000001))+18+20);   // 08-12: 0 a la izquierda, 20 a la derecha
   );
@@ -4340,7 +4468,7 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_5.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee_2.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_5.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee_2.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png") : t==20 ? gfx_loadimg(31,"img/atlas_imager.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
@@ -4470,7 +4598,8 @@ function EQSET(b,t,k,v) local(lo,hi) ( lo=PMIN[t*32+k]; hi=PMAX[t*32+k]; slider(
 // mover un modulo de la ranura a a la c (arrastrando su titulo)
 MVT=6040000;
 // ---- presets en disco: los guarda/lee el script GarselStrip_Presets.lua (gmem). Nombres en cadenas 900+ranura, caja 910
-PB=70000; MNU=80000; PNM=900; myid=floor(rand(999998))+1; hbt=-10;
+PB=70000; MNU=80000; PNM=900; hbt=-10;
+myid<1 ? myid=floor(rand(999998))+1;   // V3.20: @init se repite al dar a play; si el id cambiara, el navegador abierto se quedaria sin respuesta
 function nm_move(a,c) local(j) ( a!=c ? ( strcpy(920,PNM+a);
   a<c ? ( j=a; loop(c-a, strcpy(PNM+j,PNM+j+1); j+=1;); ) : ( j=a; loop(a-c, strcpy(PNM+j,PNM+j-1); j-=1;); );
   strcpy(PNM+c,920); ); );
@@ -4493,12 +4622,26 @@ function br_ok() ( pm_alive() && gmem[BR]>=2; );
 function br_put(base) local(k,n) ( n=min(strlen(#brt),8000); k=0; loop(n, gmem[base+1+k]=str_getchar(#brt,k)&255; k+=1;); gmem[base]=n; );
 function br_open(key,slot,save) ( strcpy(#brt, key>0 ? 400+key : 450); br_put(BR+100); strcpy(#brt, key>0 ? PNM+slot : 910); br_put(BR+9000);
   gmem[BR+2]=myid; gmem[BR+3]=key; gmem[BR+4]=slot; gmem[BR+5]= key>0 ? slider(sbase(slot)+4)|0 : slider(RPS)|0;
-  gmem[BR+6]=save; gmem[BR+10]=0; gmem[BR+1]=1; );
+  gmem[BR+6]=save; gmem[BR+8]=zmc; gmem[BR+10]=0; gmem[BR+1]=1; );
 function pm_req(cmd,key,slot,item) ( pm_alive() && gmem[PB+10]==0 ? (
   gmem[PB+11]=myid; gmem[PB+12]=key; gmem[PB+13]=item; rqslot=slot;
   cmd==1 ? pm_vals(key,slot,PB+100,PB+99);
   gmem[PB+10]=cmd; ); );
 function pm_save(key,slot) ( br_ok() ? br_open(key,slot,1) : pm_req(1,key,slot,0); );
+// ordenes del navegador (ventana del script). Se atienden en @gfx y, con la ventana del plugin cerrada o tapada, en @block
+function br_poll() local(brc,brk,brs) (
+gmem[BR+2]==myid ? (
+  gmem[BR+5]= gmem[BR+3]>0 ? slider(sbase(gmem[BR+4])+4)|0 : slider(RPS)|0;
+  brc=gmem[BR+10]; brc>0 ? ( brk=gmem[BR+12]; brs=gmem[BR+13];
+    (brk==0 || brk==(slider(sbase(brs))|0)) ? (
+      brc==1 ? ( brk==0 ? rack_load(gmem[BR+11]) : gmem[BR+11]==1 ? mod_default(brs,brk) : mod_preset(brs,gmem[BR+11]-1); )
+      : brc==2 ? pm_apply(brk,brs,BR+10000,BR+10600)
+      : brc==3 ? pm_vals(brk,brs,BR+10000,BR+9999)
+      : brc==4 ? pm_named(brk,brs,BR+10600);
+      brc<=2 ? ustouch=1; gmem[BR+10]=-1; gfx_dirty=1;
+    ) : gmem[BR+10]=-2; ); );
+);
+br_t=0;
 function mod_move(a,c) local(k,j) ( a!=c ? (
   k=0; loop(PS, MVT[k]=slider(sbase(a)+k); k+=1;);
   a<c ? ( j=a; loop(c-a, k=0; loop(PS, slider(sbase(j)+k)=slider(sbase(j+1)+k); k+=1;); j+=1;); )
@@ -4594,6 +4737,7 @@ lrn_st==1 && time_precise()-lrn_t0>30 ? lrn_fin();
 gmem[49985]!=lrn_gc ? ( lrn_gc=gmem[49985]; lrn_start(); );   // prueba automatica del banco
 cpu_t0=time_precise(); cpu_n=0; GECO=slider(QLS)>0.5; PWON=slider(PWR)>0.5;
 drvneed ? ( zbi=0; loop(NS, (slider(sbase(zbi))|0)==12 ? ( slider(sbase(zbi)+5+5)=0; aut(sbase(zbi)+5+5); ); zbi+=1;); drvneed=0; );
+time_precise()-br_t>0.5 ? br_poll();
 gfx_dirty ? ( gfx_dirty=0; setup_all(); );
 ksr!=srate ? (
   ksr=srate; zbi=0; loop(8, S_inval(zbi); zbi+=1;); setup_all();
@@ -4633,17 +4777,7 @@ gmem[PB+11]==myid && gmem[PB+10]<0 ? (
   gmem[PB+10]==-2 ? pm_apply(gmem[PB+12],rqslot,PB+100,PB+600)      // preset leido: aplicar
   : gmem[PB+10]==-3 ? pm_named(gmem[PB+12],rqslot,PB+600);          // guardado: el preset pasa a llamarse asi
   gmem[PB+10]=0; gfx_dirty=1; );
-// V3.19: ordenes del navegador de presets (ventana del script)
-gmem[BR+2]==myid ? (
-  gmem[BR+5]= gmem[BR+3]>0 ? slider(sbase(gmem[BR+4])+4)|0 : slider(RPS)|0;
-  brc=gmem[BR+10]; brc>0 ? ( brk=gmem[BR+12]; brs=gmem[BR+13];
-    (brk==0 || brk==(slider(sbase(brs))|0)) ? (
-      brc==1 ? ( brk==0 ? rack_load(gmem[BR+11]) : gmem[BR+11]==1 ? mod_default(brs,brk) : mod_preset(brs,gmem[BR+11]-1); )
-      : brc==2 ? pm_apply(brk,brs,BR+10000,BR+10600)
-      : brc==3 ? pm_vals(brk,brs,BR+10000,BR+9999)
-      : brc==4 ? pm_named(brk,brs,BR+10600);
-      brc<=2 ? ustouch=1; gmem[BR+10]=-1; gfx_dirty=1;
-    ) : gmem[BR+10]=-2; ); );
+br_t=time_precise(); br_poll();   // ordenes del navegador de presets
 nsl=min(NS,max(3,NUSED+1)); IW=innerw(nsl); WD=boxw(nsl);
 // tamano segun la altura de la ventana; si no cabe a lo ancho, barra de desplazamiento abajo
 SBH=18; CUT=48; sc=gfx_h/(BH-CUT); sbov=WD*sc-gfx_w;   // CUT: chapa lisa que se quita arriba (barra mas pegada)
@@ -4947,6 +5081,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
     tpu==2 ? ( tpv>=1000 ? sprintf(#tip,"%.2f s",tpv/1000) : tpv>=100 ? sprintf(#tip,"%.0f ms",tpv) : sprintf(#tip,"%.1f ms",tpv); ) :
     tpu==3 ? sprintf(#tip,"%+.1f dB",tpv) : tpu==4 ? sprintf(#tip,"%.0f %%",tpv) :
     abs(tpv-floor(tpv+0.5))<0.0001 && PSTEP[tpt*32+tpk]>=1 ? sprintf(#tip,"%.0f",tpv) : sprintf(#tip,"%.1f",tpv);
+    tpt==20 && ((tpk==3 && tpv<15) || (tpk==6 && tpv<20) || (tpk==7 && tpv>=19900)) ? strcpy(#tip,"OFF");
     gfx_setfont(1,"Arial",max(11,17*sc),'b'); gfx_measurestr(#tip,tpw,tph);
     tpx=X(slotx(tips)+tipE[2]/2)-tpw/2-6; tpy=Y(TOP+tipE[3]/2-tipE[7]/2)-tph-16;   // encima de la perilla tpx+tpw+14>gfx_w ? tpx=gfx_w-tpw-14; tpy<2 ? tpy=2;
     gfx_set(0,0,0,0.45); gfx_rect(tpx+2,tpy+3,tpw+12,tph+8);
@@ -4957,7 +5092,7 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
   );
 );
 // V3.14: VIEW 100 / 125 / 150 % (abajo a la derecha). Lo hace el gestor de presets (con SWS o js_ReaScriptAPI)
-zmb=0.75*(zmret>=1.9?zmret:1); zmc=sc/zmb; zmy=1136; zmx0=RPX+30;
+zmb=0.75*(zmret>=1.9?zmret:1); zmc=sc/zmb; gmem[BR+2]==myid ? gmem[BR+8]=zmc; zmy=1136; zmx0=RPX+30;
 gfx_setfont(1,"Arial",max(6,10*sc),'b'); gfx_set(0.62,0.6,0.56,1); gfx_measurestr("VIEW",mtw,mth); gfx_x=X(RPX+105)-mtw/2; gfx_y=Y(zmy-12)-mth/2; gfx_drawstr("VIEW");
 gfx_set(0,0,0,0.6); gfx_rect(X(zmx0-2),Y(zmy-2),154*sc,26*sc);
 gfx_set(0.16,0.155,0.15,1); gfx_rect(X(zmx0-1),Y(zmy-1),152*sc,24*sc,0);
@@ -5004,7 +5139,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.19",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.19"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.21",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.21"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
@@ -5152,7 +5287,7 @@ sbov>0 ? (
             ) : inr(ggsx+78,TOP+906+28,32,32) ? ( slider(ggb+3)=slider(ggb+3)>0.5?0:1; aut(ggb+3); gfx_dirty=1;
             ) : inr(ggsx+120,TOP+906+28,52,32) ? ( slider(ggb+2)=slider(ggb+2)>0.5?0:1; aut(ggb+2); gfx_dirty=1; );
           ) : ggi==NUSED && inr(ggsx+110,TOP+55,80,80) ? (
-            gai=ggi; gasel=gfx_showmenu(">PRE|GATE|<DE-ESSER|>COLOUR|PREAMP|<DRIVE|>COMP|7611 NEW|7611 OLD|7611 BLACK|VCA ONE|EL8|<L2A|>EQ|SERIE E|RUPERT|<NEVAPI|>GLUE|DRUMS GLUE|BASS GLUE|<GANG GLUE|>OTHERS|JIMMY BASS|SMACK|<TRIMMER"); DGSEL=gasel; DGN+=1;
+            gai=ggi; gasel=gfx_showmenu(">PRE|GATE|<DE-ESSER|>COLOUR|PREAMP|<DRIVE|>COMP|7611 NEW|7611 OLD|7611 BLACK|VCA ONE|EL8|<L2A|>EQ|SERIE E|RUPERT|<NEVAPI|>GLUE|DRUMS GLUE|BASS GLUE|<GANG GLUE|>OTHERS|JIMMY BASS|SMACK|IMAGER|<TRIMMER"); DGSEL=gasel; DGN+=1;
             gasel>0 ? ( gat=ADDT[gasel]; gat>0 ? ( mod_default(gai,gat); S_inval(gai); gfx_dirty=1; ); );
           );
           ggi+=1;);
@@ -5198,8 +5333,12 @@ PHELP ? (
 // menu de presets propio (encima de todo)
 CM_on ? cm_draw();
 // 19-12: ayuda de cada mando (ventanita amarilla al dejar el raton quieto encima)
-(hov>0 && hslot>=0 && !(mouse_cap&3) && !CM_on && abs(mx-hlp_x)<3 && abs(my-hlp_y)<3 && hov==hlp_h) ? 0 : ( hlp_t=time_precise(); hlp_x=mx; hlp_y=my; hlp_h=hov; );
-hov>0 && hslot>=0 && !(mouse_cap&3) && !CM_on && !PHELP && mvsrc<0 && time_precise()-hlp_t>0.7 && hlp_get(slider(sbase(hslot))|0,hov-sbase(hslot)-5) ? (
+// V3.21: la pantalla del IMAGER tambien tiene ayuda (imz: 26 abanico, 27 IN, 28 OUT, 29 correlacion)
+imz=0; hov<=0 && mx>=LFX+LEFT && mx<RPX ? ( ggi=0; loop(NUSED, (slider(sbase(ggi))|0)==20 ? ( ggsx=slotx(ggi);
+  inr(ggsx+20,TOP+139,260,150) ? imz=26 : inr(ggsx+20,TOP+289,70,18) ? imz=27 : inr(ggsx+210,TOP+289,70,18) ? imz=28 : inr(ggsx+20,TOP+289,260,40) ? imz=29; ); ggi+=1;); );
+hlpo= imz ? 10000+imz : hslot>=0 ? hov : 0;
+(hlpo>0 && !(mouse_cap&3) && !CM_on && abs(mx-hlp_x)<3 && abs(my-hlp_y)<3 && hlpo==hlp_h) ? 0 : ( hlp_t=time_precise(); hlp_x=mx; hlp_y=my; hlp_h=hlpo; );
+hlpo>0 && !(mouse_cap&3) && !CM_on && !PHELP && mvsrc<0 && time_precise()-hlp_t>0.7 && (imz ? hlp_get(20,imz) : hlp_get(slider(sbase(hslot))|0,hov-sbase(hslot)-5)) ? (
   // V3.18: letra grande (minimo 20 px); si no cabe en la ventana, se reduce lo justo
   hfs=max(20,24*sc); gfx_setfont(1,"Arial",hfs,'b'); gfx_measurestr(#hlpa,hw1,hh1); gfx_setfont(1,"Arial",hfs); gfx_measurestr(#hlpb,hw2,hh2);
   hw1=max(hw1,hw2); hw1+hfs*1.2+8>gfx_w ? ( hfs*=max(0.3,(gfx_w-8)/(hw1+hfs*1.2)); gfx_setfont(1,"Arial",hfs,'b'); gfx_measurestr(#hlpa,hw1,hh1); gfx_setfont(1,"Arial",hfs); gfx_measurestr(#hlpb,hw2,hh2); hw1=max(hw1,hw2); );
