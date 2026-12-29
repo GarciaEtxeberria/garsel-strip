@@ -1,7 +1,7 @@
 -- @description Garsel Autoalign: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 1.8
+-- @version 3.0
 -- @author Garsel Audio
--- @changelog Piel nueva (tolex crema de ampli con granate y marrón oscuro) y abajo solo DETECTAR y ALINEAR, en los dos modos.
+-- @changelog Piel nueva igual que el Autogain y el Freezer (aluminio, pintura negra, perillas plateadas, botones cuadrados con luz). Ajustes nuevos: FUERZA, RANGO, SUAVIDAD y FINALES (se guardan con el proyecto). Botón QUITAR para dejar las pistas como estaban. Paneles amarillos de ayuda en cada control. La ventana no se cierra al alinear.
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -31,17 +31,25 @@ local AJUSTES = {
   voz = {
     fuerza  = 100,  -- % de corrección (100 = clavado a la referencia)
     tol_ms  = 120,  -- desplazamiento máximo que busca
-    sep_ms  = 80,   -- separación mínima entre marcadores en la rejilla
-    rigidez = 30,   -- % (más alto = menos estirones bruscos)
+    sep_ms  = 160,  -- separación mínima entre marcadores en la rejilla (menos marcas = menos saltos)
+    rigidez = 50,   -- % (más alto = menos estirones bruscos)
     ppitch  = true, -- preservar tono al estirar
+    vocales = false, -- no poner marcas de rejilla dentro de una vocal sostenida (solo en ataques y bordes)
+    modo_estirado = 2, -- REAPER: 2 = tonal (mejor para notas largas); 0 = el del proyecto
+    fundido = 0.020, -- fundido de cada marca en segundos (REAPER trae 0,0025: con vocales largas se oye clic)
     pesos   = { 0.4, 1.0, 1.3 }, -- graves / medios / agudos (el grave pesa poco: depende de la nota)
+    umbral_ms = 20, -- DETECTAR marca a partir de este descuadre
+    min_ms    = 100, -- y que dure al menos esto
   },
   guitarra = {
     fuerza  = 100,
     tol_ms  = 80,
-    sep_ms  = 60,
-    rigidez = 40,
+    sep_ms  = 90,
+    rigidez = 50,
     ppitch  = true,
+    vocales = true,
+    modo_estirado = 0,
+    fundido = 0.0025,
     pesos   = { 1.0, 1.0, 1.2 }, -- en dobles de guitarra la nota es la misma: el grave también cuenta
     umbral_ms = 15, -- DETECTAR marca a partir de este descuadre
     min_ms    = 80, -- y que dure al menos esto
@@ -236,16 +244,20 @@ end
 -- opt: fuerza (0..1), tol_ms, sep_ms, rigidez (0..1), gate_db
 -- límites de velocidad entre marcadores (0.5x .. 2x) y orden estricto; M[1] y M[#M] fijos
 function Core.limitar(M)
-  local RMIN, RMAX = 0.5, 2.0
+  local RMIN, RMAX = 0.8, 1.25 -- estirado suave: como mucho ±20-25 % (los saltos grandes se oyen como cortes)
+  -- un tramo largo (nota sostenida o silencio, >= 0,25 s) se estira de forma uniforme: ahí se permite 0,5x-2x
+  local function lim(a, b) if b.s - a.s >= 0.25 then return 0.5, 2.0 end return RMIN, RMAX end
   for _ = 1, 3 do
     for k = 2, #M - 1 do
       local ds = M[k].s - M[k - 1].s
-      local lo, hi = M[k - 1].g + ds * RMIN, M[k - 1].g + ds * RMAX
+      local rmin, rmax = lim(M[k - 1], M[k])
+      local lo, hi = M[k - 1].g + ds * rmin, M[k - 1].g + ds * rmax
       if M[k].g < lo then M[k].g = lo elseif M[k].g > hi then M[k].g = hi end
     end
     for k = #M - 1, 2, -1 do
       local ds = M[k + 1].s - M[k].s
-      local lo, hi = M[k + 1].g - ds * RMAX, M[k + 1].g - ds * RMIN
+      local rmin, rmax = lim(M[k], M[k + 1])
+      local lo, hi = M[k + 1].g - ds * rmax, M[k + 1].g - ds * rmin
       if M[k].g < lo then M[k].g = lo elseif M[k].g > hi then M[k].g = hi end
     end
   end
@@ -321,7 +333,8 @@ function Core.analizar(bt, bg, n, opt)
   local B = math.max(1, math.floor(opt.tol_ms / (1000 * hop / fs) + 0.5))
   local pen = 0.1 + 2.0 * opt.rigidez
   local off = suavizar(Core.dtw(Ft, Fg, nf, B, pen), nf)
-  return { off = off, voz = voz, ons = ons, nf = nf, fsec = hop / fs }
+  local voz_g = Core.voz_y_ataques(Eg, nf, opt.gate_db or 40)
+  return { off = off, voz = voz, voz_g = voz_g, ons = ons, nf = nf, fsec = hop / fs }
 end
 
 -- tramos con señal donde el descuadre pasa de umbral_ms durante al menos min_ms
@@ -370,13 +383,35 @@ function Core.alinear(bt, bg, n, opt)
     end
     return off[i]
   end
+  -- final de cada frase de la referencia (para que las notas largas acaben a la vez)
+  local fines_g, ini = {}, nil
+  local vg = A.voz_g
+  for i = 1, nf do
+    if vg[i] and not ini then ini = i end
+    if ini and (not vg[i] or i == nf) then fines_g[#fines_g + 1] = { a = ini, b = vg[i] and i or i - 1 }; ini = nil end
+  end
+  -- e = último frame con voz de una frase del item; devuelve cuánto hay que moverlo (frames) para acabar con la referencia
+  local function fin_ref(e)
+    local a = e
+    while a > 1 and voz[a - 1] do a = a - 1 end
+    if (e - a) * fsec < 0.25 then return nil end  -- solo notas/frases de más de 0,25 s
+    local mejor, solape = nil, 0
+    for _, fr in ipairs(fines_g) do
+      local sl = math.min(e, fr.b) - math.max(a, fr.a)
+      if sl > solape then mejor, solape = fr, sl end
+    end
+    if not mejor then return nil end
+    local d = mejor.b - e
+    if math.abs(d) * fsec > 0.6 then return nil end  -- más de 0,6 s: no es la misma nota
+    return d
+  end
   for i = 2, nf do
     if voz[i] and not voz[i - 1] then
       local f = math.max(1, i - 2)               -- 20 ms antes del ataque
       cand[#cand + 1] = { f = f, p = 1, o = voz_cerca(i) }
     elseif voz[i - 1] and not voz[i] then
       local f = math.min(nf, i + 2)
-      cand[#cand + 1] = { f = f, p = 1, o = voz_cerca(i - 1) }
+      cand[#cand + 1] = { f = f, p = 1, o = (opt.finales ~= false and fin_ref(i - 1)) or voz_cerca(i - 1) }
     end
   end
   for i = 2, nf - 1 do
@@ -385,7 +420,8 @@ function Core.alinear(bt, bg, n, opt)
     end
   end
   for i = 1, nf, sep do
-    if voz[i] then cand[#cand + 1] = { f = i, p = 3, o = off[i] } end
+    -- en una vocal sostenida (sin cambios de timbre) no se pone marca: ahí el estirado se oye como clic
+    if voz[i] and (opt.vocales ~= false or (ons[i] or 0) > 3) then cand[#cand + 1] = { f = i, p = 3, o = off[i] } end
   end
   table.sort(cand, function(a, b) if a.p ~= b.p then return a.p < b.p end return a.f < b.f end)
 
@@ -491,8 +527,13 @@ end
 
 -- coloca stretch markers: primero en su sitio (REAPER calcula la posición en la fuente),
 -- luego se borran y se ponen en el sitio nuevo con esa misma posición en la fuente
-local function poner_marcadores(item, take, M, ppitch)
+local function poner_marcadores(item, take, M, ppitch, opt)
   if ppitch then reaper.SetMediaItemTakeInfo_Value(take, "B_PPITCH", 1) end
+  if opt and opt.modo_estirado and opt.modo_estirado > 0 then
+    local f = reaper.GetMediaItemTakeInfo_Value(take, "I_STRETCHFLAGS")
+    reaper.SetMediaItemTakeInfo_Value(take, "I_STRETCHFLAGS", (math.floor(f) & ~7) | opt.modo_estirado)
+  end
+  if opt and opt.fundido then reaper.SetMediaItemTakeInfo_Value(take, "F_STRETCHFADESIZE", opt.fundido) end
   for _, m in ipairs(M) do reaper.SetTakeStretchMarker(take, -1, m.s) end
   local src = {}
   for k = 0, reaper.GetTakeNumStretchMarkers(take) - 1 do
@@ -513,7 +554,7 @@ local function alinear_item(item, guia, opt)
   local M, err2, maxd = Core.alinear(bt, bg, n, opt)
   if not M then return err2 end
 
-  poner_marcadores(item, take, M, opt.ppitch)
+  poner_marcadores(item, take, M, opt.ppitch, opt)
   return nil, #M - 2, maxd
 end
 
@@ -548,7 +589,7 @@ local function cuantizar_item(item, opt)
   end
   M[#M + 1] = { s = len, g = len }
   Core.limitar(M)
-  poner_marcadores(item, take, M, opt.ppitch)
+  poner_marcadores(item, take, M, opt.ppitch, opt)
   return nil, #M - 2
 end
 
@@ -588,7 +629,7 @@ local function detectar_item(item, guia, opt)
   end
   local offs = reaper.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS")
   local rojo = reaper.ColorToNative(216, 90, 48) | 0x1000000
-  local tramos = Core.descuadres(A, opt.umbral_ms, opt.min_ms)
+  local tramos = Core.descuadres(A, opt.umbral_ms or 15, opt.min_ms or 80)
   for _, t in ipairs(tramos) do
     local nombre = string.format("%s%+d ms", PREFIJO, math.floor(t.ms + (t.ms > 0 and 0.5 or -0.5)))
     reaper.SetTakeMarker(take, -1, nombre, offs + t.a, rojo)
@@ -638,12 +679,34 @@ local function items_de(tr)
   return t
 end
 
+-- ajustes de la ventana (se guardan en el proyecto, uno por modo)
+local AJ = {}
+local function leer_aj(m)
+  local function n(k, def) return tonumber((select(2, reaper.GetProjExtState(0, EXT, k .. "_" .. m)))) or def end
+  AJ[m] = { fuerza = n("fuerza", AJUSTES[m].fuerza), rango = n("rango", AJUSTES[m].tol_ms), suav = n("suav", 0.5),
+            finales = select(2, reaper.GetProjExtState(0, EXT, "finales_" .. m)) ~= "0" }
+end
+leer_aj("voz"); leer_aj("guitarra")
+local function guardar_aj()
+  local a = AJ[modo]
+  reaper.SetProjExtState(0, EXT, "fuerza_" .. modo, tostring(a.fuerza))
+  reaper.SetProjExtState(0, EXT, "rango_" .. modo, tostring(a.rango))
+  reaper.SetProjExtState(0, EXT, "suav_" .. modo, tostring(a.suav))
+  reaper.SetProjExtState(0, EXT, "finales_" .. modo, a.finales and "1" or "0")
+end
+
 local function opciones()
-  local A = AJUSTES[modo]
+  local A, a = AJUSTES[modo], AJ[modo]
   local o = {}
   for k, v in pairs(A) do o[k] = v end
-  o.fuerza, o.rigidez, o.gate_db = A.fuerza / 100, A.rigidez / 100, 40
-  o.rejilla, o.fuerza_q = rejilla, fuerza_q / 100
+  local d = a.suav - 0.5                                   -- MEDIA (0,5) = lo de siempre
+  o.fuerza = a.fuerza / 100
+  o.tol_ms = a.rango
+  o.sep_ms = A.sep_ms * 2 ^ (d * 2)                         -- CLAVADO: el doble de marcas · NATURAL: la mitad
+  o.rigidez = math.max(0.1, math.min(0.9, A.rigidez / 100 + d * 0.8))
+  o.finales = a.finales
+  o.gate_db = 40
+  o.rejilla, o.fuerza_q = rejilla, a.fuerza / 100           -- en guitarra la FUERZA vale también para cuantizar
   return o
 end
 
@@ -657,7 +720,7 @@ local function ejecutar(fn, titulo)
     if g == guia_g then guia = tr elseif marcadas[g] then pistas[#pistas + 1] = tr end
   end
   if not guia then aviso = "ELIGE LA PISTA DE REFERENCIA"; return nil end
-  if #pistas == 0 then aviso = "MARCA ALGUNA PISTA A CUADRAR"; return nil end
+  if #pistas == 0 then aviso = "MARCA ALGUNA PISTA A ALINEAR"; return nil end
   local lista = {}
   for g in pairs(marcadas) do lista[#lista + 1] = g end
   reaper.SetProjExtState(0, EXT, "guia", guia_g)
@@ -666,10 +729,17 @@ local function ejecutar(fn, titulo)
   reaper.Undo_BeginBlock()
   reaper.PreventUIRefresh(1)
   local ok, total, saltados = 0, 0, {}
+  local SIN_REF = "no hay referencia debajo"
+  local huecos, sin_ref_pistas, n_sin_ref = {}, {}, 0
   for _, tr in ipairs(pistas) do
     for _, it in ipairs(items_de(tr)) do
       local err, nm = fn(it, guia, opt)
-      if err then saltados[err] = (saltados[err] or 0) + 1
+      if err == SIN_REF then
+        local p = reaper.GetMediaItemInfo_Value(it, "D_POSITION")
+        huecos[#huecos + 1] = { a = p, b = p + reaper.GetMediaItemInfo_Value(it, "D_LENGTH") }
+        sin_ref_pistas[select(2, reaper.GetTrackName(tr))] = true
+        n_sin_ref = n_sin_ref + 1
+      elseif err then saltados[err] = (saltados[err] or 0) + 1
       else ok = ok + 1; total = total + nm end
     end
   end
@@ -677,6 +747,25 @@ local function ejecutar(fn, titulo)
   reaper.UpdateArrange()
   reaper.Undo_EndBlock(titulo, -1)
   local txt = ""
+  if n_sin_ref > 0 then
+    -- tramos sin referencia, juntando los que se tocan (o casi)
+    table.sort(huecos, function(x, y) return x.a < y.a end)
+    local tramos = {}
+    for _, h in ipairs(huecos) do
+      local u = tramos[#tramos]
+      if u and h.a <= u.b + 1 then u.b = math.max(u.b, h.b) else tramos[#tramos + 1] = { a = h.a, b = h.b } end
+    end
+    local function mmss(t) t = math.floor(t + 0.5); return string.format("%d:%02d", t // 60, t % 60) end
+    local partes = {}
+    for _, t in ipairs(tramos) do partes[#partes + 1] = mmss(t.a) .. " y " .. mmss(t.b) end
+    local nombres = {}
+    for nm in pairs(sin_ref_pistas) do nombres[#nombres + 1] = nm end
+    table.sort(nombres)
+    local _, ng = reaper.GetTrackName(guia)
+    local quien = #nombres > 1 and (table.concat(nombres, ", ", 1, #nombres - 1) .. " y " .. nombres[#nombres]) or nombres[1]
+    txt = txt .. string.format("\n\nLa pista de referencia %s no tiene audio entre %s.\nPor eso no se han tocado %d %s de %s.\nElige como referencia la pista que suena en esa parte y vuelve a pulsar.",
+      ng, table.concat(partes, ", entre "), n_sin_ref, n_sin_ref == 1 and "item" or "items", quien)
+  end
   for e, c in pairs(saltados) do txt = txt .. string.format("\n%d item(s) saltados: %s", c, e) end
   return ok, total, txt
 end
@@ -751,64 +840,210 @@ local function detectar()
   else info = n .. (n == 1 and " DESCUADRE MARCADO EN ROJO" or " DESCUADRES MARCADOS EN ROJO") end
 end
 
--- piel del Autoalign (tolex crema de ampli, granate y marrón oscuro)
+-- QUITAR: deja las pistas marcadas como estaban (borra marcadores de estirado y marcas Garsel)
+local function quitar()
+  local pistas = {}
+  for i = 0, reaper.CountTracks(0) - 1 do
+    local tr = reaper.GetTrack(0, i)
+    local g = reaper.GetTrackGUID(tr)
+    if marcadas[g] and g ~= guia_g then pistas[#pistas + 1] = tr end
+    -- en guitarra con CUANTIZAR la referencia también se estiró
+    if g == guia_g and modo == "guitarra" and cuantizar then pistas[#pistas + 1] = tr end
+  end
+  if #pistas == 0 then aviso = "MARCA ALGUNA PISTA A ALINEAR"; return end
+  reaper.Undo_BeginBlock()
+  reaper.PreventUIRefresh(1)
+  local n = 0
+  for _, tr in ipairs(pistas) do
+    for _, it in ipairs(items_de(tr)) do
+      local take = reaper.GetActiveTake(it)
+      if take then
+        local k = reaper.GetTakeNumStretchMarkers(take)
+        if k > 0 then reaper.DeleteTakeStretchMarkers(take, 0, k); n = n + 1 end
+        borrar_marcas_garsel(it)
+      end
+    end
+  end
+  reaper.PreventUIRefresh(-1)
+  reaper.UpdateArrange()
+  reaper.Undo_EndBlock("Garsel: quitar alineado", -1)
+  info = n > 0 and (n .. (n == 1 and " ITEM VUELVE A COMO ESTABA" or " ITEMS VUELVEN A COMO ESTABAN")) or "NO HABÍA NADA ALINEADO"
+end
+
+---------------------------------------------------------------------------
+-- piel (aluminio, pintura negra, perillas plateadas y botones con luz)
+---------------------------------------------------------------------------
 local P = dofile(DIR .. "Garsel_Autoalign_piel.lua")
-local IMG_VOZ, IMG_GUIT, IMG_PIEZAS = 903, 904, 905
-local FILA = 24
+local IMG_VOZ, IMG_GUIT, IMG_PP, IMG_PIEZAS = 903, 904, 906, 905
+local FILA = 26
+local S = 1
+local BLANCO, GRIS, FONDO_L, BORDE = { 240, 240, 238 }, { 130, 130, 132 }, { 18, 18, 20 }, { 90, 90, 96 }
 
 local function pieza(nombre, x, y, alpha)
-  local r, S = P[nombre], UI.S
+  local r = P[nombre]
   gfx.a = alpha or 1
-  gfx.blit(IMG_PIEZAS, 1, 0, r.x, r.y, r.w, r.h, (x - 2) * S, (y - 2) * S, r.w / P.K * S, r.h / P.K * S)
+  gfx.blit(IMG_PIEZAS, 1, 0, r.x, r.y, r.w, r.h, (x - r.m) * S, (y - r.m) * S, r.w / P.K * S, r.h / P.K * S)
 end
+
+-- texto con las letras de la piel (no hace falta tener la fuente instalada)
+local MAPA = {}
+for i, cp in ipairs(P.chars) do MAPA[cp] = i end
+local function cps_de(s)
+  local cps = {}
+  local ok = pcall(function() for _, cp in utf8.codes(s) do cps[#cps + 1] = cp end end)
+  if not ok then cps = {}; for i = 1, #s do cps[#cps + 1] = s:byte(i) end end
+  return cps
+end
+local function ancho(s, estilo)
+  local m, w = P["m_" .. estilo], 0
+  for _, cp in ipairs(cps_de(s)) do w = w + m.ws[MAPA[cp] or MAPA[63]] / P.K end
+  return w
+end
+local function texto(x, yc, s, estilo, alinear, maxw, alpha)
+  local m, r = P["m_" .. estilo], P["txt_" .. estilo]
+  local cps = cps_de(s)
+  local function w_de(lista) local w = 0; for _, cp in ipairs(lista) do w = w + m.ws[MAPA[cp] or MAPA[63]] / P.K end; return w end
+  local w = w_de(cps)
+  if maxw and w > maxw then
+    local punto = 8230
+    while #cps > 0 and w_de(cps) + m.ws[MAPA[punto]] / P.K > maxw do table.remove(cps) end
+    cps[#cps + 1] = punto; w = w_de(cps)
+  end
+  if alinear == "centro" then x = x - w / 2 elseif alinear == "der" then x = x - w end
+  local y = yc - m.h / P.K / 2
+  gfx.a = alpha or 1
+  for _, cp in ipairs(cps) do
+    local i = MAPA[cp] or MAPA[63]
+    local gw = m.ws[i]
+    if gw > 0 then gfx.blit(IMG_PIEZAS, 1, 0, r.x + m.xs[i], r.y, math.ceil(gw) + 1, m.h, x * S, y * S, (math.ceil(gw) + 1) / P.K * S, m.h / P.K * S) end
+    x = x + gw / P.K
+  end
+end
+local function col(c, a) gfx.set(c[1] / 255, c[2] / 255, c[3] / 255, a or 1) end
+local function rect(x, y, w, h, c, a, lleno) col(c, a); gfx.rect(x * S, y * S, w * S, h * S, lleno == false and 0 or 1) end
 
 local mx, my = reaper.GetMousePosition()
 UI.abrir(NOMBRE, P.W, P.H, mx - 40, my + 10)
-local ok1 = gfx.loadimg(IMG_VOZ, DIR .. "autoalign_fondo_voz.jpg") >= 0
-local ok2 = gfx.loadimg(IMG_GUIT, DIR .. "autoalign_fondo_guitarra.jpg") >= 0
-local ok3 = gfx.loadimg(IMG_PIEZAS, DIR .. "autoalign_piezas.png") >= 0
-if not (ok1 and ok2 and ok3) then reaper.MB("Faltan las imágenes de Garsel Autoalign. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
+S = UI.S
+local ok_img = gfx.loadimg(IMG_VOZ, DIR .. "autoalign_fondo_voz.jpg") >= 0 and gfx.loadimg(IMG_GUIT, DIR .. "autoalign_fondo_guitarra.jpg") >= 0
+  and gfx.loadimg(IMG_PIEZAS, DIR .. "autoalign_piezas.png") >= 0 and gfx.loadimg(IMG_PP, DIR .. "autogain_perilla_p.png") >= 0
+if not ok_img then reaper.MB("Faltan las imágenes de Garsel Autoalign. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
 
 local cerrar = false
-local desplegado = false
-local scroll_d = 0
+local desplegado = false -- desplegable de la referencia
+local desp2 = false      -- desplegable de las pistas a alinear
+local scroll_d, scroll_d2 = 0, 0
 
 local function muestra_color(tr, x, y, h)
   local c = reaper.GetTrackColor(tr)
-  if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); UI.rect(x, y, 4, h or 16, { r, gg, b }) end
+  if c ~= 0 then local r, gg, b = reaper.ColorFromNative(c); rect(x, y, 4, h or 16, { r, gg, b }) end
 end
 
--- selector VOZ / GUITARRA · BAJO (botones granate / crema)
-local function selector(x, y, w, h, clic)
-  local mitad = w / 2
-  for k, m in ipairs({ "voz", "guitarra" }) do
-    local bx = x + (k - 1) * mitad
-    local activo = modo == m
-    local sobre = UI.dentro(bx, y, mitad, h)
-    pieza(activo and "sel_on" or "sel_off", bx, y)
-    if sobre and not activo then UI.rect(bx + 3, y + 3, mitad - 6, h - 6, { 255, 250, 235 }, 0.25) end
-    local icono = (m == "voz" and "micro" or "pala") .. (activo and "_crema" or "_tinta")
-    local txt = m == "voz" and "VOZ" or "GUITARRA · BAJO"
-    local tw = UI.ancho(txt, 14, 1)
-    local x0 = bx + (mitad - tw - 26) / 2
-    UI.imagen(icono, x0, y + (h - 22) / 2, 22, 22)
-    UI.texto(x0 + 26, y + (h - 19) / 2, txt, 14, { track = 1, color = activo and "crema" or "tinta" })
-    if clic and sobre and not activo then
-      modo = m; UI.tema(modo); info = nil; aviso = nil; scroll = 0
-      reaper.SetProjExtState(0, EXT, "modo", modo)
-    end
+-- paneles amarillos de ayuda: al dejar el ratón quieto medio segundo sobre un control
+local ayuda_actual, ayuda_id, ayuda_t0, ayuda_mx, ayuda_my = nil, nil, 0, 0, 0
+local function zona(id, x, y, w, h, txt) if UI.dentro(x, y, w, h) then ayuda_actual = { id = id, txt = txt } end end
+local function partir(txt, maxw)
+  local lineas, cur = {}, ""
+  for pal in txt:gmatch("%S+") do
+    local prueba = cur == "" and pal or (cur .. " " .. pal)
+    if ancho(prueba, "nota12") > maxw and cur ~= "" then lineas[#lineas + 1] = cur; cur = pal else cur = prueba end
   end
+  if cur ~= "" then lineas[#lineas + 1] = cur end
+  return lineas
+end
+local function dibujar_ayuda()
+  local a = ayuda_actual
+  if not a or UI.pulsado or desplegado or desp2 then ayuda_id = nil; return end
+  if a.id ~= ayuda_id or math.abs(UI.mx - ayuda_mx) > 3 or math.abs(UI.my - ayuda_my) > 3 then
+    ayuda_id, ayuda_t0, ayuda_mx, ayuda_my = a.id, reaper.time_precise(), UI.mx, UI.my; return
+  end
+  if reaper.time_precise() - ayuda_t0 < 0.6 then return end
+  local lineas = partir(a.txt, 210)
+  local w = 0
+  for _, l in ipairs(lineas) do w = math.max(w, ancho(l, "nota12")) end
+  w = w + 20; local h = #lineas * 16 + 12
+  local x = math.max(8, math.min(UI.mx + 14, P.W - w - 8)); local y = UI.my + 18
+  if y + h > P.H - 8 then y = UI.my - h - 10 end
+  rect(x + 3, y + 4, w, h, { 0, 0, 0 }, 0.35)
+  rect(x, y, w, h, { 255, 226, 120 })
+  rect(x, y, w, h, { 170, 128, 40 }, 1, false)
+  for i, l in ipairs(lineas) do texto(x + 10, y + 6 + (i - 0.5) * 16, l, "nota12") end
+end
+
+-- perillas pequeñas (misma tira que el Autogain): arrastrar arriba/abajo (Ctrl = fino), rueda
+local function perilla(cx, cy, v)
+  local w, n = P.tira_p[1], P.tira_p[2]
+  local f = math.floor(math.max(0, math.min(1, v)) * (n - 1) + 0.5)
+  gfx.a = 1
+  gfx.blit(IMG_PP, 1, 0, 0, f * w, w, w, (cx - w / P.K / 2) * S, (cy - w / P.K / 2) * S, w / P.K * S, w / P.K * S)
+end
+local arrastre, arr_y0, arr_v0 = nil, 0, 0
+local function control_perilla(id, cx, cy, r, v, paso, activo)
+  local dentro = UI.dentro(cx - r - 6, cy - r - 6, 2 * r + 12, 2 * r + 12)
+  if UI.clic and dentro and activo then arrastre, arr_y0, arr_v0 = id, UI.my, v end
+  if not UI.pulsado and arrastre == id then arrastre = nil end
+  if arrastre == id then v = arr_v0 + (arr_y0 - UI.my) / (UI.ctrl and 600 or 160) end
+  if dentro and UI.rueda ~= 0 and activo then v = v + (UI.rueda > 0 and 1 or -1) * paso end
+  return math.max(0, math.min(1, v))
+end
+local function txt_suav(v)
+  if v < 0.2 then return "CLAVADO" elseif v < 0.4 then return "FIRME" elseif v < 0.6 then return "MEDIA"
+  elseif v < 0.8 then return "SUAVE" else return "NATURAL" end
+end
+
+-- selección de pistas de REAPER: si cambia mientras la ventana está abierta, se usa
+-- (desplegable de la referencia abierto -> esa pista es la referencia; si no -> esas pistas son las de alinear)
+local function seleccion()
+  local t = {}
+  for i = 0, reaper.CountSelectedTracks(0) - 1 do t[#t + 1] = reaper.GetTrackGUID(reaper.GetSelectedTrack(0, i)) end
+  return table.concat(t, ","), t
+end
+local ultima_sel = seleccion()
+local function seguir_seleccion()
+  local firma, sel = seleccion()
+  if firma == ultima_sel then return end
+  ultima_sel = firma
+  if #sel == 0 then return end
+  if desplegado then
+    guia_g = sel[1]; marcadas[guia_g] = nil; desplegado = false; aviso = nil; info = nil
+  else
+    local nuevas, n = {}, 0
+    for _, g in ipairs(sel) do if g ~= guia_g then nuevas[g] = true; n = n + 1 end end
+    if n > 0 then marcadas = nuevas; aviso = nil; info = nil end
+  end
+end
+
+local function campo(c, txt, estilo, abierto)
+  local x, y, w, h = c[1], c[2], c[3], c[4]
+  if UI.dentro(x, y, w, h) or abierto then rect(x + 1, y + 1, w - 2, h - 2, { 255, 255, 255 }, 0.05) end
+  texto(x + 12, y + h / 2, txt, estilo, nil, w - 50)
 end
 
 local function bucle()
   UI.empezar()
-  local W, H, S = P.W, P.H, UI.S
+  S = UI.S
+  local W, H = P.W, P.H
   local clic = UI.clic
   local nt = reaper.CountTracks(0)
+  ayuda_actual = nil
+  seguir_seleccion()
   gfx.a = 1
   gfx.blit(modo == "voz" and IMG_VOZ or IMG_GUIT, 1, 0, 0, 0, W * P.K, H * P.K, 0, 0, W * S, H * S)
+  local abierto = desplegado or desp2
+  local libre = not abierto
 
-  selector(18, 86, W - 36, 32, clic and not desplegado)
+  -- VOZ / GUITARRA · BAJO
+  for _, m in ipairs({ "voz", "guitarra" }) do
+    local r = P["modo_" .. m]
+    pieza(m .. (modo == m and "_on" or "_off"), r[1], r[2])
+    if clic and libre and UI.dentro(r[1] - 30, r[2] - 22, r[3] + 60, r[4] + 22) and modo ~= m then
+      modo = m; UI.tema(modo); info = nil; aviso = nil; scroll = 0
+      reaper.SetProjExtState(0, EXT, "modo", modo)
+    end
+  end
+  zona("voz", P.modo_voz[1] - 30, P.modo_voz[2] - 22, P.modo_voz[3] + 60, P.modo_voz[4] + 22, "VOZ: para dobles y coros. Busca las sílabas y estira con cuidado las vocales largas.")
+  zona("guit", P.modo_guitarra[1] - 30, P.modo_guitarra[2] - 22, P.modo_guitarra[3] + 60, P.modo_guitarra[4] + 22, "GUITARRA · BAJO: para dobles de guitarra y bajo. Se fija en los golpes de púa y permite cuantizar a tempo.")
+  local AJm = AJ[modo]
 
   -- estado
   local guia, n_a = nil, 0
@@ -820,127 +1055,189 @@ local function bucle()
   local sub
   if aviso then sub = aviso
   elseif info then sub = info
+  elseif desplegado then sub = "ELÍGELA AQUÍ O PINCHA LA PISTA EN REAPER"
   elseif not guia then sub = "ELIGE LA PISTA DE REFERENCIA"
-  elseif n_a == 0 then sub = "MARCA LAS PISTAS A CUADRAR"
-  else sub = n_a .. (n_a > 1 and " PISTAS A CUADRAR" or " PISTA A CUADRAR") end
+  elseif n_a == 0 then sub = "MÁRCALAS O SELECCIÓNALAS EN REAPER (CTRL+CLIC)"
+  else sub = n_a .. (n_a > 1 and " PISTAS A ALINEAR" or " PISTA A ALINEAR") end
   local t0, t1 = reaper.GetSet_LoopTimeRange(false, false, 0, 0, false)
   if t1 > t0 and not aviso and not info then sub = sub .. " · SOLO SELECCIÓN" end
-  UI.texto(W / 2, 124, sub, 14, { color = (aviso or info) and "ocre" or "tinta", track = 1, alinear = "centro", maxw = W - 40 })
+  texto(W / 2, P.estado_y, sub, (aviso or info) and "ambar12" or "gris12", "centro", W - 60)
 
-  -- pista de referencia (desplegable)
-  local bx, by, bw, bh = 26, 172, W - 52, 30
-  local sobre_caja = UI.dentro(bx, by, bw, bh)
+  -- pista de referencia
+  local CR = P.campo_ref
+  local sobre_ref = UI.dentro(CR[1], CR[2], CR[3], CR[4])
   if guia then
-    muestra_color(guia, bx + 8, by + 7)
-    UI.texto(bx + 18, by + 5, select(2, reaper.GetTrackName(guia)), 14, { color = "tinta", maxw = bw - 60 })
-  else
-    UI.texto(bx + 12, by + 5, "Elige una pista…", 14, { color = "tinta_suave" })
+    muestra_color(guia, CR[1] + 8, CR[2] + 5)
+    campo({ CR[1] + 8, CR[2], CR[3] - 8, CR[4] }, select(2, reaper.GetTrackName(guia)), "blanco15", desplegado)
+  else campo(CR, "Elige una pista…", "gris15", desplegado) end
+  zona("ref", CR[1], CR[2] - 18, CR[3], CR[4] + 18, "PISTA DE REFERENCIA: la que está bien. Las demás se pegan a ella. Ábrela y pincha la pista aquí o en REAPER.")
+
+  -- pistas a alinear (solo las marcadas; todas se ven en su desplegable)
+  local F = P["filas_" .. modo]
+  local fx, fy, fw, fh, vis = F[1], F[2], F[3], F[4], F[5]
+  local lista, todas = {}, {}
+  for i = 0, nt - 1 do
+    local tr = reaper.GetTrack(0, i)
+    local g = reaper.GetTrackGUID(tr)
+    if g ~= guia_g then
+      todas[#todas + 1] = tr
+      if marcadas[g] then lista[#lista + 1] = tr end
+    end
   end
+  if libre and UI.rueda ~= 0 and UI.dentro(fx, fy, fw, fh * vis) then scroll = math.max(0, scroll - UI.rueda / 120) end
+  scroll = math.min(scroll, math.max(0, #lista - vis))
+  if #lista == 0 then
+    texto(W / 2, fy + fh * vis / 2 - 9, "AÚN NO HAY PISTAS", "gris12", "centro")
+    texto(W / 2, fy + fh * vis / 2 + 9, "ELÍGELAS EN EL DESPLEGABLE O EN REAPER", "gris12", "centro")
+  end
+  local y = fy
+  for k = math.floor(scroll) + 1, math.min(#lista, math.floor(scroll) + vis) do
+    local tr = lista[k]
+    pieza("fila_on", fx + 2, y + 3)
+    muestra_color(tr, fx + 32, y + 5)
+    texto(fx + 42, y + fh / 2, select(2, reaper.GetTrackName(tr)), "blanco15", nil, fw - 100)
+    texto(fx + fw - 6, y + fh / 2, #items_de(tr) .. " it.", "gris12", "der")
+    if clic and libre and UI.dentro(fx, y, 28, fh) then marcadas[reaper.GetTrackGUID(tr)] = nil; aviso = nil; info = nil end
+    y = y + fh
+  end
+  if #lista > vis then
+    local h = fh * vis * vis / #lista
+    rect(fx + fw - 2, fy + (fh * vis - h) * scroll / math.max(1, #lista - vis), 3, h, { 255, 168, 40 }, 0.6)
+  end
+  zona("filas", fx, fy, 30, fh * vis, "Pincha la luz de una pista para quitarla de la lista.")
+  local C2 = P["campo_" .. modo]
+  local sobre_c2 = UI.dentro(C2[1], C2[2], C2[3], C2[4])
+  campo(C2, desp2 and "Marca o desmarca las pistas…" or (#lista > 0 and "Añadir o quitar pistas…" or "Elige las pistas a alinear…"), "gris15", desp2)
+  zona("c2", C2[1], C2[2], C2[3], C2[4], "Elige las pistas a alinear. También puedes seleccionarlas en REAPER (Ctrl+clic para varias).")
 
   -- cuantizar a tempo (solo guitarra)
   if modo == "guitarra" then
-    if UI.dentro(20, 220, 46, 28) and clic and not desplegado then cuantizar = not cuantizar; guardar_cuant(); info = nil end
-    pieza(cuantizar and "tog_on" or "tog_off", 24, 222)
-    local a = cuantizar and 1 or 0.45
+    local q = P.cuantizar
+    pieza(cuantizar and "cuant_on" or "cuant_off", q[1], q[2])
+    if clic and libre and UI.dentro(q[1] - 4, q[2] - 4, q[3] + 8, q[4] + 8) then cuantizar = not cuantizar; guardar_cuant(); info = nil end
+    zona("cuant", q[1] - 40, q[2] - 26, q[3] + 80, q[4] + 26, "CUANTIZAR A TEMPO: primero lleva la referencia a la rejilla del proyecto y después pega las demás a ella.")
     for k, r in ipairs({ 8, 16, 32 }) do
-      local gx = 24 + (k - 1) * 52
-      local act = rejilla == r
-      pieza(act and "rej_on" or "rej_off", gx, 256, a)
-      UI.texto(gx + 25, 260, "1/" .. r, 14, { alinear = "centro", color = act and "crema" or "tinta", alpha = a })
-      if cuantizar and clic and not desplegado and UI.dentro(gx, 256, 50, 28) then rejilla = r; guardar_cuant() end
+      local b = P.rejilla[k]
+      pieza(rejilla == r and cuantizar and "rej_on" or "rej_off", b[1], b[2], cuantizar and 1 or 0.55)
+      if cuantizar and clic and libre and UI.dentro(b[1] - 2, b[2] - 2, b[3] + 4, b[4] + 4) then rejilla = r; guardar_cuant() end
     end
-    local sx0, sx1 = 248, 318
-    if cuantizar and not desplegado then
-      if clic and UI.dentro(sx0 - 8, 258, sx1 - sx0 + 16, 24) then UI.arrastre = "fq" end
-      if not UI.pulsado and UI.arrastre == "fq" then UI.arrastre = nil end
-      if UI.arrastre == "fq" then
-        local nv = math.floor(math.max(0, math.min(1, (UI.mx - sx0) / (sx1 - sx0))) * 100 + 0.5)
-        if nv ~= fuerza_q then fuerza_q = nv; guardar_cuant() end
-      end
-    end
-    pieza("mando", sx0 + (sx1 - sx0) * fuerza_q / 100 - 8, 259, a)
-    UI.texto(W - 22, 260, fuerza_q .. "%", 14, { alinear = "der", color = "tinta", alpha = a })
+    local r1, r3 = P.rejilla[1], P.rejilla[3]
+    zona("rej", r1[1], r1[2] - 26, r3[1] + r3[3] - r1[1], r3[4] + 44, "REJILLA: a qué nota se lleva cada golpe (corcheas, semicorcheas o fusas). Solo con CUANTIZAR encendido.")
   end
 
-  -- pistas a cuadrar (todas menos la referencia)
-  local L = modo == "voz" and P.lista_voz or P.lista_guitarra
-  local lx, top, lw, lh = L[1], L[2], L[3], L[4]
-  local lista = {}
-  for i = 0, nt - 1 do
-    local tr = reaper.GetTrack(0, i)
-    if reaper.GetTrackGUID(tr) ~= guia_g then lista[#lista + 1] = tr end
-  end
-  local vis = math.floor(lh / FILA)
-  if not desplegado and UI.rueda ~= 0 then scroll = math.max(0, scroll - UI.rueda / 120) end
-  scroll = math.min(scroll, math.max(0, #lista - vis))
-  local y = top
-  for k = math.floor(scroll) + 1, math.min(#lista, math.floor(scroll) + vis) do
-    local tr = lista[k]
-    local g = reaper.GetTrackGUID(tr)
-    local on = marcadas[g]
-    if on then UI.rect(lx, y, lw, FILA, { 196, 160, 120 }, 0.35)
-    elseif k % 2 == 0 then UI.rect(lx, y, lw, FILA, { 150, 120, 80 }, 0.1) end
-    pieza(on and "chk_on" or "chk_off", lx + 6, y + 4)
-    muestra_color(tr, lx + 28, y + 4)
-    local _, nm = reaper.GetTrackName(tr)
-    local x_nom = lx + 38 + reaper.GetTrackDepth(tr) * 10
-    UI.texto(x_nom, y + 2, nm, 14, { color = "tinta", maxw = lx + lw - x_nom - 44 })
-    UI.texto(lx + lw - 8, y + 5, #items_de(tr) .. " it.", 12, { color = "tinta_suave", alinear = "der" })
-    if clic and not desplegado and UI.dentro(lx, y, lw, FILA) then
-      marcadas[g] = (not on) or nil; aviso = nil; info = nil
-    end
-    y = y + FILA
-  end
-  if #lista > vis then
-    local h = lh * vis / #lista
-    local yb = top + (lh - h) * scroll / math.max(1, #lista - vis)
-    UI.rect(lx + lw - 3, yb, 3, h, { 98, 30, 32 }, 0.7)
-  end
+  -- ajustes
+  local K = P["perillas_" .. modo]
+  local vy = P["valores_y_" .. modo]
+  local k1, k2, k3 = K[1], K[2], K[3]
+  local v = control_perilla("fuerza", k1[1], k1[2], k1[3], AJm.fuerza / 100, 0.05, libre)
+  local nf = math.floor(v * 20 + 0.5) * 5
+  if arrastre == "fuerza" and UI.ctrl then nf = math.floor(v * 100 + 0.5) end
+  if nf ~= AJm.fuerza then AJm.fuerza = nf; guardar_aj() end
+  perilla(k1[1], k1[2], AJm.fuerza / 100); texto(k1[1], vy, AJm.fuerza .. " %", "gris12", "centro")
+  v = control_perilla("rango", k2[1], k2[2], k2[3], (AJm.rango - 20) / 280, 10 / 280, libre)
+  local nr = 20 + math.floor(v * 56 + 0.5) * 5
+  if nr ~= AJm.rango then AJm.rango = nr; guardar_aj() end
+  perilla(k2[1], k2[2], (AJm.rango - 20) / 280); texto(k2[1], vy, AJm.rango .. " ms", "gris12", "centro")
+  v = control_perilla("suav", k3[1], k3[2], k3[3], AJm.suav, 0.05, libre)
+  local ns = math.floor(v * 20 + 0.5) / 20
+  if ns ~= AJm.suav then AJm.suav = ns; guardar_aj() end
+  perilla(k3[1], k3[2], AJm.suav); texto(k3[1], vy, txt_suav(AJm.suav), "gris12", "centro")
+  local fz = P["finales_" .. modo]
+  pieza(AJm.finales and "fin_on" or "fin_off", fz[1], fz[2])
+  if clic and libre and UI.dentro(fz[1] - 4, fz[2] - 4, fz[3] + 8, fz[4] + 8) then AJm.finales = not AJm.finales; guardar_aj() end
+  zona("fuerza", k1[1] - 30, k1[2] - 52, 60, 100, modo == "guitarra"
+    and "FUERZA: cuánto se acerca a la referencia (100 % = clavado). Con CUANTIZAR también es cuánto se acerca a la rejilla."
+    or "FUERZA: cuánto se acerca a la referencia. 100 % = clavado; 60-80 % deja algo de vida al doble.")
+  zona("rango", k2[1] - 30, k2[2] - 52, 60, 100, "RANGO: el descuadre más grande que busca. Súbelo si la toma va muy desfasada; bájalo si confunde sílabas o golpes.")
+  zona("suav", k3[1] - 30, k3[2] - 52, 60, 100, "SUAVIDAD: CLAVADO pone más marcas y sigue cada detalle; NATURAL pone menos y estira más suave (menos clics). MEDIA es lo normal.")
+  zona("fin", fz[1] - 14, fz[2] - 26, fz[3] + 28, fz[4] + 52, "FINALES: las notas largas terminan a la vez que en la referencia.")
 
-  -- DETECTAR y ALINEAR
-  local B = P.botones
-  local activo = not desplegado
-  for k = 0, 1 do
-    local x0 = B[1] + k * B[5]
-    if activo and UI.dentro(x0, B[2], B[3], B[4]) then
-      UI.rect(x0 + 3, B[2] + 3, B[3] - 6, B[4] - 6, { 255, 250, 235 }, UI.pulsado and 0.08 or 0.2)
-      if clic then
-        if k == 0 then aviso = nil; detectar()
-        elseif alinear() then cerrar = true end
-      end
+  -- DETECTAR · ALINEAR · QUITAR
+  local botones = {
+    { "detectar", "DETECTAR: marca en rojo (en el item) dónde hay descuadres, sin tocar nada." .. (modo == "guitarra" and " Con CUANTIZAR marca en ámbar lo que va fuera de tempo." or "") },
+    { "alinear", "ALINEAR: pega las pistas marcadas a la referencia (solo en la selección de tiempo si la hay). Intro hace lo mismo; Ctrl+Z lo deshace." },
+    { "quitar", "QUITAR: deja las pistas marcadas como estaban antes de alinear (borra los marcadores de estirado)." },
+  }
+  for _, b in ipairs(botones) do
+    local r = P[b[1]]
+    local sobre = libre and UI.dentro(r[1], r[2], r[3], r[4])
+    local encendido = (b[1] == "alinear" and guia and n_a > 0) or (sobre and UI.pulsado)
+    pieza(b[1] .. (encendido and "_on" or "_off"), r[1], r[2])
+    if sobre and not UI.pulsado then rect(r[1] + 3, r[2] + 3, r[3] - 6, r[4] - 6, { 255, 255, 255 }, 0.06) end
+    zona(b[1], r[1], r[2] - 16, r[3], r[4] + 16, b[2])
+    if clic and sobre then
+      aviso = nil; info = nil
+      if b[1] == "detectar" then detectar()
+      elseif b[1] == "alinear" then
+        local ok_a, n_ok = alinear()
+        if ok_a then info = "ALINEADO · CTRL+Z PARA DESHACER" end
+      else quitar() end
     end
   end
 
-  -- lista desplegable de la referencia (encima de todo)
-  if desplegado then
-    local dy = by + bh
-    local max_f = math.max(3, math.floor((H - dy - 40) / FILA))
-    local nf = math.min(nt, max_f)
-    if UI.rueda ~= 0 then scroll_d = math.max(0, math.min(nt - nf, scroll_d - UI.rueda / 120)) end
-    UI.rect(bx, dy, bw, nf * FILA + 4, { 242, 234, 210 })
-    UI.rect(bx, dy, bw, nf * FILA + 4, { 62, 40, 30 }, 1, false)
+  -- desplegable de las pistas a alinear (se abre hacia arriba; queda abierto mientras marcas)
+  if desp2 then
+    local max_f = math.max(3, math.floor((C2[2] - 60) / FILA))
+    local nfil = math.min(#todas, max_f)
+    if UI.rueda ~= 0 then scroll_d2 = math.max(0, math.min(#todas - nfil, scroll_d2 - UI.rueda / 120)) end
+    scroll_d2 = math.min(scroll_d2, math.max(0, #todas - nfil))
+    local dy = C2[2] - nfil * FILA - 4
+    rect(C2[1] + 4, dy + 6, C2[3], nfil * FILA + 4, { 0, 0, 0 }, 0.4)
+    rect(C2[1], dy, C2[3], nfil * FILA + 4, FONDO_L)
+    rect(C2[1], dy, C2[3], nfil * FILA + 4, BORDE, 1, false)
+    local dentro_lista = UI.dentro(C2[1], dy, C2[3], nfil * FILA + 4)
     local yy = dy + 2
-    for i = math.floor(scroll_d), math.floor(scroll_d) + nf - 1 do
+    for k = math.floor(scroll_d2) + 1, math.min(#todas, math.floor(scroll_d2) + nfil) do
+      local tr = todas[k]
+      local g = reaper.GetTrackGUID(tr)
+      local on = marcadas[g]
+      local sobre = UI.dentro(C2[1], yy, C2[3], FILA)
+      if sobre then rect(C2[1] + 1, yy, C2[3] - 2, FILA, { 255, 255, 255 }, 0.06) end
+      pieza(on and "fila_on" or "fila_off", C2[1] + 4, yy + 3)
+      muestra_color(tr, C2[1] + 34, yy + 5)
+      texto(C2[1] + 44 + reaper.GetTrackDepth(tr) * 10, yy + FILA / 2, select(2, reaper.GetTrackName(tr)), on and "blanco15" or "gris15", nil, C2[3] - 100)
+      texto(C2[1] + C2[3] - 8, yy + FILA / 2, #items_de(tr) .. " it.", "gris12", "der")
+      if clic and sobre then marcadas[g] = (not on) or nil; aviso = nil; info = nil; clic = false end
+      yy = yy + FILA
+    end
+    if #todas > nfil then
+      local h = nfil * FILA * nfil / #todas
+      rect(C2[1] + C2[3] - 4, dy + 2 + (nfil * FILA - h) * scroll_d2 / math.max(1, #todas - nfil), 3, h, { 255, 168, 40 }, 0.6)
+    end
+    if clic and not dentro_lista and not sobre_c2 then desp2 = false; clic = false end
+  end
+
+  -- desplegable de la referencia (hacia abajo, encima de todo)
+  if desplegado then
+    local dy = CR[2] + CR[4]
+    local max_f = math.max(3, math.floor((H - dy - 40) / FILA))
+    local nfil = math.min(nt, max_f)
+    if UI.rueda ~= 0 then scroll_d = math.max(0, math.min(nt - nfil, scroll_d - UI.rueda / 120)) end
+    rect(CR[1] + 4, dy + 6, CR[3], nfil * FILA + 4, { 0, 0, 0 }, 0.4)
+    rect(CR[1], dy, CR[3], nfil * FILA + 4, FONDO_L)
+    rect(CR[1], dy, CR[3], nfil * FILA + 4, BORDE, 1, false)
+    local yy = dy + 2
+    for i = math.floor(scroll_d), math.floor(scroll_d) + nfil - 1 do
       local tr = reaper.GetTrack(0, i)
       if not tr then break end
       local g = reaper.GetTrackGUID(tr)
-      local sobre = UI.dentro(bx, yy, bw, FILA)
-      if g == guia_g then UI.rect(bx + 1, yy, bw - 2, FILA, { 98, 30, 32 }, 0.25)
-      elseif sobre then UI.rect(bx + 1, yy, bw - 2, FILA, { 196, 160, 120 }, 0.35) end
-      muestra_color(tr, bx + 8, yy + 4)
-      UI.texto(bx + 18 + reaper.GetTrackDepth(tr) * 10, yy + 2, select(2, reaper.GetTrackName(tr)), 14, { color = "tinta", maxw = bw - 40 })
-      if clic and sobre then
-        guia_g = g; marcadas[g] = nil; aviso = nil; info = nil; desplegado = false; clic = false
-      end
+      local sobre = UI.dentro(CR[1], yy, CR[3], FILA)
+      if g == guia_g then rect(CR[1] + 1, yy, CR[3] - 2, FILA, { 255, 168, 40 }, 0.18)
+      elseif sobre then rect(CR[1] + 1, yy, CR[3] - 2, FILA, { 255, 255, 255 }, 0.06) end
+      muestra_color(tr, CR[1] + 8, yy + 5)
+      texto(CR[1] + 18 + reaper.GetTrackDepth(tr) * 10, yy + FILA / 2, select(2, reaper.GetTrackName(tr)), g == guia_g and "blanco15" or "gris15", nil, CR[3] - 40)
+      if clic and sobre then guia_g = g; marcadas[g] = nil; aviso = nil; info = nil; desplegado = false; clic = false end
       yy = yy + FILA
     end
-    if clic and not sobre_caja then desplegado = false; clic = false end
+    if clic and not sobre_ref then desplegado = false; clic = false end
   end
-  if clic and sobre_caja then desplegado = not desplegado end
+  if clic and sobre_ref then desplegado = not desplegado; desp2 = false; clic = false end
+  if clic and sobre_c2 then desp2 = not desp2; desplegado = false; scroll_d2 = 0 end
 
+  dibujar_ayuda()
   local ch = UI.terminar()
-  if ch == 13 and not desplegado and alinear() then cerrar = true end
-  if ch == 27 and desplegado then desplegado = false; ch = 0 end
+  if ch == 13 and not desplegado and not desp2 then aviso = nil; info = nil; if alinear() then info = "ALINEADO · CTRL+Z PARA DESHACER" end end
+  if ch == 27 and (desplegado or desp2) then desplegado = false; desp2 = false; ch = 0 end
   if not cerrar and ch >= 0 and ch ~= 27 then reaper.defer(bucle) end
 end
 

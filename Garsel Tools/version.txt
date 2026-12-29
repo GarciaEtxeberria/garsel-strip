@@ -1,2 +1,2 @@
-2.6
-Autoalign 1.8: piel nueva (tolex crema de ampli con granate y marron oscuro) y abajo solo DETECTAR y ALINEAR, en los dos modos.
+3.0
+Las tres herramientas con la misma piel nueva (aluminio, pintura negra, perillas plateadas, botones con luz) y paneles amarillos de ayuda. Autoalign 3.0 con ajustes FUERZA, RANGO, SUAVIDAD, FINALES y boton QUITAR. Autogain 4.1 (objetivo en dB, hasta 4 pistas). Freezer 2.0.
