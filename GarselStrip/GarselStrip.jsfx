@@ -1,5 +1,5 @@
 desc:Garsel Strip
-options:maxmem=8388608 no_meter gmem=GarselStrip
+options:maxmem=8388608 no_meter gmem=GarselStrip gfx_hz=60
 // GARSEL STRIP - caja serie 500 (lunchbox) con modulos GarselStrip. Uso educativo.
 // Required Notice: Copyright (c) 2026 Garsel Audio (https://github.com/GarciaEtxeberria/garsel-strip)
 // Licencia: PolyForm Noncommercial 1.0.0 (prohibido venderlo). Ver LICENSE en el repositorio.
@@ -302,13 +302,13 @@ function hlp_t1(k) (
   k==3 ? ( #hlpa="SMACK: compresion que aplasta y da pegada."; #hlpb="Mas = mas compresion y mas cuerpo."; 1; ) :
   k==2 ? ( #hlpa="EXCITE: realce de agudos: brillo y ataque."; #hlpb="Al subirlo quita un poco de graves."; 1; ) :
   k==4 ? ( #hlpa="TIGHT: graves-medios (zona de 120 Hz)."; #hlpb="+ mas apretado y seco, - mas gordo."; 1; ) :
-  k==5 ? ( #hlpa="EDGE: velocidad del compresor del SMACK."; #hlpb="+ mas rapido (aplasta el golpe), - deja pasar el ataque."; 1; ) :
+  k==5 ? ( #hlpa="EDGE: caracter del compresor del SMACK."; #hlpb="+ mas suave y contenido, - golpe y cola algo mas fuertes."; 1; ) :
   k==6 ? ( #hlpa="BOOM: cola de los graves."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
   k==7 ? ( #hlpa="RING: cola de los medios (resonancia)."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
   k==8 ? ( #hlpa="SHINE: cola de los agudos (platos, aire)."; #hlpb="100 = intacta; bajalo para acortarla."; 1; ) :
   k==0 ? ( #hlpa="IN: nivel de entrada."; #hlpb="Mas = empuja mas al compresor y al EXCITE."; 1; ) :
-  k==1 ? ( #hlpa="GAIN: ganancia antes del proceso (se suma a IN)."; #hlpb=""; 1; ) :
-  k==9 ? ( #hlpa="TRIM: baja la salida (0 a -24 dB)."; #hlpb="Para compensar lo que sube el SMACK."; 1; ) :
+  k==12 ? ( #hlpa="ATTACK: solo el golpe inicial."; #hlpb="+ mas pegada, - mas suave. No toca la cola."; 1; ) :
+  k==13 ? ( #hlpa="SUSTAIN: cuerpo y cola despues del golpe."; #hlpb="+ mas largo, - mas corto y seco. No toca el golpe."; 1; ) :
   k==10 ? ( #hlpa="OUT: volumen de salida del modulo."; #hlpb=""; 1; ) :
   k==11 ? ( #hlpa="MIX: mezcla del modulo."; #hlpb="0 = original, 100 = todo procesado."; 1; ) :
   0;
@@ -615,7 +615,8 @@ function sm_step(i,d) local(b,t,k,tg,e,ch) ( b=sbase(i); t=slider(b)|0; ch=0; k=
     e!=0 ? ( ch=1; (sm_disc(t,k) || abs(e)<=d) ? SMB[b+5+k]=tg : SMB[b+5+k]+=(e>0?d:-d); ); k+=1; );
   ch; );
 
-// --- SMACK (tipo 1): parametros p0..p11 = Input, Gain, Excite, Smack, Tight, Edge, Boom, Ring, Shine, Trim, Output, Mix
+// --- SMACK (tipo 1): parametros p0..p14 = Input, Gain, Excite, Smack, Tight, Edge, Boom, Ring, Shine, Trim, Output, Mix, Attack, Sustain, marca v7
+// Gain y Trim ya no estan en la cara (hacian lo mismo que Input y Output): siguen activos por dentro para los proyectos de antes
 // presets de fabrica del SMACK (valores reales: p0..p11 + delta)
 MPR=5200000; MPRN=5290000; MPNS=5291000;            // presets: MPR+t*4096+n*32+k (valor real; -999999999 = no lo toca), nombres en cadenas MPNS[t]+n
 memset(MPR,-999999999,4096*21);
@@ -984,6 +985,58 @@ strcpy(72,"FX - Vocal Reverb De-Essed"); RPT[176]=13002; RPT[177]=20001;
 strcpy(73,"FX - Lo-Fi Delay Throw"); RPT[184]=12010; RPT[185]=20017;
 strcat(450,"|>FX|FX - Vocal Reverb De-Essed|<FX - Lo-Fi Delay Throw"); RPN=23;
 
+// ---- V3.23: SMACK v7, mandos ATTACK (12), SUSTAIN (13) y marca de version (14); tablas aqui: no toca los archivos de data/
+setp(1,12,-100,100,0); setp(1,13,-100,100,0); setp(1,14,0,1,0.9); i=12; loop(3, PSTEP[32+i]=0; PUNIT[32+i]=0; i+=1;);
+function smkp(n,a,s,o) local(k) ( k=MPR+4096+n*32; k[12]=a; k[13]=s; k[14]=1; k[10]=o; );   // preset: ATTACK, SUSTAIN, OUT
+// presets de fabrica con ATTACK / SUSTAIN (28-12): OUT compensado; tambien el OUT del SMACK en los presets de caja 2 y 4
+smkp(1,10,15,-9.1); smkp(2,25,-10,-11.24); smkp(3,30,-20,-10.74); smkp(4,35,-35,-12.41); smkp(5,10,20,-10.22); smkp(6,20,-35,-10.12); smkp(7,30,-10,-12.32); smkp(8,35,-25,-13.86); smkp(9,15,20,-10.18); smkp(10,-15,10,-5.51); smkp(11,-15,20,-13.79); smkp(12,-20,30,-14.66); smkp(13,20,0,-8.98); smkp(14,25,-10,-10.14); smkp(15,0,0,-0.56);
+RPO[8]+=-2.21; RPO[14]+=-2.29;   // Kick Metalcore (SMACK Kyle Black Click), Snare Blink Thick (SMACK Sample-Like Snap)
+// ---- V3.24: 23 presets mas de SMACK (38). ATTACK / SUSTAIN salen de los dB publicados en guias de mezcla, pasados a la escala de los mandos.
+// Orden nuevo por instrumento: SMN[n] = numero de ahora del preset que hasta la V3.23 era el n (para el rotulo de los proyectos y los presets de caja)
+SMN=5320000; SMN[1]=1; SMN[2]=2; SMN[3]=3; SMN[4]=4; SMN[5]=9; SMN[6]=10; SMN[7]=11; SMN[8]=12; SMN[9]=18; SMN[10]=21; SMN[11]=24; SMN[12]=25; SMN[13]=28; SMN[14]=29; SMN[15]=38;
+memcpy(SMN+32,MPR+4096+32,15*32); memset(MPR+4096+32,-999999999,40*32); i=1; loop(15, memcpy(MPR+4096+SMN[i]*32,SMN+i*32,32); i+=1;);
+function smkn(n,ex,sm,ti,ed,bo,ri,sh,ou,mx,at,su) local(k) ( k=MPR+4096+n*32; k[0]=k[1]=k[9]=0; k[2]=ex; k[3]=sm; k[4]=ti; k[5]=ed; k[6]=bo; k[7]=ri; k[8]=sh; k[10]=ou; k[11]=mx; k[12]=at; k[13]=su; );
+smkn(5,30,30,0,0,100,80,100,-7.8,100,35,-25);   // KICK - Dense Mix
+smkn(6,15,0,0,0,100,80,100,-1.3,100,50,-100);   // KICK - Short Thump
+smkn(7,0,0,-15,0,100,100,100,-1.1,100,0,60);   // KICK - 808 Sustain
+smkn(8,25,25,0,0,100,100,100,-4.9,100,10,0);   // KICK - Wanasek Touch
+smkn(13,75,45,15,0,100,85,100,-11.6,100,35,-30);   // SNARE - High Crack
+smkn(14,40,40,0,0,100,100,100,-10.9,100,30,-20);   // SNARE - Cut Through
+smkn(15,30,30,0,0,100,55,100,-8.7,100,25,-40);   // SNARE - Ring Control
+smkn(16,0,20,-15,0,100,100,100,-2.1,100,-25,30);   // SNARE - Spike Tamer
+smkn(17,50,60,0,0,100,100,100,-12.9,35,35,-20);   // SNARE - Parallel Snap
+smkn(19,30,30,-10,0,100,100,100,-5.8,100,25,-30);   // TOMS - Tight Attack
+smkn(20,15,0,0,0,100,100,65,-0.3,100,10,-70);   // TOMS - Cymbal Bleed Cut
+smkn(22,0,0,0,0,100,100,100,-0.6,100,0,-30);   // OH - Dry Room
+smkn(23,0,0,0,0,100,100,100,-0.6,100,-20,0);   // OH - Soft Sticks
+smkn(26,0,35,0,0,100,100,100,-3.8,100,-10,40);   // ROOM - Big Decay
+smkn(27,0,20,0,0,100,100,100,-2.3,100,0,-30);   // ROOM - Tight Break
+smkn(30,20,20,0,0,100,100,100,-6.1,100,10,-15);   // DRUM BUS - Bite
+smkn(31,40,80,0,0,100,100,100,-12.1,30,50,-20);   // DRUM BUS - Parallel Crush
+smkn(32,25,25,0,0,100,100,100,-1,100,30,0);   // BASS - Punk Pick
+smkn(33,15,0,0,0,100,100,100,-0.7,100,65,0);   // BASS - Finger Attack
+smkn(34,10,0,0,0,100,100,100,-0.7,100,10,0);   // GTR - Palm Mute Bite
+smkn(35,0,0,0,0,100,100,100,0,100,-20,0);   // GTR - Soft Pick
+smkn(36,10,0,0,0,100,100,100,-1.1,100,30,-20);   // GTR - Acoustic Pluck
+smkn(37,0,15,0,0,100,100,100,-2.9,100,0,60);   // GTR - Solo Sustain
+MPNS[1]=530; MPRN[1]=38; i=1; loop(38, MPR[4096+i*32+14]=0.9; i+=1;);
+i=0; loop(240, floor(RPT[i]/1000)==1 && RPT[i]%1000>0 ? RPT[i]=1000+SMN[RPT[i]%1000]; i+=1;);
+strcpy(531,"KICK - Round"); strcpy(532,"KICK - Punch"); strcpy(533,"KICK - Kyle Black Click"); strcpy(534,"KICK - Metal Click"); strcpy(535,"KICK - Dense Mix"); strcpy(536,"KICK - Short Thump"); strcpy(537,"KICK - 808 Sustain"); strcpy(538,"KICK - Wanasek Touch"); strcpy(539,"SNARE - Fat"); strcpy(540,"SNARE - Dry Tight"); strcpy(541,"SNARE - Crack"); strcpy(542,"SNARE - Sample-Like Snap"); strcpy(543,"SNARE - High Crack"); strcpy(544,"SNARE - Cut Through"); strcpy(545,"SNARE - Ring Control"); strcpy(546,"SNARE - Spike Tamer"); strcpy(547,"SNARE - Parallel Snap"); strcpy(548,"TOMS - Boom"); strcpy(549,"TOMS - Tight Attack"); strcpy(550,"TOMS - Cymbal Bleed Cut"); strcpy(551,"OH - Shine"); strcpy(552,"OH - Dry Room"); strcpy(553,"OH - Soft Sticks"); strcpy(554,"ROOM - Smash"); strcpy(555,"ROOM - Smash Extreme"); strcpy(556,"ROOM - Big Decay"); strcpy(557,"ROOM - Tight Break"); strcpy(558,"DRUM BUS - Punch"); strcpy(559,"DRUM BUS - Aggressive"); strcpy(560,"DRUM BUS - Bite"); strcpy(561,"DRUM BUS - Parallel Crush"); strcpy(562,"BASS - Punk Pick"); strcpy(563,"BASS - Finger Attack"); strcpy(564,"GTR - Palm Mute Bite"); strcpy(565,"GTR - Soft Pick"); strcpy(566,"GTR - Acoustic Pluck"); strcpy(567,"GTR - Solo Sustain"); strcpy(568,"DEFAULT - Level Matched"); 
+strcpy(401,"Default|>KICK|KICK - Round|KICK - Punch|KICK - Kyle Black Click|KICK - Metal Click|KICK - Dense Mix|KICK - Short Thump|KICK - 808 Sustain|<KICK - Wanasek Touch|>SNARE|SNARE - Fat|SNARE - Dry Tight|SNARE - Crack|SNARE - Sample-Like Snap|SNARE - High Crack|SNARE - Cut Through|SNARE - Ring Control|SNARE - Spike Tamer|<SNARE - Parallel Snap|>TOMS|TOMS - Boom|TOMS - Tight Attack|<TOMS - Cymbal Bleed Cut|>OH|OH - Shine|OH - Dry Room|<OH - Soft Sticks|>ROOM|ROOM - Smash|ROOM - Smash Extreme|ROOM - Big Decay|<ROOM - Tight Break|>DRUM BUS|DRUM BUS - Punch|DRUM BUS - Aggressive|DRUM BUS - Bite|<DRUM BUS - Parallel Crush|>BASS|BASS - Punk Pick|<BASS - Finger Attack|>GTR|GTR - Palm Mute Bite|GTR - Soft Pick|GTR - Acoustic Pluck|<GTR - Solo Sustain|>DEFAULT|<DEFAULT - Level Matched");
+function smke(e,p,x,y,w,r,fy) local(k) ( k=ELT+2000+e*16; k[1]=p; k[2]=x; k[3]=y; k[5]=k[6]=w; k[7]=r; k[13]=fy; );
+smke(7,0,110,1555,158,44,1680); smke(8,12,160,1310,156,44,2944); smke(9,13,440,1310,156,44,2944); smke(10,10,300,1555,158,44,1680); smke(11,11,490,1555,158,44,1680);
+// Un SMACK guardado antes de la V3.23 (proyecto, preset de usuario, copiar/pegar) no trae la marca: ATTACK y SUSTAIN a 0
+// y GAIN / TRIM pasan a IN / OUT (lo que no quepa se queda por dentro). Suena igual que antes.
+function td_put(j,v) ( slider(j)=v; SMB[j]=v; sliderchange(slider(j)); );
+function td_fold(b,a,c) local(la,ha,lc,hc,va,vc,d) (
+  la=PMIN[32+a]; ha=PMAX[32+a]; lc=PMIN[32+c]; hc=PMAX[32+c]; va=la+slider(b+5+a)*(ha-la); vc=lc+slider(b+5+c)*(hc-lc);
+  abs(vc)>0.01 ? ( d=max(la,min(ha,va+vc))-va; td_put(b+5+a,(va+d-la)/(ha-la)); td_put(b+5+c,(vc-d-lc)/(hc-lc)); ); );
+function td_fix() local(i,b) ( i=0; loop(NS, b=sbase(i);
+  (slider(b)|0)==1 && slider(b+5+14)<0.75 ? ( td_put(b+5+12,0.5); td_put(b+5+13,0.5); td_fold(b,0,1); td_fold(b,10,9); );
+  // marca: 0 = antes de la V3.23, 1 = V3.23, 0.9 = ahora. Los presets cambiaron de numero: se corrige el rotulo una vez
+  (slider(b)|0)==1 && abs(slider(b+5+14)-0.9)>0.01 ? ( td_put(b+5+14,0.9); slider(b+4)>=1 && slider(b+4)<=15 ? td_put(b+4,SMN[slider(b+4)|0]); );
+  i+=1;); );
+
 function interp5(t,v) local(i,u) ( v=min(max(v,0),100)/25; i=min(floor(v),3); u=v-i; t[i]*(1-u)+t[i+1]*u; );
 function rbj(c,type,f,q,g) local(w,al,cs,A,a0,sq,sn)
 (
@@ -1010,6 +1063,32 @@ function split3b(u,s,co) local(a,r) (
 );
 
 // ---------------- un modulo por ranura (espacios de nombres s0..s7) ----------------
+// ---------------- SMACK v7 (V3.23): v6 + ATTACK / SUSTAIN ----------------
+// ATTACK / SUSTAIN: envolventes diferenciales (sin umbral). El detector escucha la entrada del modulo y la ganancia se
+// aplica despues del techo: antes, el compresor y el techo del SMACK se comerian el golpe. Con los dos a 0 no se calcula nada.
+// ATTACK = seguidor rapido - lento (11 ms). SUSTAIN = caida larga (260 ms) - corta (45 ms). Retencion de 12,5 ms: no tiembla con los graves.
+function td_cf(ms) ( 1-exp(-1/(ms*0.001*srate)) );
+function td_set(a,s,gt) instance(tdA tdS tdON tdkG tdkL tdkQ tdH tdrF tdrS tdrL tdrP tdC tdrun) (
+  tdA=a/100; tdS=s/100; tdON=abs(a)+abs(s)>0.05; !tdON ? tdrun=0;
+  tdkG=td_cf(0.4); tdkL=td_cf(11); tdkQ=1-exp(-4/(0.012*srate)); tdH=floor(0.0125*srate);
+  tdrF=8.685889638/(0.06*srate); tdrS=8.685889638/(0.045*srate); tdrL=8.685889638/(0.26*srate); tdrP=8.685889638/(1.2*srate);
+  tdC=max(0.989,0.989*gt); );
+function td_run(a) instance(tdA tdS tdkG tdkL tdkQ tdH tdrF tdrS tdrL tdrP tdrun tm0 tm1 thc tF tL tSh tLg tPk tVs tWq tG tg tcn tgl) local(v,dn,fl,z,G,h) (
+  !tdrun ? ( thc=tm0=tm1=0; tm1=a; tF=tL=tSh=tLg=tPk=8.685889638*log(max(a,0.000031623)); tVs=0; tWq=1; tG=tg=0; tgl=1; tcn=3; tdrun=1; );
+  thc+=1; thc>=tdH ? ( thc=0; tm0=tm1; tm1=0; ); a>tm1 ? tm1=a; h=max(tm0,tm1);
+  v=8.685889638*log(max(h,0.000031623));
+  tF= v>tF ? v : max(tF-tdrF,v); tL= tF>tL ? tL+(tF-tL)*tdkL : tF;
+  tSh= v>tSh ? v : max(tSh-tdrS,v); tLg= v>tLg ? v : max(tLg-tdrL,v); tPk= v>tPk ? v : tPk-tdrP;
+  tcn=(tcn+1)&3; tcn==0 ? (
+    dn=tPk-v; fl=min(max((v+75)*0.1,0),1);       // proteccion: no realza el fondo ni lo que queda muy por debajo del ultimo golpe
+    z=min(tLg-tSh,18); tVs= z>tVs ? tVs+(z-tVs)*tdkQ : z;
+    tWq+=((tdS>0 ? min(max((46-dn)*0.05,0),1)*fl : 1)-tWq)*tdkQ;
+    G=tdA*min(tF-tL,18)*0.95*min(max((32-dn)*0.1,0),1)*fl+tdS*tVs*1.1*tWq;
+    z=exp(2*G/(G>0?15:24)); tG=(G>0?15:24)*(z-1)/(z+1); );
+  tg+=(tG-tg)*tdkG; tgl=exp(tg*0.115129255); );
+// techo suave de salida: solo actua en lo que ATTACK / SUSTAIN suben; sin realce la senal pasa intacta
+function td_lim(v,g,c) local(a,t,z) ( a=abs(v); g>1 && a>0.7*c ? ( t=max(0.7*c,a/g); a>t ? (
+    t<c*0.9999 ? ( z=exp(-2*(a-t)/(c-t)); a=t+(c-t)*(1-z)/(1+z); ) : a=min(a,c); ); v<0?-a:a; ) : v; );
 // ---------------- SMACK v6 (V3.17): medido mando a mando con las grabaciones del original ----------------
 // EQ (TIGHT, EXCITE) -> compresor de banda ancha con detector de media (SMACK, EDGE) -> puertas por banda -> techo.
 // BOOM, RING y SHINE no son volumenes: cada una es un expansor con suelo fijo que recorta la cola de su banda.
@@ -1056,6 +1135,7 @@ function smk_setup(b) instance(CO ST gin tgon gout mixw EXON SMON BON aA aR aT a
   k=vshn; gSa=smk_cf(exp(smk_t3(k,-2.29091,-2.65344,-3.13956))); gSr=smk_cf(exp(smk_t3(k,4.83791,5.12594,4.77488))*max(k/50,1)); gSs=smk_t3(k,1.2415,0.663395,0.682953); gSk=exp(smk_t3(k,1.49851,0.161759,1.28582));
           gSt=smk_t3(k,-1.66713,-13.6902,-30.7673); k>50 ? gSt+=(-62-gSt)*(k-50)/50;
   gout=10^((vtr+vou)/20); mixw=vmx/100;
+  this.td_set(pu(b,1,12),pu(b,1,13),gout);
 );
 function smk_eq(u,s) instance(CO tgon EXON)
 ( u=bq(bq(u,CO+0,s),CO+5,s+2); tgon ? u=bq(u,CO+10,s+4);
@@ -1063,7 +1143,7 @@ function smk_eq(u,s) instance(CO tgon EXON)
 // ganancia de una puerta: baja con pendiente S desde el umbral T hasta el suelo F, con codo suave K
 function smk_gt(e,T,S,F,K) local(u) ( u=S*(T-8.685889638*log(e+0.0000001)); u=K*log(1+exp(min(u/K,60))); u=F-K*log(1+exp(min((F-u)/K,60))); exp(-max(u,0)*0.115129255); );
 function smk_cl(u) ( u=u/(1+abs(u*0.501187)^4.65)^0.2150538; min(max(u,-0.989),0.989); );
-function smk_run() instance(CO ST gin gout mixw SMON BON aA aR aT aS aK aM dtl gBa gBr gBt gBs gBk gRa gRr gRt gRs gRk gSa gSr gSt gSs gSk onB onR onS e1 vEb vEr vEs vGc vGb vGr vGs vCn)
+function smk_run() instance(tdON tdC tgl CO ST gin gout mixw SMON BON aA aR aT aS aK aM dtl gBa gBr gBt gBs gBk gRa gRr gRt gRs gRk gSa gSr gSt gSs gSk onB onR onS e1 vEb vEr vEs vGc vGb vGr vGs vCn)
   local(dl0,dr0,ul,ur,d,z,s,ll,lr,re,ml,mr,hl,hr)
 (
   dl0=xl; dr0=xr; vCn=(vCn+1)&3; s=ST+50;
@@ -1085,6 +1165,7 @@ function smk_run() instance(CO ST gin gout mixw SMON BON aA aR aT aS aK aM dtl g
     ul=ll*vGb+ml*vGr+hl*vGs; ur=lr*vGb+mr*vGr+hr*vGs;
   );
   ul=smk_cl(ul)*gout; ur=smk_cl(ur)*gout;
+  tdON ? ( this.td_run(max(abs(dl0),abs(dr0))); d=max(abs(ul),abs(ur))*tgl; z= d>0.000001 ? tgl*td_lim(d,tgl,tdC)/d : tgl; ul*=z; ur*=z; );   // L y R con la misma ganancia: no mueve la imagen
   xl=dl0+(ul-dl0)*mixw; xr=dr0+(ur-dr0)*mixw;
 );
 // auto gain perceptivo (ponderacion K, entrada contra salida del modulo)
@@ -1099,9 +1180,9 @@ function ag_run(i0,i1) instance(za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 
   (pi>0.000001 && po>0.000001) ? g+=(min(max(sqrt(pi/po),0.0631),15.85)-g)*kkg;
   xl*=g; xr*=g;
 );
-function slot_reset() instance(CO ST e1 vEb vEr vEs vGc vGb vGr vGs vCn ef es za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 zp1 zp2 zq1 zq2 pi po g mtr)
+function slot_reset() instance(tdrun CO ST e1 vEb vEr vEs vGc vGb vGr vGs vCn ef es za1 za2 zb1 zb2 zc1 zc2 zd1 zd2 zm1 zm2 zn1 zn2 zp1 zp2 zq1 zq2 pi po g mtr)
 (
-  memset(ST,0,400); e1=0; vEb=vEr=vEs=0; vGc=vGb=vGr=vGs=1; vCn=3; ef=-100; es=-100;
+  memset(ST,0,400); tdrun=0; e1=0; vEb=vEr=vEs=0; vGc=vGb=vGr=vGs=1; vCn=3; ef=-100; es=-100;
   za1=za2=zb1=zb2=zc1=zc2=zd1=zd2=zm1=zm2=zn1=zn2=zp1=zp2=zq1=zq2=pi=po=0; g=1; mtr=0;
 );
 // ===== modulo tipo 2 (convertido) =====
@@ -4451,9 +4532,9 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     lv=pu(sbase(i),13,3); y=80+log(max(lv,1500)/1500)/log(8)*440;
     gfx_set(0.77,0.62,0.29,1); gfx_triangle(X(sx+(y-12)/2),Y(TOP+253),X(sx+(y+12)/2),Y(TOP+253),X(sx+y/2),Y(TOP+263));
     gfx_set(0.94,0.92,0.86,1); gfx_setfont(1,"Arial",max(7,10*sc));
-    sprintf(#gt,"%.1fk",lv/1000); gfx_measurestr(#gt,c,yy); gfx_x=X(sx+y/2)-c/2; gfx_y=Y(TOP+245)-yy; gfx_drawstr(#gt);
+    sprintf(#gt,"%.1fk",lv/1000); gfx_measurestr(#gt,c,yy); gfx_x= y>400 ? X(sx+y/2-10)-c : X(sx+y/2+10); gfx_y=Y(TOP+257)-yy/2; gfx_drawstr(#gt);
   );
-  t==9 ? (   // EL8 (11-12): sentido de ATTACK y RELEASE: 0 = rapido (FAST), 10 = lento (SLOW)
+  0 ? (   // EL8 (11-12; ahora va impreso en la cara): sentido de ATTACK y RELEASE: 0 = rapido (FAST), 10 = lento (SLOW)
     gfx_setfont(1,"Arial",max(7,10*sc),'b'); gfx_set(0.91,0.9,0.87,0.95);
     k=0; loop(2, c= k==0 ? 189/2 : 433/2;
       strcpy(#gt,"FAST"); gfx_measurestr(#gt,lv,yy); gfx_x=X(sx+c-46)-lv/2; gfx_y=Y(TOP+425)-yy/2; gfx_drawstr(#gt);
@@ -4468,13 +4549,13 @@ function MODGFX(i,t,sx) local(lv,n,k,y,yy,c) (
     gfx_measurestr(#gt,c,yy); gfx_x=X(sx+217.5)-c/2; gfx_y=Y(TOP+430.3)-yy/2; gfx_drawstr(#gt);
   );
 );
-function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_5.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_3.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_2.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee_2.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi.png") : t==20 ? gfx_loadimg(31,"img/atlas_imager_2.png"); );
+function LOADT(t) ( t==1 ? gfx_loadimg(11,"img/atlas_smack_n1.png") : t==2 ? gfx_loadimg(12,"img/atlas_gate_n1.png") : t==3 ? gfx_loadimg(13,"img/atlas_preamp_n1.png") : t==5 ? gfx_loadimg(14,"img/atlas_n7611new_n1.png") : t==6 ? gfx_loadimg(15,"img/atlas_n7611old_n1.png") : t==7 ? gfx_loadimg(16,"img/atlas_n7611black_n1.png") : t==8 ? gfx_loadimg(17,"img/atlas_vcaone_n1.png") : t==9 ? gfx_loadimg(18,"img/atlas_el8_n1.png") : t==10 ? gfx_loadimg(19,"img/atlas_l2a_n1.png") : t==11 ? gfx_loadimg(20,"img/atlas_rupert_n1.png") : t==12 ? gfx_loadimg(21,"img/atlas_drive_n1.png") : t==13 ? gfx_loadimg(22,"img/atlas_deesser_n1.png") : t==14 ? gfx_loadimg(23,"img/atlas_jimmy_n1.png") : t==15 ? gfx_loadimg(24,"img/atlas_bassglue_n1.png") : t==16 ? gfx_loadimg(25,"img/atlas_drumsglue_n1.png") : t==17 ? gfx_loadimg(26,"img/atlas_gangglue_n1.png") : t==18 ? gfx_loadimg(27,"img/atlas_trimmer_n1.png") : t==4 ? gfx_loadimg(28,"img/atlas_seriee_n1.png") : t==19 ? gfx_loadimg(29,"img/atlas_nevapi_n1.png") : t==20 ? gfx_loadimg(31,"img/atlas_imager_n1.png"); );
 function S_clh(i) ( i==0?s0.clh:i==1?s1.clh:i==2?s2.clh:i==3?s3.clh:i==4?s4.clh:i==5?s5.clh:i==6?s6.clh:s7.clh; );
 function S_clr(i) ( i==0?s0.clh=0:i==1?s1.clh=0:i==2?s2.clh=0:i==3?s3.clh=0:i==4?s4.clh=0:i==5?s5.clh=0:i==6?s6.clh=0:s7.clh=0; );
 function S_mtr(i) ( i==0?s0.mtr:i==1?s1.mtr:i==2?s2.mtr:i==3?s3.mtr:i==4?s4.mtr:i==5?s5.mtr:i==6?s6.mtr:s7.mtr; );
 function S_inval(i) ( i==0?s0.ltyp=-1:i==1?s1.ltyp=-1:i==2?s2.ltyp=-1:i==3?s3.ltyp=-1:i==4?s4.ltyp=-1:i==5?s5.ltyp=-1:i==6?s6.ltyp=-1:s7.ltyp=-1; );
 function sm_snapdisc(i) local(b,t,k) ( b=sbase(i); t=slider(b)|0; k=0; loop(26, sm_disc(t,k) ? SMB[b+5+k]=slider(b+5+k); k+=1;); );
-function setup_all() local(i,n) ( SMACT=1; SMI ? ( i=0; loop(NS, sm_snapdisc(i); i+=1;); ); n=0; i=0; loop(NS, slider(sbase(i))>0.5 && n==i ? n+=1; S_setup(i); i+=1;); NUSED=n; );
+function setup_all() local(i,n) ( td_fix(); SMACT=1; SMI ? ( i=0; loop(NS, sm_snapdisc(i); i+=1;); ); n=0; i=0; loop(NS, slider(sbase(i))>0.5 && n==i ? n+=1; S_setup(i); i+=1;); NUSED=n; );
 
 // ---------------- acciones del interfaz ----------------
 function aut(idx) ( slider_automate(slider(idx)); );
@@ -4719,6 +4800,107 @@ function cm_hit() local(r,i)
   gfx_dirty=1; );
 
 INITOK=1;
+// ---------------- caras nuevas (30-12) ----------------
+// EL8: los 4 mandos grandes son diales numerados de 248 px; en la imagen, lo demas va 64 px a la derecha. L2A: palanca LIMIT/COMPRESS centrada
+i=0; loop(ELN[9], k=ELT+18000+i*16;
+  k[5]==240 ? ( k[5]=k[6]=248; k[7]=70; k[2]= k[2]<300 ? 178 : 422; k[3]= k[3]<600 ? 476 : 762; k[12]=k[13]=0; ) : k[4]>=0 ? k[12]+=64; i+=1;);
+BGI[109]=1984;
+i=0; loop(ELN[10], k=ELT+20000+i*16; k[0]==2 ? k[2]=300; i+=1;);
+// ---------------- dibujo nitido y rapido (30-12) ----------------
+// Cada modulo se compone a tamano real (imagen 108) y se reduce promediando los pixeles (sin saltos: antes se veia pixelado).
+// El resultado queda guardado (100+ranura) y luego solo se rehace el trocito del mando que cambia. La caja va en la 109.
+EFR=6140000; SKEY=6142000; BGK=6142100; BGTM=6142200; BGK[0]=-1; memset(SKEY,-1,64);
+function QB(im,sx,sy,sw,sh,dx,dy,dw,dh) local(rx,ry,k,ox,oy) (   // reduccion con 4 muestras repartidas por el area
+  rx=sw/dw; ry=sh/dh; gfx_mode=2;
+  (rx>1.5 && ry>1.5) ? ( k=0; loop(4, ox=(rx-1)/2+((k&1)?0.25:-0.25)*rx; oy=(ry-1)/2+((k&2)?0.25:-0.25)*ry; gfx_a=1/(k+1);
+      gfx_blit(im,1,0, max(0,sx+ox),max(0,sy+oy),sw,sh, dx,dy,dw,dh); k+=1;); gfx_a=1; )
+  : ( gfx_a=1; gfx_blit(im,1,0, max(0,sx+(rx-1)/2),max(0,sy+(ry-1)/2),sw,sh, dx,dy,dw,dh); );
+  gfx_mode=0; );
+function EST(i,t,b,E) local(k,v) ( k=E[0];                         // estado de un mando: si no cambia, no se redibuja
+  k==1 ? floor(max(0,min(1,slider(b+5+E[1])))^(1/E[8])*63+0.5) :
+  (k==2 || k==11) ? floor(pu(b,t,E[1])-PMIN[t*32+E[1]]+0.5) :
+  k==3 ? ( v=max(0,min(1,(pu(b,t,E[1])-E[10])/(E[11]-E[10]))); floor(E[9]-v*(E[9]-E[3])+0.5); ) :
+  k==4 ? (IND(i,t,E[11])?1:0) :
+  k==5 ? (floor(pu(b,t,E[1])+0.5)==E[10] ? 1 : 0) :
+  k==8 ? (((floor(pu(b,t,E[1])+0.5))&E[10])==E[10] ? 1 : 0) :
+  k==9 ? floor(K9u(b,E)*63+0.5) :
+  k==12 ? floor(max(0,min(1,slider(b+5+E[1])))^(1/E[8])*63+0.5)*1000+floor(max(0,min(1,slider(b+5+E[9])))*270+0.5) :
+  k==10 ? floor(max(0,min(1,-METER(i,t,E[11])/12))*24+0.5) : 0; );
+function EFB(E,f,yy) local(w,h) ( w=E[5]; h=E[6]; gfx_blit(E[4],1,0, E[12]+(f%8)*w,E[13]+floor(f/8)*h,w,h, floor(E[2]-w/2),floor(yy-h/2),w,h); );
+function EDR(E,f) local(k,rs,v,g) ( k=E[0]; gfx_a=1;               // un mando, a tamano real, en la 108
+  (k==1 || k==2 || k==4 || k==8 || k==9 || k==11 || (k==5 && E[4]>=0)) ? EFB(E,f,E[3]) :
+  k==3 ? ( gfx_set(1,1,1,0.6); gfx_rect(122,f-1,E[2]-152,2); gfx_set(1,1,1,1); EFB(E,0,f); ) :
+  k==10 ? ( EFB(E,0,E[3]); gfx_a=f/24; f>0 ? EFB(E,1,E[3]); gfx_a=1; ) :
+  k==12 ? ( rs=E[10]; v=(f%1000)/270; g=floor(f/1000);
+    gfx_blit(E[4],1,(-135+270*v)*$pi/180, E[14],E[15],rs,rs, floor(E[2]-rs/2),floor(E[3]-rs/2),rs,rs);
+    gfx_blit(E[4],1,0, E[12]+(g%8)*E[5],E[13]+floor(g/8)*E[6],E[5],E[6], floor(E[2]-E[7]/2),floor(E[3]-E[7]/2),E[7],E[7]); ); );
+function EBX(E) local(k,w,h) ( k=E[0]; w=(k==12 ? max(E[10],E[7]) : E[5])/2+2; h=(k==12 ? max(E[10],E[7]) : E[6])/2+2;
+  bx0=E[2]-w; bx1=E[2]+w; by0=E[3]-h; by1=(k==3 ? E[9] : E[3])+h; k==3 ? bx0=min(bx0,118); );
+function SREG(i,t,x0,y0,x1,y1) local(j,E,rx,ry,a0,a1,c0,c1) (     // rehace un trozo de la cara de la ranura i
+  rx=600/FWP; ry=1800/FHP; a0=max(0,floor(x0/rx)-1); a1=min(FWP,ceil(x1/rx)+1); c0=max(0,floor(y0/ry)-1); c1=min(FHP,ceil(y1/ry)+1);
+  x0=max(0,floor(a0*rx)-3); x1=min(600,ceil(a1*rx)+3); y0=max(0,floor(c0*ry)-3); y1=min(1800,ceil(c1*ry)+3);
+  gfx_dest=108; gfx_set(0.09,0.085,0.08,1); gfx_rect(x0,y0,x1-x0,y1-y0); gfx_set(1,1,1,1);
+  gfx_blit(BGI[t],1,0, BGI[100+t]+x0,BGI[200+t]+y0,x1-x0,y1-y0, x0,y0,x1-x0,y1-y0);
+  j=0; loop(ELN[t], E=ELT+t*2000+j*16; EBX(E); (bx1>x0 && bx0<x1 && by1>y0 && by0<y1) ? EDR(E,EFR[i*128+j]); j+=1;);
+  gfx_dest=100+i; QB(108,a0*rx,c0*ry,(a1-a0)*rx,(c1-c0)*ry, a0,FYP+c0,a1-a0,c1-c0); gfx_dest=-1; );
+function SLOTIMG(i,t) local(b,j,E,f,n,w,h,full,tm) (               // deja lista la imagen de la ranura; 1 = se puede usar
+  b=sbase(i); tm=time_precise(); BGTM[t]=tm; BGI[300+t]!=1 ? ( LOADT(t); BGI[300+t]=1; memset(SKEY,-1,64); );
+  w=h=0; gfx_getimgdim(100+i,w,h); full= SKEY[i*8]!=t || SKEY[i*8+1]!=sc || w!=FWP || h!=SHP;
+  full ? ( gfx_setimgdim(100+i,FWP,SHP); SKEY[i*8]=t; SKEY[i*8+1]=sc; SKEY[i*8+2]=tm; SKEY[i*8+3]=0; );
+  // se repite a los 0,5 y 2 s por si REAPER tardo en leer la imagen del disco
+  (SKEY[i*8+3]==0 && tm-SKEY[i*8+2]>0.5) || (SKEY[i*8+3]==1 && tm-SKEY[i*8+2]>2) ? ( SKEY[i*8+3]+=1; full=1; );
+  n=0; j=0; loop(ELN[t], E=ELT+t*2000+j*16; f=EST(i,t,b,E); f!=EFR[i*128+j] ? ( EFR[i*128+j]=f; EFR[1024+n]=j; n+=1; ); j+=1;);
+  n>12 ? full=1;
+  full ? (
+    gfx_dest=100+i; gfx_set(0.09,0.085,0.08,1); gfx_rect(0,0,FWP,SHP); gfx_set(1,1,1,1);
+    QB(3,0,0,300,56, 0,0,FWP,floor(56*sc+0.5)); QB(4,0,0,300,100, 0,GYP,FWP,floor(100*sc+0.5));
+    SREG(i,t,0,0,600,1800);
+  ) : ( j=0; loop(n, E=ELT+t*2000+EFR[1024+j]*16; EBX(E); SREG(i,t,bx0,by0,bx1,by1); j+=1;); );
+  gfx_set(1,1,1,1); );
+function bg_key(k,v) ( abs(v-BGK[k])>0 ? ( BGK[k]=v; bgch=1; ); );
+function CAJA() local(i) (                                         // caja, barra, sombras y panel derecho
+  gfx_set(0.06,0.055,0.05,1); gfx_rect(0,0,gfx_w,gfx_h); gfx_set(1,1,1,1);
+  gfx_blit(0,1,0, 0,0,RPX-LFX,8, X(LFX),Y(CUT),(RPX-LFX)*sc,8*sc); gfx_blit(0,1,0, 0,CUT+8,RPX-LFX,BH-CUT-8, X(LFX),Y(CUT+8),(RPX-LFX)*sc,(BH-CUT-8)*sc);
+  gfx_blit(2,1,0, 372,0,16,104, X(TBX0+205),Y(TBY),(TW-489)*sc,52*sc); gfx_blit(2,1,0, 0,0,420,104, X(TBX0),Y(TBY),210*sc,52*sc);
+  gfx_blit(2,1,0, 420,0,772,104, X(LCX-4),Y(TBY),386*sc,52*sc); gfx_blit(2,1,0, 1192,0,568,104, X(RX),Y(TBY),284*sc,52*sc);
+  i=0; loop(NUSED,
+    gfx_gradrect(X(slotx(i)+SW),Y(TOP-62),10*sc,1070*sc, 0,0,0,0.55, 0,0,0,-0.055/sc, 0,0,0,0);
+    gfx_gradrect(X(slotx(i)),Y(TOP+1008),SW*sc,8*sc, 0,0,0,0.45, 0,0,0,0, 0,0,0,-0.056/sc); i+=1;);
+  gfx_set(1,1,1,1); gfx_blit(0,1,0, 0,0,LEFT,8, X(LFX),Y(CUT),LEFT*sc,8*sc); gfx_blit(0,1,0, 0,CUT+8,LEFT,BH-CUT-8, X(LFX),Y(CUT+8),LEFT*sc,(BH-CUT-8)*sc);
+  pw ? ( gfx_blit(0,1,0, BW8-RIGHT,0,RIGHT,8, X(RPX),Y(CUT),RIGHT*sc,8*sc); gfx_blit(0,1,0, BW8-RIGHT,CUT+8,RIGHT,BH-CUT-8, X(RPX),Y(CUT+8),RIGHT*sc,(BH-CUT-8)*sc); )
+     : ( gfx_blit(1,1,0, 0,0,RIGHT,8, X(RPX),Y(CUT),RIGHT*sc,8*sc); gfx_blit(1,1,0, 0,CUT+8,RIGHT,BH-CUT-8, X(RPX),Y(CUT+8),RIGHT*sc,(BH-CUT-8)*sc); );
+  gfx_gradrect(0,0,gfx_w,40*sc, 0,0,0,0.22, 0,0,0,0, 0,0,0,-0.22/(40*sc)); gfx_gradrect(0,gfx_h-40*sc,gfx_w,40*sc, 0,0,0,0, 0,0,0,0, 0,0,0,0.22/(40*sc));
+  gfx_gradrect(0,0,40*sc,gfx_h, 0,0,0,0.18, 0,0,0,-0.18/(40*sc), 0,0,0,0); gfx_gradrect(gfx_w-40*sc,0,40*sc,gfx_h, 0,0,0,0, 0,0,0,0.18/(40*sc), 0,0,0,0);
+  gfx_set(1,1,1,1); );
+function CAJASHOW() local(t,i,p,w,h) ( t=time_precise(); bgch=0;
+  FWP=floor(SW*sc+0.5); FHP=floor(SH*sc+0.5); FYP=floor(62*sc+0.5); GYP=floor(968*sc+0.5); SHP=ceil(1068*sc)+1;
+  gfx_getimgdim(108,w,h); w!=600 || h!=1800 ? gfx_setimgdim(108,600,1800);
+  bg_key(0,gfx_w); bg_key(1,gfx_h); bg_key(2,scrollx); bg_key(3,nsl); bg_key(4,NUSED); bg_key(5,pw);
+  (bgch || (bgs==0 && t-bgt>0.5) || (bgs==1 && t-bgt>2)) ? ( bgch ? ( bgt=t; bgs=0; ) : bgs+=1;
+    gfx_setimgdim(109,gfx_w,gfx_h); w=h=0; gfx_getimgdim(109,w,h); bgok= w==gfx_w && h==gfx_h;
+    bgok ? ( gfx_dest=109; CAJA(); gfx_dest=-1; ); );
+  bgok ? ( gfx_set(1,1,1,1); gfx_mode=2; gfx_blit(109,1,0, 0,0,gfx_w,gfx_h, 0,0,gfx_w,gfx_h); gfx_mode=0; ) : CAJA();
+  // caras que ya no se usan: fuera de la memoria a los 10 s
+  i=0; loop(NS, p=slider(sbase(i))|0; p>0 && p<=20 ? BGTM[p]=t; i+=1;);
+  i=1; loop(20, BGI[300+i]==1 && t-BGTM[i]>10 ? ( gfx_setimgdim(BGI[i],0,0); BGI[300+i]=0; ); i+=1;);
+  gfx_set(1,1,1,1); );
+function BORDES() local(a,c) ( gfx_set(1,1,1,1); gfx_mode=2; a=floor(X(LFX+LEFT)); c=floor(X(RPX));   // tapan los modulos al desplazar
+  gfx_blit(109,1,0, 0,0,a,gfx_h, 0,0,a,gfx_h); gfx_blit(109,1,0, c,0,gfx_w-c,gfx_h, c,0,gfx_w-c,gfx_h); gfx_mode=0; );
+// rueda en HPF / LPF: el primer paso sale de OFF (antes se quedaba clavado)
+function K9w(b,E,d) local(u) ( u=K9u(b,E); (E[11]>0 && u<0.06 && d>0) ? u=0.061 : (E[11]<=0 && u>0.94 && d<0) ? u=0.939 : u+=d; K9set(b,E,u); );
+// movimiento de la perilla que se arrastra: se calcula antes de dibujar (antes iba un fotograma por detras)
+function drag_upd() (
+  ggd=(lasty-mouse_y); lasty=mouse_y;
+  dragkind==11 ? ( ggt=slider(sbase(dragslot))|0; lev_set(dragk,dragEP,slotx(dragslot),ggt,dragk-sbase(dragslot)-5); ) :
+  ggd!=0 ? (
+    dragkind==3 ? ( ggt=slider(sbase(dragslot))|0; ggpk=dragk-sbase(dragslot)-5;
+      ggu=pu(sbase(dragslot),ggt,ggpk)+ggd/((dragEP[9]-dragEP[3])/2*sc)*(dragEP[11]-dragEP[10])*((mouse_cap&8)?0.25:1);
+      slider(dragk)=max(0,min(1,(ggu-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]))); )
+    : dragkind==12 ? ( dacc+=ggd; abs(dacc)>=18*sc ? ( slider(dragk)=max(0,min(1,slider(dragk)+(dacc>0?1:-1)*dstep)); dacc=0; dmov=1; ); )
+    : dragkind==9 ? ( dk9!=dragk ? ( dk9=dragk; k9a=K9u(sbase(dragslot),dragEP); ); k9a=max(0,min(1,k9a+ggd/KNPX*((mouse_cap&8)?0.25:1))); K9set(sbase(dragslot),dragEP,k9a); )   // se acumula: desde OFF tambien arranca despacio
+    : slider(dragk)=max(0,min(1,(slider(dragk)^(1/dragEP[8])+ggd/KNPX*((mouse_cap&8)?0.25:1))^dragEP[8]));
+    aut(dragk); gfx_dirty=1; ); );
+
 @serialize
 file_mem(0,URK,8*256); file_mem(0,URKF,8); file_mem(0,UMD,16*256); file_mem(0,UMDF,128);
 file_avail(0)!=0 ? file_var(0,cpu_nc);   // modo de la pantalla: 0 sin elegir, -1 CORE, >0 hilos del PC
@@ -4727,6 +4909,7 @@ file_avail(0)!=0 ? ( zsi=0; loop(NS+1, file_string(0, zsi<NS ? PNM+zsi : 910); z
 file_avail(0)<0 ? ( drvver=1; file_var(0,drvver); ) : file_avail(0)>0 ? file_var(0,drvver) : drvneed=1;
 
 @slider
+td_fix();
 !SMI ? ( zbi=0; loop(8, sm_snap(zbi); zbi+=1;); SMI=1; );
 setup_all();
 
@@ -4769,6 +4952,11 @@ outpk=max(outpk*mdec,max(abs(spl0),abs(spl1)));
 cpu_n+=1; cpu_n==samplesblock ? ( cpu_ld=(time_precise()-cpu_t0)*srate/samplesblock*100; cpu=cpu*0.9+cpu_ld*0.1; cpu_pk=max(cpu_ld,cpu_pk*0.995); cpu_tl=time_precise(); );
 
 @gfx 860 900
+gfx_clear=-1; idt=time_precise();
+(mouse_x!=idx || mouse_y!=idy || mouse_cap!=idc || mouse_wheel!=0 || gfx_w!=idw || gfx_h!=idh || ((inpk>0.0001 || outpk>0.0001) && idt-cpu_tl<1) || gfx_dirty || lrn_st==1 || lrn_st==3
+  || CM_on || PHELP || gmem[PB+30]>=1 || gmem[BR+10]>0 || gmem[PB+10]<0) ? ida=idt;
+idx=mouse_x; idy=mouse_y; idc=mouse_cap; idw=gfx_w; idh=gfx_h;
+(idt-ida>1.5 && idt-idl<0.2) ? 0 : ( idl=idt;
 zmret=gfx_ext_retina; gfx_ext_retina=1;   // V3.14: escala de pantalla que da REAPER (para el VIEW)
 CM_on ? ( mouse_wheel!=0 ? ( CM_sc=max(0,min(CM_max,CM_sc-(mouse_wheel>0?2:-2))); mouse_wheel=0; ); gfx_getchar(27) ? CM_on=0; );
 PHELP ? mouse_wheel=0;   // con la ayuda de presets abierta, la rueda no mueve mandos de detras
@@ -4778,6 +4966,7 @@ gmem[PB+11]==myid && gmem[PB+10]<0 ? (
   : gmem[PB+10]==-3 ? pm_named(gmem[PB+12],rqslot,PB+600);          // guardado: el preset pasa a llamarse asi
   gmem[PB+10]=0; gfx_dirty=1; );
 br_t=time_precise(); br_poll();   // ordenes del navegador de presets
+(mouse_cap&1) && drag && dragk>0 ? drag_upd();
 nsl=min(NS,max(3,NUSED+1)); IW=innerw(nsl); WD=boxw(nsl);
 // tamano segun la altura de la ventana; si no cabe a lo ancho, barra de desplazamiento abajo
 SBH=18; CUT=48; sc=gfx_h/(BH-CUT); sbov=WD*sc-gfx_w;   // CUT: chapa lisa que se quita arriba (barra mas pegada)
@@ -4785,18 +4974,10 @@ sbov>0 ? ( sc=(gfx_h-SBH)/(BH-CUT); sbov=WD*sc-gfx_w; );
 sbov>0 ? ( scrollx=max(0,min(sbov,scrollx)); ox=-scrollx; ) : ( scrollx=0; ox=(gfx_w-WD*sc)/2; ); oy=-CUT*sc;
 // LFX: borde izquierdo y RPX: panel derecho, siempre a la vista; los modulos corren por debajo
 sbov>0 ? ( LFX=scrollx/sc; RPX=(gfx_w-RIGHT*sc-ox)/sc; ) : ( LFX=0; RPX=LEFT+IW; );
-gfx_set(0.06,0.055,0.05,1); gfx_rect(0,0,gfx_w,gfx_h);
 pw=slider(PWR)>0.5;
-// caja: parte izquierda con las ranuras + panel derecho
-gfx_blit(0,1,0, 0,0,RPX-LFX,8, X(LFX),Y(CUT),(RPX-LFX)*sc,8*sc);                     // canto de arriba
-gfx_blit(0,1,0, 0,CUT+8,RPX-LFX,BH-CUT-8, X(LFX),Y(CUT+8),(RPX-LFX)*sc,(BH-CUT-8)*sc);
 // barra superior: logo, ventana de preset con flechas, deshacer/rehacer, COPY, SAVE (centrada con los modulos)
 TBY=62; TBX0=LFX+LEFT+12; TW=RPX-LFX-LEFT-24; RX=TBX0+TW-284; LCX=floor((TBX0+214+RX-4)/2)-188;   // LCX: inicio de la ventana; RX: grupo de teclas
-gfx_set(1,1,1,1);
-gfx_blit(2,1,0, 372,0,16,104, X(TBX0+205),Y(TBY),(TW-489)*sc,52*sc);                 // relleno de placa (se estira)
-gfx_blit(2,1,0, 0,0,420,104, X(TBX0),Y(TBY),210*sc,52*sc);                            // tornillo + logo
-gfx_blit(2,1,0, 420,0,772,104, X(LCX-4),Y(TBY),386*sc,52*sc);                         // ventana de preset
-gfx_blit(2,1,0, 1192,0,568,104, X(RX),Y(TBY),284*sc,52*sc);                           // deshacer, rehacer, COPY, SAVE + tornillo
+CAJASHOW();
 gfx_setfont(1,"Arial",max(10,25*sc),'b');      // nombre del preset grande
 ggrp=slider(RPS)|0;
 ggrp==0 ? strcpy(#rpn,"- No preset -") : ggrp<=RPN ? strcpy(#rpn,50+ggrp) : ggrp==199 ? strcpy(#rpn,910) : sprintf(#rpn,"USER %d",ggrp-100);
@@ -4812,51 +4993,17 @@ my>=TBY+11 && my<TBY+41 ? ( mx>=LCX && mx<LCX+30 ? tbm=0 : mx>=LCX+346 && mx<LCX
 tbm>=0 && tbm!=6 ? ( tbx= tbm==0?LCX: tbm==1?LCX+346: tbm==2?RX+12: tbm==3?RX+58: tbm==4?RX+116:RX+196; tbw= tbm<=1?30: tbm<=3?40:72;
   (mouse_cap&1) ? gfx_set(0,0,0,0.25) : gfx_set(1,1,1,0.07); gfx_rect(X(tbx+1),Y(TBY+12),(tbw-2)*sc,28*sc); );
 gfx_set(1,1,1,1);
-// V3.14: sombra de cada modulo sobre el fondo (la ranura libre y el canto derecho quedan en penumbra)
-ggi=0; loop(NUSED, ggsx=slotx(ggi);
-  gfx_gradrect(X(ggsx+SW),Y(TOP-62),10*sc,1070*sc, 0,0,0,0.55, 0,0,0,-0.055/sc, 0,0,0,0);
-  gfx_gradrect(X(ggsx),Y(TOP+1008),SW*sc,8*sc, 0,0,0,0.45, 0,0,0,0, 0,0,0,-0.056/sc);
-  ggi+=1;);
 // ranuras
 ggi=0; loop(nsl,
   ggsx=slotx(ggi); ggb=sbase(ggi); ggt=slider(ggb)|0; gfx_set(1,1,1,1);
   ggt>0 ? (
-    BGI[300+ggt]!=1 ? ( LOADT(ggt); BGI[300+ggt]=1; );
+    SLOTIMG(ggi,ggt); gfx_set(1,1,1,1); gfx_mode=2; gfx_blit(100+ggi,1,0, 0,0,FWP,SHP-1, floor(X(ggsx)+0.5),floor(Y(TOP-62)+0.5),FWP,SHP-1); gfx_mode=0;
     // cabecera
-    gfx_blit(3,1,0, 0,0,300,56, X(ggsx),Y(TOP-62),300*sc,56*sc);
     gfx_set(0.91,0.87,0.75,1); gfx_setfont(1,"Arial",max(8,17*sc));
     ggmp=slider(ggb+4)|0; gfx_x=X(ggsx+22); gfx_y=Y(TOP-34)-gfx_texth/2;
     ggmp==0 ? gfx_drawstr("Default") : ggmp==199 ? gfx_drawstr(PNM+ggi) : ggmp>100 ? gfx_printf("USER %d",ggmp-100) : gfx_drawstr(MPNS[ggt]+ggmp);
-    // cara
-    gfx_blit(BGI[ggt],1,0, BGI[100+ggt],BGI[200+ggt],600,1800, X(ggsx),Y(TOP),SW*sc,SH*sc);
-    gge=0; loop(ELN[ggt],
-      ggEP=ELT+ggt*2000+gge*16; ggkd=ggEP[0]; ggv= ggEP[1]>=0 ? slider(ggb+5+ggEP[1]) : 0; ggw=ggEP[5]; ggh=ggEP[6];
-      ggkd==1 ? ( ggf=floor(max(0,min(1,ggv))^(1/ggEP[8])*63+0.5);
-                EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==2 ? ( ggf=floor(pu(ggb,ggt,ggEP[1])-PMIN[ggt*32+ggEP[1]]+0.5);
-                EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==3 ? ( ggfr=max(0,min(1,(pu(ggb,ggt,ggEP[1])-ggEP[10])/(ggEP[11]-ggEP[10]))); ggyy=ggEP[9]-ggfr*(ggEP[9]-ggEP[3]);
-                gfx_set(1,1,1,0.6); gfx_line(X(ggsx+61),Y(TOP+ggyy/2),X(ggsx+ggEP[2]/2-15),Y(TOP+ggyy/2));
-                EB(ggEP,0,ggsx,ggyy); ) :
-      ggkd==4 ? ( ggf=IND(ggi,ggt,ggEP[11])?1:0;
-                EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==5 ? ( ggf=floor(pu(ggb,ggt,ggEP[1])+0.5)==ggEP[10] ? 1 : 0;
-                ggEP[4]>=0 ? EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==8 ? ( ggf=((floor(pu(ggb,ggt,ggEP[1])+0.5))&ggEP[10])==ggEP[10] ? 1 : 0;
-                EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==9 ? ( ggf=floor(K9u(ggb,ggEP)*63+0.5);
-                EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==12 ? ( // V3.15: perilla concentrica: aro (E9, imagen girada) y perilla de dentro (E1, fotogramas reducidos)
-                ggv2=max(0,min(1,slider(ggb+5+ggEP[9]))); ggrs=ggEP[10];
-                gfx_blit(ggEP[4],1,(-135+270*ggv2)*$pi/180, ggEP[14],ggEP[15],ggrs,ggrs, X(ggsx+(ggEP[2]-ggrs/2)/2),Y(TOP+(ggEP[3]-ggrs/2)/2),ggrs/2*sc,ggrs/2*sc);
-                ggf=floor(max(0,min(1,ggv))^(1/ggEP[8])*63+0.5);
-                gfx_blit(ggEP[4],1,0, ggEP[12]+(ggf%8)*ggw,ggEP[13]+floor(ggf/8)*ggh,ggw,ggh, X(ggsx+(ggEP[2]-ggEP[7]/2)/2),Y(TOP+(ggEP[3]-ggEP[7]/2)/2),ggEP[7]/2*sc,ggEP[7]/2*sc); ) :
-      ggkd==10 ? ( EB(ggEP,0,ggsx,ggEP[3]);
-                 gfx_a=max(0,min(1,-METER(ggi,ggt,ggEP[11])/12));
-                 EB(ggEP,1,ggsx,ggEP[3]); gfx_a=1; ) :
-      ggkd==11 ? ( ggf=floor(pu(ggb,ggt,ggEP[1])+0.5)-PMIN[ggt*32+ggEP[1]]; EB(ggEP,ggf,ggsx,ggEP[3]); ) :
-      ggkd==7 ? ( VU_needle(ggsx,ggEP[2],ggEP[3],ggEP[5],ggEP[6],METER(ggi,ggt,ggEP[11])); gfx_set(1,1,1,1); );
-      gge+=1;);
+    // agujas (el resto de mandos ya va en la imagen)
+    gge=0; loop(ELN[ggt], ggEP=ELT+ggt*2000+gge*16; ggEP[0]==7 ? VU_needle(ggsx,ggEP[2],ggEP[3],ggEP[5],ggEP[6],METER(ggi,ggt,ggEP[11])); gge+=1;); gfx_set(1,1,1,1);
     MODGFX(ggi,ggt,ggsx); gfx_set(1,1,1,1);
     // V3.14: bisel de la placa (luz de arriba a la izquierda, sombra abajo a la derecha)
     gfx_set(1,1,1,0.16); gfx_rect(X(ggsx),Y(TOP),SW*sc,max(1,1.2*sc)); gfx_set(1,1,1,0.08); gfx_rect(X(ggsx),Y(TOP),max(1,1.2*sc),SH*sc);
@@ -4865,8 +5012,7 @@ ggi=0; loop(nsl,
     gfx_set(1,1,1,1);
     // pie
     ggfy=TOP+906;
-    gfx_blit(4,1,0, 0,0,300,100, X(ggsx),Y(ggfy),300*sc,100*sc);
-    (pw && slider(ggb+1)>0.5) ? gfx_blit(5,1,0, 0,0,84,100, X(ggsx),Y(ggfy),84*sc,100*sc);   // con la caja apagada el ON se apaga
+    (pw && slider(ggb+1)>0.5) ? QB(5,0,0,79,100, floor(X(ggsx)+0.5),floor(Y(TOP-62)+0.5)+GYP,floor(79*sc+0.5),floor(100*sc+0.5));   // con la caja apagada el ON se apaga
     slider(ggb+2)>0.5 ? gfx_blit(6,1,0, 0,0,60,46, X(ggsx+118),Y(ggfy+24),60*sc,46*sc);
     slider(ggb+3)>0.5 ? ( gfx_set(1,0.62,0.15,0.45); gfx_rect(X(ggsx+80),Y(ggfy+30),28*sc,28*sc); );
     gfx_set(1,1,1,1); ggm= pw ? S_mtr(ggi) : 0; ggmdb=20*log10(max(ggm,0.00001)); gglv=floor(12*min(max((ggmdb+40)/40,0),1));
@@ -4906,9 +5052,7 @@ ggi=0; loop(nsl,
   ggi+=1;);
 !pw ? ( gfx_set(0,0,0,0.3); gfx_rect(X(LFX+LEFT),Y(TOP),(RPX-LFX-LEFT)*sc,SH*sc); );
 // borde izquierdo y panel derecho encima de los modulos (tapan lo que sobresale al desplazar)
-gfx_set(1,1,1,1); gfx_blit(0,1,0, 0,0,LEFT,8, X(LFX),Y(CUT),LEFT*sc,8*sc); gfx_blit(0,1,0, 0,CUT+8,LEFT,BH-CUT-8, X(LFX),Y(CUT+8),LEFT*sc,(BH-CUT-8)*sc);
-pw ? ( gfx_blit(0,1,0, BW8-RIGHT,0,RIGHT,8, X(RPX),Y(CUT),RIGHT*sc,8*sc); gfx_blit(0,1,0, BW8-RIGHT,CUT+8,RIGHT,BH-CUT-8, X(RPX),Y(CUT+8),RIGHT*sc,(BH-CUT-8)*sc); )
-   : ( gfx_blit(1,1,0, 0,0,RIGHT,8, X(RPX),Y(CUT),RIGHT*sc,8*sc); gfx_blit(1,1,0, 0,CUT+8,RIGHT,BH-CUT-8, X(RPX),Y(CUT+8),RIGHT*sc,(BH-CUT-8)*sc); );
+sbov>0 ? BORDES();
 
 // 12-12: medidores IN / OUT (LEDs redondos: verde, amarillo; rojo al llegar a 0 dBFS) y QUALITY (ECO / 2x)
 gfx_setfont(1,"Arial",max(7,13*sc),'b');
@@ -4967,12 +5111,6 @@ lrds==2 ? ( slider(LRS)>0 ? sprintf(#lrt,"+%.1f dB",slider(LRS)) : sprintf(#lrt,
 gfx_setfont(1,"Consolas",max(7,10*sc),'b'); gfx_measurestr(#lrt,mtw,mth); gfx_x=X(lrx)-mtw/2; gfx_y=Y(lry+70*lk)-mth/2; gfx_drawstr(#lrt);
 gfx_set(1,1,1,1);
 
-// V3.14: vineta muy suave en los bordes (da profundidad a la caja)
-gfx_gradrect(0,0,gfx_w,40*sc, 0,0,0,0.22, 0,0,0,0, 0,0,0,-0.22/(40*sc));
-gfx_gradrect(0,gfx_h-40*sc,gfx_w,40*sc, 0,0,0,0, 0,0,0,0, 0,0,0,0.22/(40*sc));
-gfx_gradrect(0,0,40*sc,gfx_h, 0,0,0,0.18, 0,0,0,-0.18/(40*sc), 0,0,0,0);
-gfx_gradrect(gfx_w-40*sc,0,40*sc,gfx_h, 0,0,0,0, 0,0,0,0.18/(40*sc), 0,0,0,0);
-gfx_set(1,1,1,1);
 // pantalla de EQ abierta (encima de todo)
 EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11 || eqt==19) ? (
   EQGEO(EQS); eqb=sbase(EQS);
@@ -5048,13 +5186,13 @@ ggi=0; loop(NUSED,
     ggEP[0]==2 && abs(ggddx)<ggEP[5]/4+4 && abs(ggddy)<ggEP[6]/4+4 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=2; );
     ggEP[0]==3 && abs(ggddx)<ggEP[5]/4 && my>TOP+ggEP[3]/2-20 && my<TOP+ggEP[9]/2+20 ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=3; );
     (ggEP[0]==5 || ggEP[0]==6 || ggEP[0]==8) && abs(ggddx)<ggEP[5]/4 && abs(ggddy)<ggEP[6]/4 ? ( ggdd=ggddx*ggddx+ggddy*ggddy;   // V3.18: bombillas juntas (EL8): gana la mas cercana
-      ((hkind!=5 && hkind!=8) || ggEP[0]==6 || ggdd<hbt) ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; hbt=ggdd; ); );
+      ((hkind!=5 && hkind!=8) || ggEP[0]==6 || ggdd<hbdd) ? ( hov=ggb+5+ggEP[1]; hslot=ggi; hEP=ggEP; hkind=ggEP[0]; hbdd=ggdd; ); );
     gge+=1;);
   ggi+=1;);
 EQS>=0 && EQS<NUSED ? ( eqt=slider(sbase(EQS))|0; (eqt==4 || eqt==11 || eqt==19) ? ( EQGEO(EQS); inr(eqpx,eqpy,eqpw,eqph) ? ( hov=-1; nearctl=1; ); ); );
 (mouse_cap&1) || mouse_wheel!=0 ? ( tbm<2 || tbm>3 ? ustouch=1; );
 !(mouse_cap&1) && dragk<0 ? hist_track();
-mouse_wheel!=0 && hov>0 && hkind==9 ? ( K9set(sbase(hslot),hEP,K9u(sbase(hslot),hEP)+mouse_wheel/120*((mouse_cap&8)?0.005:0.02)); gfx_dirty=1; );
+mouse_wheel!=0 && hov>0 && hkind==9 ? ( K9w(sbase(hslot),hEP,mouse_wheel/120*((mouse_cap&8)?0.005:0.02)); gfx_dirty=1; );
 mouse_wheel!=0 && hov>0 && (hkind==1 || hkind==3) ? ( tipk=hov; tips=hslot; tipt=time_precise(); tipE=hEP; );
 mouse_wheel!=0 && hov>0 && (hkind==1 || hkind==3) ? ( slider(hov)=max(0,min(1,(slider(hov)^(1/hEP[8])+mouse_wheel/120*((mouse_cap&8)?0.005:0.02))^hEP[8])); aut(hov); gfx_dirty=1; );
 (mx<LFX+LEFT || mx>=RPX) ? hov=-1;
@@ -5083,7 +5221,8 @@ tipk>0 && time_precise()-tipt<0.8 && tips>=0 ? (
     abs(tpv-floor(tpv+0.5))<0.0001 && PSTEP[tpt*32+tpk]>=1 ? sprintf(#tip,"%.0f",tpv) : sprintf(#tip,"%.1f",tpv);
     tpt==20 && ((tpk==3 && tpv<15) || (tpk==6 && tpv<20) || (tpk==7 && tpv>=19900)) ? strcpy(#tip,"OFF");
     gfx_setfont(1,"Arial",max(11,17*sc),'b'); gfx_measurestr(#tip,tpw,tph);
-    tpx=X(slotx(tips)+tipE[2]/2)-tpw/2-6; tpy=Y(TOP+tipE[3]/2-tipE[7]/2)-tph-16;   // encima de la perilla tpx+tpw+14>gfx_w ? tpx=gfx_w-tpw-14; tpy<2 ? tpy=2;
+    tpx=X(slotx(tips)+tipE[2]/2)-tpw/2-6; tpy=Y(TOP+tipE[3]/2-tipE[7]/2)-tph-16;   // encima de la perilla
+    tpx+tpw+14>gfx_w ? tpx=gfx_w-tpw-14; tpx<2 ? tpx=2; tpy<2 ? tpy=2;
     gfx_set(0,0,0,0.45); gfx_rect(tpx+2,tpy+3,tpw+12,tph+8);
     gfx_set(0.07,0.07,0.075,0.95); gfx_rect(tpx,tpy,tpw+12,tph+8);
     gfx_set(0.91,0.87,0.75,0.55); gfx_rect(tpx,tpy,tpw+12,tph+8,0);
@@ -5139,7 +5278,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.22",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.22"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.26",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.26"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
@@ -5293,19 +5432,9 @@ sbov>0 ? (
           ggi+=1;);
       );
     );
-  ) : dragk>0 ? (
-    ggd=(lasty-mouse_y); lasty=mouse_y;
-    dragkind==11 ? ( ggt=slider(sbase(dragslot))|0; lev_set(dragk,dragEP,slotx(dragslot),ggt,dragk-sbase(dragslot)-5); ) :
-    dragkind==3 ? ( ggt=slider(sbase(dragslot))|0; ggpk=dragk-sbase(dragslot)-5;
-      ggu=pu(sbase(dragslot),ggt,ggpk)+ggd/((dragEP[9]-dragEP[3])/2*sc)*(dragEP[11]-dragEP[10])*((mouse_cap&8)?0.25:1);
-      slider(dragk)=max(0,min(1,(ggu-PMIN[ggt*32+ggpk])/(PMAX[ggt*32+ggpk]-PMIN[ggt*32+ggpk]))); )
-    : dragkind==12 ? ( dacc+=ggd; abs(dacc)>=18*sc ? ( slider(dragk)=max(0,min(1,slider(dragk)+(dacc>0?1:-1)*dstep)); dacc=0; dmov=1; ); )
-    : dragkind==9 ? K9set(sbase(dragslot),dragEP,K9u(sbase(dragslot),dragEP)+ggd/KNPX*((mouse_cap&8)?0.25:1))
-    : slider(dragk)=max(0,min(1,(slider(dragk)^(1/dragEP[8])+ggd/KNPX*((mouse_cap&8)?0.25:1))^dragEP[8]));
-    aut(dragk); gfx_dirty=1;
   );
 ) : ( dragk>0 && dragkind==12 && !dmov ? ( slider(dragk)= slider(dragk)>=1-dstep/2 ? 0 : min(1,slider(dragk)+dstep); aut(dragk); gfx_dirty=1; );
-       drag=0; dragk=-1; );
+       drag=0; dragk=-1; dk9=-1; );
 // ayuda de presets: dibujo (encima de todo)
 PHELP ? (
   !phimg ? ( gfx_loadimg(30,"img/help_presets.png"); phimg=1; );
@@ -5372,4 +5501,5 @@ lrn_hv>0 && time_precise()-lrn_hv>0.6 ? (
     gfx_x=X(lrbx+10); gfx_y=Y(lrby+10+mtj*lrg); gfx_drawstr(#lrt);
     mtj+=1;);
   gfx_set(1,1,1,1);
+);
 );
