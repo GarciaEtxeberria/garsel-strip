@@ -1,7 +1,7 @@
 -- @description Garsel Freezer: congelar pistas (selección compartida con REAPER: clic, Shift+clic, Ctrl+clic)
--- @version 2.4
+-- @version 2.5
 -- @author Garsel Audio
--- @changelog Asa en la esquina inferior derecha para estirar la ventana hacia abajo y ver más pistas. Al descongelar borra el wav de freeze si ya no lo usa nada del proyecto. Barra de desplazamiento grande y arrastrable. Tamaño 100 / 125 / 150 %.
+-- @changelog Al seleccionar una pista en REAPER la lista va hasta ella. Asa en la esquina inferior derecha para estirar la ventana hacia abajo y ver más pistas. Al descongelar borra el wav de freeze si ya no lo usa nada del proyecto. Barra de desplazamiento grande y arrastrable. Tamaño 100 / 125 / 150 %.
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -290,6 +290,7 @@ end
 
 local arr_barra = nil   -- arrastre de la barra de desplazamiento
 local t_borrado = 0
+local sel_antes, sel_firma = nil, nil   -- selección de REAPER al final del fotograma anterior
 local function bucle()
   if next(pendientes) and reaper.time_precise() - t_borrado > 0.5 then t_borrado = reaper.time_precise(); reintentar_borrado() end
   UI.empezar()
@@ -332,6 +333,22 @@ local function bucle()
   -- lista de pistas
   local fx, fy, fw, fh = F[1], F[2], F[3], F[4]
   local vis = F[5] + E / fh
+  -- si se selecciona una pista en REAPER, la lista va hasta ella
+  local firma, nuevas, primera = {}, nil, nil
+  for i = 0, nt - 1 do
+    local tr = reaper.GetTrack(0, i)
+    if reaper.IsTrackSelected(tr) then
+      local g = guid(tr)
+      firma[#firma + 1] = g
+      primera = primera or i
+      if sel_antes and not sel_antes[g] and not nuevas then nuevas = i end
+    end
+  end
+  local cad = table.concat(firma, ",")
+  if sel_firma and cad ~= sel_firma then
+    local i = nuevas or primera
+    if i and (i < scroll or i > scroll + vis - 1) then scroll = math.max(0, math.min(nt - vis, i - math.floor(vis / 2))) end
+  end
   if UI.rueda ~= 0 and UI.dentro(fx, fy, fw, fh * vis) then scroll = math.max(0, scroll - UI.rueda / 120) end
   scroll = math.min(scroll, math.max(0, nt - vis))
   local y = fy
@@ -398,6 +415,9 @@ local function bucle()
   end
 
   if UI.asa_estirar() then zona("asa", P.W - 26, UI.H - 26, 22, 22, "Arrastra hacia abajo para ver más pistas.") end
+  sel_antes, sel_firma = {}, {}
+  for i = 0, reaper.CountSelectedTracks(0) - 1 do local g = guid(reaper.GetSelectedTrack(0, i)); sel_antes[g] = true; sel_firma[#sel_firma + 1] = g end
+  sel_firma = table.concat(sel_firma, ",")
   selector_zoom(UI.clic)
   dibujar_ayuda()
   local ch = UI.terminar()
