@@ -1,7 +1,7 @@
 -- @description Garsel Autoalign: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 3.0
+-- @version 3.1
 -- @author Garsel Audio
--- @changelog Piel nueva igual que el Autogain y el Freezer (aluminio, pintura negra, perillas plateadas, botones cuadrados con luz). Ajustes nuevos: FUERZA, RANGO, SUAVIDAD y FINALES (se guardan con el proyecto). Botón QUITAR para dejar las pistas como estaban. Paneles amarillos de ayuda en cada control. La ventana no se cierra al alinear.
+-- @changelog Perillas FUERZA, RANGO y SUAVIDAD más grandes. Tamaño de ventana 100 / 125 / 150 % (abajo).
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -925,14 +925,17 @@ local function rect(x, y, w, h, c, a, lleno) col(c, a); gfx.rect(x * S, y * S, w
 local mx, my = reaper.GetMousePosition()
 UI.abrir(NOMBRE, P.W, P.H, mx - 40, my + 10)
 S = UI.S
-local ok_img = gfx.loadimg(IMG_VOZ, DIR .. "autoalign_fondo_voz.jpg") >= 0 and gfx.loadimg(IMG_GUIT, DIR .. "autoalign_fondo_guitarra.jpg") >= 0
-  and gfx.loadimg(IMG_PIEZAS, DIR .. "autoalign_piezas.png") >= 0 and gfx.loadimg(IMG_PP, DIR .. "autogain_perilla_p.png") >= 0
+local function cargar_imagenes() return gfx.loadimg(IMG_VOZ, DIR .. "autoalign_fondo_voz.jpg") >= 0 and gfx.loadimg(IMG_GUIT, DIR .. "autoalign_fondo_guitarra.jpg") >= 0
+  and gfx.loadimg(IMG_PIEZAS, DIR .. "autoalign_piezas.png") >= 0 and gfx.loadimg(IMG_PP, DIR .. "autogain_perilla_p.png") >= 0 end
+UI.recargar = cargar_imagenes
+local ok_img = cargar_imagenes()
 if not ok_img then reaper.MB("Faltan las imágenes de Garsel Autoalign. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
 
 local cerrar = false
 local desplegado = false -- desplegable de la referencia
 local desp2 = false      -- desplegable de las pistas a alinear
 local scroll_d, scroll_d2 = 0, 0
+local marcadas_antes = nil   -- pistas marcadas al abrir el desplegable (CANCELAR vuelve a ellas)
 
 local function muestra_color(tr, x, y, h)
   local c = reaper.GetTrackColor(tr)
@@ -1017,6 +1020,19 @@ local function campo(c, txt, estilo, abierto)
   local x, y, w, h = c[1], c[2], c[3], c[4]
   if UI.dentro(x, y, w, h) or abierto then rect(x + 1, y + 1, w - 2, h - 2, { 255, 255, 255 }, 0.05) end
   texto(x + 12, y + h / 2, txt, estilo, nil, w - 50)
+end
+
+-- tamaño de la ventana: 100 / 125 / 150 % (abajo, a la derecha del tornillo)
+local function selector_zoom(clic)
+  local yz = P.H - 23
+  for k, z in ipairs({ 1, 1.25, 1.5 }) do
+    local cx = P.W / 2 + 4 + k * 40
+    local lbl = math.floor(z * 100 + 0.5) .. "%"
+    texto(cx, yz, lbl, UI.zoom == z and "z_on" or "z_off", "centro")
+    if UI.zoom == z then rect(cx - 12, yz + 7, 24, 1, { 8, 8, 10 }, 0.8) end
+    if clic and UI.dentro(cx - 18, yz - 9, 36, 18) then UI.poner_zoom(z) end
+  end
+  zona("zoom", P.W / 2 + 24, yz - 9, 124, 18, "Tamaño de la ventana: 100, 125 o 150 %. Se recuerda para la próxima vez.")
 end
 
 local function bucle()
@@ -1177,15 +1193,30 @@ local function bucle()
 
   -- desplegable de las pistas a alinear (se abre hacia arriba; queda abierto mientras marcas)
   if desp2 then
-    local max_f = math.max(3, math.floor((C2[2] - 60) / FILA))
+    local PIE = 42   -- barra de CANCELAR / OK
+    local max_f = math.max(3, math.floor((C2[2] - 60 - PIE) / FILA))
     local nfil = math.min(#todas, max_f)
     if UI.rueda ~= 0 then scroll_d2 = math.max(0, math.min(#todas - nfil, scroll_d2 - UI.rueda / 120)) end
     scroll_d2 = math.min(scroll_d2, math.max(0, #todas - nfil))
-    local dy = C2[2] - nfil * FILA - 4
-    rect(C2[1] + 4, dy + 6, C2[3], nfil * FILA + 4, { 0, 0, 0 }, 0.4)
-    rect(C2[1], dy, C2[3], nfil * FILA + 4, FONDO_L)
-    rect(C2[1], dy, C2[3], nfil * FILA + 4, BORDE, 1, false)
-    local dentro_lista = UI.dentro(C2[1], dy, C2[3], nfil * FILA + 4)
+    local dy = C2[2] - nfil * FILA - 4 - PIE
+    rect(C2[1] + 4, dy + 6, C2[3], nfil * FILA + 4 + PIE, { 0, 0, 0 }, 0.45)
+    rect(C2[1], dy, C2[3], nfil * FILA + 4 + PIE, FONDO_L)
+    rect(C2[1], dy, C2[3], nfil * FILA + 4 + PIE, BORDE, 1, false)
+    local dentro_lista = UI.dentro(C2[1], dy, C2[3], nfil * FILA + 4 + PIE)
+    local py0 = dy + nfil * FILA + 4
+    rect(C2[1] + 1, py0, C2[3] - 2, 1, BORDE)
+    local bw, bh = 110, 28
+    for k, b in ipairs({ { "CANCELAR", C2[1] + C2[3] / 2 - bw - 8 }, { "OK", C2[1] + C2[3] / 2 + 8 } }) do
+      local bx, by = b[2], py0 + 7
+      local sobre = UI.dentro(bx, by, bw, bh)
+      rect(bx, by, bw, bh, k == 2 and { 255, 168, 40 } or { 40, 40, 44 }, k == 2 and (sobre and 0.35 or 0.22) or (sobre and 1 or 0.8))
+      rect(bx, by, bw, bh, k == 2 and { 255, 168, 40 } or { 110, 110, 116 }, 1, false)
+      texto(bx + bw / 2, by + bh / 2 + 1, b[1], k == 2 and "blanco15" or "gris15", "centro")
+      if clic and sobre then
+        if k == 1 and marcadas_antes then marcadas = marcadas_antes; aviso = nil; info = nil end
+        desp2 = false; clic = false
+      end
+    end
     local yy = dy + 2
     for k = math.floor(scroll_d2) + 1, math.min(#todas, math.floor(scroll_d2) + nfil) do
       local tr = todas[k]
@@ -1232,10 +1263,16 @@ local function bucle()
     if clic and not sobre_ref then desplegado = false; clic = false end
   end
   if clic and sobre_ref then desplegado = not desplegado; desp2 = false; clic = false end
-  if clic and sobre_c2 then desp2 = not desp2; desplegado = false; scroll_d2 = 0 end
+  if clic and sobre_c2 then
+    desp2 = not desp2; desplegado = false; scroll_d2 = 0
+    if desp2 then marcadas_antes = {}; for g in pairs(marcadas) do marcadas_antes[g] = true end end
+  end
 
+  selector_zoom(UI.clic)
   dibujar_ayuda()
   local ch = UI.terminar()
+  if ch == 13 and desp2 then desp2 = false; ch = 0 end
+  if ch == 27 and desp2 and marcadas_antes then marcadas = marcadas_antes end
   if ch == 13 and not desplegado and not desp2 then aviso = nil; info = nil; if alinear() then info = "ALINEADO · CTRL+Z PARA DESHACER" end end
   if ch == 27 and (desplegado or desp2) then desplegado = false; desp2 = false; ch = 0 end
   if not cerrar and ch >= 0 and ch ~= 27 then reaper.defer(bucle) end

@@ -1,2 +1,2 @@
-3.0
-Las tres herramientas con la misma piel nueva (aluminio, pintura negra, perillas plateadas, botones con luz) y paneles amarillos de ayuda. Autoalign 3.0 con ajustes FUERZA, RANGO, SUAVIDAD, FINALES y boton QUITAR. Autogain 4.1 (objetivo en dB, hasta 4 pistas). Freezer 2.0.
+3.1
+Autogain: 10 presets, mira tambien los picos, curva en directo, desplegable con OK y CANCELAR. Autoalign y Autogain: perillas mas grandes. Freezer: se estira hacia abajo con un asa, barra de desplazamiento arrastrable y borra el wav de freeze al descongelar. Los tres: tamano 100 / 125 / 150 %, Ctrl+Z deshace en REAPER, sin fondo crema.

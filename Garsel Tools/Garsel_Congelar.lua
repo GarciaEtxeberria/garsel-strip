@@ -1,7 +1,7 @@
 -- @description Garsel Freezer: congelar pistas (selección compartida con REAPER: clic, Shift+clic, Ctrl+clic)
--- @version 2.0
+-- @version 2.4
 -- @author Garsel Audio
--- @changelog Piel nueva igual que el Autoalign y el Autogain. Luz ámbar = selección (compartida con REAPER: clic, Shift+clic, Ctrl+clic); luz azul = congelada, y solo esa luz congela o descongela. Botones CONGELAR y DESCONGELAR. Paneles amarillos de ayuda.
+-- @changelog Asa en la esquina inferior derecha para estirar la ventana hacia abajo y ver más pistas. Al descongelar borra el wav de freeze si ya no lo usa nada del proyecto. Barra de desplazamiento grande y arrastrable. Tamaño 100 / 125 / 150 %.
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -75,6 +75,52 @@ local function refrescar_congeladas()
   ultimo_n = reaper.CountTracks(0)
 end
 
+-- wavs de freeze: al descongelar se borran si ya no los usa nada del proyecto
+local function wavs_freeze(lista)
+  local t = {}
+  for _, tr in ipairs(lista) do
+    for i = 0, reaper.CountTrackMediaItems(tr) - 1 do
+      local it = reaper.GetTrackMediaItem(tr, i)
+      for k = 0, reaper.CountTakes(it) - 1 do
+        local tk = reaper.GetTake(it, k)
+        if tk and not reaper.TakeIsMIDI(tk) then
+          local src = reaper.GetMediaItemTake_Source(tk)
+          local ruta = src and reaper.GetMediaSourceFileName(src, "") or ""
+          -- solo archivos de freeze (por seguridad nunca se toca otra cosa)
+          if ruta ~= "" and ruta:lower():match("_freeze_[^/\\]*%.wav$") then t[ruta] = true end
+        end
+      end
+    end
+  end
+  return t
+end
+local pendientes = {}   -- wavs que Windows aún tenía abiertos: se reintenta unos segundos
+local function borrar_sin_uso(cands)
+  if not next(cands) then return end
+  -- ¿lo usa algún item o lo guarda alguna pista congelada (también los congelados dobles)?
+  for i = 0, reaper.CountTracks(0) - 1 do
+    local tr = reaper.GetTrack(0, i)
+    local ok, chunk = reaper.GetTrackStateChunk(tr, "", false)
+    if ok then
+      for ruta in pairs(cands) do
+        local nombre = ruta:match("([^/\\]+)$")
+        if chunk:find(nombre, 1, true) then cands[ruta] = nil end
+      end
+    end
+  end
+  for ruta in pairs(cands) do pendientes[ruta] = 0 end
+end
+local function reintentar_borrado()
+  for ruta, n in pairs(pendientes) do
+    local ok = os.remove(ruta)
+    if ok or not reaper.file_exists(ruta) then
+      os.remove(ruta .. ".reapeaks")
+      pendientes[ruta] = nil
+    elseif n >= 20 then pendientes[ruta] = nil   -- no se ha podido: se deja
+    else pendientes[ruta] = n + 1 end
+  end
+end
+
 local function aplicar(cmd, lista, nombre)
   if not cmd then estado = "NO ENCUENTRO LA ACCIÓN DE REAPER"; return end
   if #lista == 0 then estado = "MARCA ALGUNA PISTA PRIMERO"; return end
@@ -82,9 +128,11 @@ local function aplicar(cmd, lista, nombre)
   for i = 0, reaper.CountSelectedTracks(0) - 1 do antes[#antes + 1] = reaper.GetSelectedTrack(0, i) end
   reaper.Undo_BeginBlock()
   reaper.PreventUIRefresh(1)
+  local cands = (nombre == "descongelar") and wavs_freeze(lista) or {}
   for i = 0, reaper.CountTracks(0) - 1 do reaper.SetTrackSelected(reaper.GetTrack(0, i), false) end
   for _, tr in ipairs(lista) do reaper.SetTrackSelected(tr, true) end
   reaper.Main_OnCommand(cmd, 0)
+  borrar_sin_uso(cands)
   for i = 0, reaper.CountTracks(0) - 1 do reaper.SetTrackSelected(reaper.GetTrack(0, i), false) end
   for _, tr in ipairs(antes) do if reaper.ValidatePtr(tr, "MediaTrack*") then reaper.SetTrackSelected(tr, true) end end
   reaper.PreventUIRefresh(-1)
@@ -170,7 +218,7 @@ local function dibujar_ayuda()
   for _, l in ipairs(lineas) do w = math.max(w, ancho(l, "nota12")) end
   w = w + 20; local h = #lineas * 16 + 12
   local x = math.max(8, math.min(UI.mx + 14, P.W - w - 8)); local y = UI.my + 18
-  if y + h > P.H - 8 then y = UI.my - h - 10 end
+  if y + h > (UI.H or P.H) - 8 then y = UI.my - h - 10 end
   rect(x + 3, y + 4, w, h, { 0, 0, 0 }, 0.35)
   rect(x, y, w, h, { 255, 226, 120 })
   rect(x, y, w, h, { 170, 128, 40 }, 1, false)
@@ -178,9 +226,12 @@ local function dibujar_ayuda()
 end
 
 local mx, my = reaper.GetMousePosition()
+UI.alto_libre = true   -- al estirar la ventana hacia abajo se ven más pistas
 UI.abrir(NOMBRE, P.W, P.H, mx - 60, my + 10)
 S = UI.S
-local ok_img = gfx.loadimg(IMG_FONDO, DIR .. "freezer_fondo.jpg") >= 0 and gfx.loadimg(IMG_PIEZAS, DIR .. "freezer_piezas.png") >= 0
+local function cargar_imagenes() return gfx.loadimg(IMG_FONDO, DIR .. "freezer_fondo.jpg") >= 0 and gfx.loadimg(IMG_PIEZAS, DIR .. "freezer_piezas.png") >= 0 end
+UI.recargar = cargar_imagenes
+local ok_img = cargar_imagenes()
 if not ok_img then reaper.MB("Faltan las imágenes de Garsel Freezer. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
 refrescar_congeladas()
 
@@ -224,17 +275,49 @@ local function a_seleccion(congelar)
   if congelar then aplicar(ACC.estereo, lista, "congelar") else aplicar(ACC.descong, lista, "descongelar") end
 end
 
+-- tamaño de la ventana: 100 / 125 / 150 % (abajo, a la derecha del tornillo)
+local function selector_zoom(clic)
+  local yz = (UI.H or P.H) - 23
+  for k, z in ipairs({ 1, 1.25, 1.5 }) do
+    local cx = P.W / 2 + 4 + k * 40
+    local lbl = math.floor(z * 100 + 0.5) .. "%"
+    texto(cx, yz, lbl, UI.zoom == z and "z_on" or "z_off", "centro")
+    if UI.zoom == z then rect(cx - 12, yz + 7, 24, 1, { 8, 8, 10 }, 0.8) end
+    if clic and UI.dentro(cx - 18, yz - 9, 36, 18) then UI.poner_zoom(z) end
+  end
+  zona("zoom", P.W / 2 + 24, yz - 9, 124, 18, "Tamaño de la ventana: 100, 125 o 150 %. Se recuerda para la próxima vez.")
+end
+
+local arr_barra = nil   -- arrastre de la barra de desplazamiento
+local t_borrado = 0
 local function bucle()
+  if next(pendientes) and reaper.time_precise() - t_borrado > 0.5 then t_borrado = reaper.time_precise(); reintentar_borrado() end
   UI.empezar()
   S = UI.S
   local W = P.W
   local clic = UI.clic
   ayuda_actual = nil
   local nt = reaper.CountTracks(0)
-  if nt ~= ultimo_n or reaper.time_precise() - ultimo_refresco > 3 then refrescar_congeladas() end
+  if UI.proyecto_cambiado() or nt ~= ultimo_n or reaper.time_precise() - ultimo_refresco > 3 then refrescar_congeladas() end
   local shift = gfx.mouse_cap & 8 == 8
   gfx.a = 1
-  gfx.blit(IMG_FONDO, 1, 0, 0, 0, P.W * P.K, P.H * P.K, 0, 0, P.W * S, P.H * S)
+  -- alto libre: la parte de arriba y la de abajo de la piel se pintan tal cual y el centro de la lista se repite
+  local F = P.filas
+  local E = math.max(-10 * F[4], math.floor((UI.H - P.H) / F[4]) * F[4])   -- filas de más (o de menos)
+  local K = P.K
+  local y1, y2 = F[2] + 2 * F[4], F[2] + (F[5] - 2) * F[4]                  -- tramo que se repite (dentro de la lista)
+  if E >= 0 then
+    gfx.blit(IMG_FONDO, 1, 0, 0, 0, P.W * K, y2 * K, 0, 0, P.W * S, y2 * S)
+    local yy, tramo = y2, y2 - y1
+    while yy < y2 + E do
+      local h = math.min(tramo, y2 + E - yy)
+      gfx.blit(IMG_FONDO, 1, 0, 0, y1 * K, P.W * K, h * K, 0, yy * S, P.W * S, h * S)
+      yy = yy + h
+    end
+  else
+    gfx.blit(IMG_FONDO, 1, 0, 0, 0, P.W * K, (y2 + E) * K, 0, 0, P.W * S, (y2 + E) * S)
+  end
+  gfx.blit(IMG_FONDO, 1, 0, 0, y2 * K, P.W * K, (P.H - y2) * K, 0, (y2 + E) * S, P.W * S, (P.H - y2) * S)
 
   -- contadores
   local n_c, n_s = 0, reaper.CountSelectedTracks(0)
@@ -247,8 +330,8 @@ local function bucle()
   if estado ~= "" then texto(W / 2, 206, estado, "ambar12", "centro", W - 60) end
 
   -- lista de pistas
-  local F = P.filas
-  local fx, fy, fw, fh, vis = F[1], F[2], F[3], F[4], F[5]
+  local fx, fy, fw, fh = F[1], F[2], F[3], F[4]
+  local vis = F[5] + E / fh
   if UI.rueda ~= 0 and UI.dentro(fx, fy, fw, fh * vis) then scroll = math.max(0, scroll - UI.rueda / 120) end
   scroll = math.min(scroll, math.max(0, nt - vis))
   local y = fy
@@ -281,8 +364,22 @@ local function bucle()
     y = y + fh
   end
   if nt > vis then
-    local h = fh * vis * vis / nt
-    rect(fx + fw - 2, fy + (fh * vis - h) * scroll / math.max(1, nt - vis), 3, h, { 255, 168, 40 }, 0.6)
+    local bx, bw2, th = fx + fw + 6, 10, fh * vis
+    local h = math.max(30, th * vis / nt)
+    local maxs = nt - vis
+    local yb = fy + (th - h) * scroll / maxs
+    rect(bx, fy, bw2, th, { 0, 0, 0 }, 0.5)
+    rect(bx, fy, bw2, th, { 70, 70, 74 }, 1, false)
+    local sobre_b = UI.dentro(bx - 3, fy, bw2 + 6, th)
+    if clic and sobre_b then
+      if UI.my >= yb and UI.my <= yb + h then arr_barra = UI.my - yb
+      else scroll = math.max(0, math.min(maxs, scroll + (UI.my < yb and -vis or vis))) end
+      clic = false
+    end
+    if not UI.pulsado then arr_barra = nil end
+    if arr_barra then scroll = math.max(0, math.min(maxs, (UI.my - arr_barra - fy) / (th - h) * maxs)) end
+    yb = fy + (th - h) * scroll / maxs
+    rect(bx + 1, yb, bw2 - 2, h, { 255, 168, 40 }, (arr_barra or sobre_b) and 0.9 or 0.6)
   end
   zona("sel", fx, fy, 30, fh * vis, "Selecciona pistas: clic, Shift+clic para un rango y Ctrl+clic para añadir o quitar. Se seleccionan también en REAPER.")
   zona("est", fx + fw - 30, fy, 30, fh * vis, "Luz de estado: pincha para congelar o descongelar esa pista (o todas las seleccionadas). Azul = congelada.")
@@ -291,7 +388,8 @@ local function bucle()
   for _, b in ipairs({
     { "congelar", "CONGELAR: congela los plugins de las pistas seleccionadas. El fader, el paneo y los envíos a efectos siguen funcionando. Ctrl+Z lo deshace." },
     { "descongelar", "DESCONGELAR: devuelve los plugins a las pistas seleccionadas para poder tocarlos otra vez." } }) do
-    local r = P[b[1]]
+    local r0 = P[b[1]]
+    local r = { r0[1], r0[2] + E, r0[3], r0[4] }
     local sobre = UI.dentro(r[1], r[2], r[3], r[4])
     pieza(b[1] .. ((sobre and UI.pulsado) and "_on" or "_off"), r[1], r[2])
     if sobre and not UI.pulsado then rect(r[1] + 3, r[2] + 3, r[3] - 6, r[4] - 6, { 255, 255, 255 }, 0.06) end
@@ -299,12 +397,15 @@ local function bucle()
     if clic and sobre then estado = ""; a_seleccion(b[1] == "congelar") end
   end
 
+  if UI.asa_estirar() then zona("asa", P.W - 26, UI.H - 26, 22, 22, "Arrastra hacia abajo para ver más pistas.") end
+  selector_zoom(UI.clic)
   dibujar_ayuda()
   local ch = UI.terminar()
   if ch >= 0 and ch ~= 27 then reaper.defer(bucle) end
 end
 
 reaper.atexit(function()
+  UI.guardar_alto()
   reaper.SetToggleCommandState(SEC, CMD, 0)
   reaper.RefreshToolbar2(SEC, CMD)
   gfx.quit()

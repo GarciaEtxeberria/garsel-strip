@@ -79,10 +79,18 @@ end
 local MAYUS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü", ["ç"] = "Ç" }
 function UI.mayus(s) return (s:upper():gsub("[\xC3][\xA0-\xBF]", function(c) return MAYUS[c] or c end)) end
 
+-- tamaño de la ventana (100 / 125 / 150 %), guardado por herramienta
+UI.zoom = 1
 function UI.abrir(titulo, w, h, x, y)
+  UI.clave_zoom = "zoom_" .. titulo
+  UI.titulo = titulo
+  UI.zoom = tonumber(reaper.GetExtState("GarselTools", UI.clave_zoom)) or 1
+  UI.base_w, UI.base_h = w, h
+  local extra = UI.alto_libre and (tonumber(reaper.GetExtState("GarselTools", "extra_" .. titulo)) or 0) or 0
   gfx.ext_retina = 1
-  gfx.init(titulo, w, h, 0, x or 200, y or 200)
-  UI.S = (gfx.ext_retina and gfx.ext_retina > 0) and gfx.ext_retina or 1
+  gfx.init(titulo, math.floor(w * UI.zoom + 0.5), math.floor((h + extra) * UI.zoom + 0.5), 0, x or 200, y or 200)
+  UI.ret = (gfx.ext_retina and gfx.ext_retina > 0) and gfx.ext_retina or 1
+  UI.S = UI.ret * UI.zoom
   UI.atlas = gfx.loadimg(IMG, carpeta() .. "garsel_ui.png") >= 0
   UI.raton_antes = 0
   return UI.atlas
@@ -169,6 +177,9 @@ function UI.dentro(x, y, w, h) return UI.mx >= x and UI.mx < x + w and UI.my >= 
 
 -- empieza un fotograma: lee ratón y pinta panel con tornillos
 function UI.empezar()
+  if UI.base_w and gfx.w > 0 and gfx.h > 0 then
+    UI.S = UI.alto_libre and gfx.w / UI.base_w or math.min(gfx.w / UI.base_w, gfx.h / UI.base_h)
+  end
   local S = UI.S
   UI.W, UI.H = gfx.w / S, gfx.h / S
   UI.mx, UI.my = gfx.mouse_x / S, gfx.mouse_y / S
@@ -178,6 +189,11 @@ function UI.empezar()
   UI.pulsado = cap & 1 == 1
   UI.ctrl = cap & 4 == 4
   UI.rueda = gfx.mouse_wheel; gfx.mouse_wheel = 0
+  if UI.base_w then
+    -- herramientas con piel propia: fuera del módulo, negro (la piel se pinta encima)
+    gfx.set(0, 0, 0, 1); gfx.rect(0, 0, gfx.w, gfx.h, 1)
+    return
+  end
   if UI.atlas then
     local p = M.extra[UI.T.panel] or M.extra.panel
     local tw = p.w / K
@@ -194,9 +210,84 @@ function UI.empezar()
   end
 end
 
+function UI.poner_zoom(z)
+  if z == UI.zoom then return end
+  UI.zoom = z
+  reaper.SetExtState("GarselTools", UI.clave_zoom, tostring(z), true)
+  local alto = UI.alto_libre and math.max(UI.base_h, UI.H or UI.base_h) or UI.base_h
+  local w, h = math.floor(UI.base_w * z + 0.5), math.floor(alto * z + 0.5)
+  UI.reabrir(w, h)
+end
+
+-- cierra y vuelve a abrir la ventana en el mismo sitio con el tamaño nuevo
+-- (gfx.init("", ...) no siempre cambia el tamaño en Windows); vuelve a cargar las imágenes
+function UI.reabrir(w, h)
+  local _, wx, wy = gfx.dock(-1, 0, 0, 0, 0)
+  gfx.quit()
+  gfx.ext_retina = 1
+  gfx.init(UI.titulo, w, h, 0, wx, wy)
+  UI.ret = (gfx.ext_retina and gfx.ext_retina > 0) and gfx.ext_retina or 1
+  UI.raton_antes = 1   -- que el clic que ha cambiado el tamaño no cuente otra vez
+  if UI.recargar then UI.recargar() end
+  UI.atlas = gfx.loadimg(IMG, carpeta() .. "garsel_ui.png") >= 0
+end
+
+-- asa para estirar la ventana hacia abajo (esquina inferior derecha, herramientas con alto libre)
+local asa = nil
+function UI.asa_estirar()
+  local x, y, t = UI.W - 26, UI.H - 26, 22
+  local sobre = UI.dentro(x, y, t, t)
+  -- tres rayitas en diagonal, como las de cualquier ventana
+  for k = 0, 2 do
+    local d = 6 + k * 5
+    local a = (sobre or asa) and 0.95 or 0.6
+    gfx.set(0.12, 0.12, 0.13, a)
+    gfx.line((x + t - 3) * UI.S, (y + t - 3 - d) * UI.S, (x + t - 3 - d) * UI.S, (y + t - 3) * UI.S, 1)
+    gfx.line((x + t - 2) * UI.S, (y + t - 3 - d) * UI.S, (x + t - 2 - d) * UI.S, (y + t - 3) * UI.S, 1)
+    gfx.set(1, 1, 1, a * 0.45)
+    gfx.line((x + t - 3) * UI.S, (y + t - 2 - d) * UI.S, (x + t - 2 - d) * UI.S, (y + t - 3) * UI.S, 1)
+  end
+  if UI.clic and sobre then asa = { y0 = gfx.mouse_y, h0 = gfx.h }; UI.clic = false end
+  if asa then
+    local ret = UI.ret or 1
+    local minh = (UI.base_h - 260) * UI.S
+    local hfis = math.max(minh, asa.h0 + (gfx.mouse_y - asa.y0))
+    local w, h = math.floor(gfx.w / ret + 0.5), math.floor(hfis / ret + 0.5)
+    if gfx.mouse_cap & 1 == 1 then
+      if math.abs(hfis - gfx.h) > 3 then gfx.init("", w, h) end   -- en directo, si la ventana se deja
+    else
+      if math.abs(hfis - gfx.h) > 3 then UI.reabrir(w, h) end     -- si no se ha dejado, al soltar
+      asa = nil
+      UI.guardar_alto()
+    end
+  end
+  return sobre or asa ~= nil
+end
+
+-- guarda cuánto se ha estirado la ventana hacia abajo (herramientas con alto libre)
+function UI.guardar_alto()
+  if UI.alto_libre and UI.H and UI.base_h then
+    reaper.SetExtState("GarselTools", "extra_" .. UI.titulo, tostring(math.floor(math.max(-260, UI.H - UI.base_h))), true)
+  end
+end
+
+-- ¿ha cambiado el proyecto (deshacer, edición…) desde la última vez que se preguntó?
+local ultimo_cambio = -1
+function UI.proyecto_cambiado()
+  local c = reaper.GetProjectStateChangeCount(0)
+  if c ~= ultimo_cambio then ultimo_cambio = c; return true end
+  return false
+end
+
 function UI.terminar()
   UI.raton_antes = gfx.mouse_cap
   local ch = gfx.getchar()
+  -- con la ventana delante, Ctrl+Z / Ctrl+Y (o Ctrl+Mayús+Z) se los pasa a REAPER: deshacer / rehacer
+  if ch == 26 then
+    reaper.Main_OnCommand((gfx.mouse_cap & 8 == 8) and 40030 or 40029, 0); ch = 0
+  elseif ch == 25 then
+    reaper.Main_OnCommand(40030, 0); ch = 0
+  end
   gfx.update()
   return ch
 end

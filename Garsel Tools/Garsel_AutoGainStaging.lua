@@ -1,6 +1,6 @@
 -- @description Garsel Autogain: iguala el nivel como un técnico moviendo el fader (automatización de volumen)
--- @version 4.1
--- @changelog Piel nueva (aluminio, pintura negra, perillas plateadas y botones con luz). Objetivo con perilla o escribiendo los dB; hasta 4 pistas, elegidas con su desplegable o seleccionándolas en REAPER; vuelve QUITAR. Paneles amarillos de ayuda en cada control.
+-- @version 4.5
+-- @changelog 10 presets (6 de voz y 4 de guitarra o bajo) en un cajetín debajo del título. Desplegable de pistas con OK y CANCELAR. Ctrl+Z deshace en REAPER con la ventana delante. Perillas más grandes, tamaño 100 / 125 / 150 % y curva en directo antes de START.
 -- @author Garsel Audio
 -- @about
 --   # Garsel Autogain
@@ -46,7 +46,10 @@ function Core.curva(pico, ms, nf, o)
       if pico[i] > pk then pk = pico[i] end
     end
     if n >= 0.2 * (i1 - i0 + 1) then
-      local g = o.objetivo - db10(s / n)
+      -- nivel de la ventana: la media (RMS), pero si los picos se disparan por encima de
+      -- objetivo + cresta cuenta el pico (así las partes percusivas no se suben de más)
+      local nivel = math.max(db10(s / n), db20(pk) - (o.cresta or 10))
+      local g = o.objetivo - nivel
       g = math.max(-o.bajar, math.min(o.subir, g))
       if db20(pk) + g > TECHO_PICO then g = TECHO_PICO - db20(pk) end
       pts[#pts + 1] = { t = (c - 1) * FR, g = g }
@@ -186,15 +189,17 @@ reaper.RefreshToolbar2(SEC, CMD)
 local function num(k, def) return tonumber(reaper.GetExtState(EXT, k)) or def end
 local objetivo, subir, bajar = num("objetivo", -18), num("subir", 12), num("bajar", 12)
 local sens, velocidad = num("sens", -45), num("velocidad", 0.4)
+local cresta = num("cresta", 10)   -- cuánto pueden pasar los picos del objetivo (lo fija cada preset)
 local orden = {}        -- guids marcados, en el orden en que se eligieron (máx. 4)
 for g in (select(2, reaper.GetProjExtState(0, EXT, "pistas"))):gmatch("[^,]+") do if #orden < MAX_PISTAS then orden[#orden + 1] = g end end
 local estado = nil
 local vista, vista_clave = nil, nil
 local desplegado, scroll_d = false, 0
+local orden_antes = nil   -- pistas elegidas al abrir el desplegable (CANCELAR vuelve a ellas)
 
 local function marcada(g) for i, x in ipairs(orden) do if x == g then return i end end end
 local function guardar()
-  for k, v in pairs({ objetivo = objetivo, subir = subir, bajar = bajar, sens = sens, velocidad = velocidad }) do
+  for k, v in pairs({ objetivo = objetivo, subir = subir, bajar = bajar, sens = sens, velocidad = velocidad, cresta = cresta }) do
     reaper.SetExtState(EXT, k, tostring(v), true)
   end
 end
@@ -205,7 +210,29 @@ local function txt_vel()
   if velocidad < 0.34 then return "LENTA" elseif velocidad < 0.67 then return "MEDIA" end
   return "RÁPIDA"
 end
-local function opciones() return { objetivo = objetivo, subir = subir, bajar = bajar, sens = sens, ventana = ventana() } end
+
+-- PRESETS (objetivo dB · subir dB · bajar dB · sensibilidad dB · velocidad 0 lenta..1 rápida)
+local PRESETS = {
+  { grupo = "VOX" },
+  { n = "Aggressive Screams", obj = -14, sub = 9,  baj = 15, sen = -40, vel = 0.85, cre = 8 }, -- gritos y voces muy punchy
+  { n = "Percussive Shouts",   obj = -15, sub = 6,  baj = 15, sen = -38, vel = 1.00, cre = 7 }, -- voz percusiva, palabra a palabra
+  { n = "Gang Vocals",  obj = -16, sub = 8,  baj = 12, sen = -42, vel = 0.70, cre = 9 }, -- coros de grupo
+  { n = "Powerful Chorus",      obj = -16, sub = 6,  baj = 12, sen = -45, vel = 0.55, cre = 8 }, -- estribillo potente
+  { n = "Emotional Verse",   obj = -18, sub = 12, baj = 8,  sen = -48, vel = 0.40, cre = 10 }, -- estrofa emotiva, natural
+  { n = "Soft Pop Vocal",     obj = -20, sub = 12, baj = 6,  sen = -52, vel = 0.20, cre = 11 }, -- voz pop muy suave
+  { grupo = "GTR · BASS" },
+  { n = "Distorted Rhythm Guitar",     obj = -16, sub = 4,  baj = 6,  sen = -40, vel = 0.30, cre = 6 }, -- guitarras rítmicas distorsionadas
+  { n = "Clean Guitar · Arpeggios",    obj = -20, sub = 8,  baj = 6,  sen = -50, vel = 0.35, cre = 9 }, -- guitarras limpias y arpegios
+  { n = "Lead Guitar Solo",        obj = -17, sub = 9,  baj = 6,  sen = -45, vel = 0.50, cre = 9 }, -- solos y melodías
+  { n = "Bass Guitar",     obj = -16, sub = 6,  baj = 6,  sen = -45, vel = 0.60, cre = 7 }, -- bajo
+}
+local function preset_actual()
+  for _, p in ipairs(PRESETS) do
+    if p.n and p.obj == objetivo and p.sub == subir and p.baj == bajar and p.sen == sens and math.abs(p.vel - velocidad) < 0.001 and p.cre == cresta then return p.n end
+  end
+end
+local desp_pre = false
+local function opciones() return { objetivo = objetivo, subir = subir, bajar = bajar, sens = sens, ventana = ventana(), cresta = cresta } end
 
 local function pista_de(g)
   for i = 0, reaper.CountTracks(0) - 1 do
@@ -242,8 +269,8 @@ local function preparar_vista(curva)
   if not take or reaper.TakeIsMIDI(take) then vista = nil; return end
   local len = reaper.GetMediaItemInfo_Value(tt.it, "D_LENGTH")
   local a, b = math.max(0, tt.a or 0), math.min(len, tt.b or len)
-  local pico, _, nf = envolvente(take, a, b - a, 4000)
-  vista = { pico = pico, nf = nf, curva = curva, dur = b - a }
+  local pico, ms, nf = envolvente(take, a, b - a, 8000)
+  vista = { pico = pico, ms = ms, nf = nf, curva = curva, dur = b - a }
 end
 
 -- ¿alguna toma de las pistas marcadas lleva ya la curva del Autogain?
@@ -278,7 +305,7 @@ local function ride()
   reaper.PreventUIRefresh(-1)
   reaper.UpdateArrange()
   reaper.Undo_EndBlock("Garsel Autogain: start", -1)
-  preparar_vista(primera and primera.pts or nil)
+  if not vista then preparar_vista(nil) end
   ultima_comprob = -1
   estado = n == 0 and "NO HAY AUDIO QUE REGULAR" or ("CURVA ESCRITA EN " .. n .. (n == 1 and " ITEM" or " ITEMS"))
 end
@@ -292,7 +319,6 @@ local function quitar()
   end
   reaper.UpdateArrange()
   reaper.Undo_EndBlock("Garsel Autogain: quitar", -1)
-  if vista then vista.curva = nil end
   ultima_comprob = -1
   estado = "CURVA QUITADA"
 end
@@ -356,7 +382,7 @@ local function partir(txt, maxw)
 end
 local function dibujar_ayuda()
   local a = ayuda_actual
-  if not a or UI.pulsado or desplegado then ayuda_id = nil; return end
+  if not a or UI.pulsado or desplegado or desp_pre then ayuda_id = nil; return end
   if a.id ~= ayuda_id or math.abs(UI.mx - ayuda_mx) > 3 or math.abs(UI.my - ayuda_my) > 3 then
     ayuda_id, ayuda_t0, ayuda_mx, ayuda_my = a.id, reaper.time_precise(), UI.mx, UI.my; return
   end
@@ -455,9 +481,24 @@ end
 local mx, my = reaper.GetMousePosition()
 UI.abrir(NOMBRE, P.W, P.H, mx - 60, my + 10)
 S = UI.S
-local ok = gfx.loadimg(IMG_FONDO, DIR .. "autogain_fondo.jpg") >= 0 and gfx.loadimg(IMG_PG, DIR .. "autogain_perilla_g.png") >= 0
-  and gfx.loadimg(IMG_PP, DIR .. "autogain_perilla_p.png") >= 0 and gfx.loadimg(IMG_PIEZAS, DIR .. "autogain_piezas.png") >= 0
+local function cargar_imagenes() return gfx.loadimg(IMG_FONDO, DIR .. "autogain_fondo.jpg") >= 0 and gfx.loadimg(IMG_PG, DIR .. "autogain_perilla_g.png") >= 0
+  and gfx.loadimg(IMG_PP, DIR .. "autogain_perilla_p.png") >= 0 and gfx.loadimg(IMG_PIEZAS, DIR .. "autogain_piezas.png") >= 0 end
+UI.recargar = cargar_imagenes
+local ok = cargar_imagenes()
 if not ok then reaper.MB("Faltan las imágenes de Garsel Autogain. Reinstala Garsel Tools con ReaPack.", NOMBRE, 0) end
+
+-- tamaño de la ventana: 100 / 125 / 150 % (abajo, a la derecha del tornillo)
+local function selector_zoom(clic)
+  local yz = P.H - 23
+  for k, z in ipairs({ 1, 1.25, 1.5 }) do
+    local cx = P.W / 2 + 4 + k * 40
+    local lbl = math.floor(z * 100 + 0.5) .. "%"
+    texto(cx, yz, lbl, UI.zoom == z and "z_on" or "z_off", "centro")
+    if UI.zoom == z then rect(cx - 12, yz + 7, 24, 1, { 8, 8, 10 }, 0.8) end
+    if clic and UI.dentro(cx - 18, yz - 9, 36, 18) then UI.poner_zoom(z) end
+  end
+  zona("zoom", P.W / 2 + 24, yz - 9, 124, 18, "Tamaño de la ventana: 100, 125 o 150 %. Se recuerda para la próxima vez.")
+end
 
 local function bucle()
   UI.empezar()
@@ -465,13 +506,29 @@ local function bucle()
   gfx.a = 1
   gfx.blit(IMG_FONDO, 1, 0, 0, 0, P.W * P.K, P.H * P.K, 0, 0, P.W * S, P.H * S)
   seguir_seleccion()
+  -- cajetín de presets (debajo del título)
+  local PB = { P.W / 2 - 90, 121, 180, 18 }
+  local PFILA = 20
+  local lista_pre = { PB[1] - 30, PB[2] + PB[4] + 2, PB[3] + 60, #PRESETS * PFILA + 8 }
+  if UI.clic and UI.dentro(PB[1], PB[2], PB[3], PB[4]) and not desplegado then desp_pre = not desp_pre; UI.clic = false
+  elseif desp_pre and UI.clic then
+    if UI.dentro(lista_pre[1], lista_pre[2], lista_pre[3], lista_pre[4]) then
+      local k = math.floor((UI.my - lista_pre[2] - 4) / PFILA) + 1
+      local p = PRESETS[k]
+      if p and p.n then
+        objetivo, subir, bajar, sens, velocidad, cresta = p.obj, p.sub, p.baj, p.sen, p.vel, p.cre
+        guardar(); estado = nil; desp_pre = false
+      end
+    else desp_pre = false end
+    UI.clic = false
+  end
   local clic = UI.clic
   ayuda_actual = nil
 
   local primera = pistas_marcadas()[1]
   local clave = primera and reaper.GetTrackGUID(primera) or ""
   if clave ~= vista_clave then vista_clave = clave; preparar_vista(nil); ultima_comprob = -1 end
-  if reaper.time_precise() - ultima_comprob > 1 then con_curva = tiene_curva(); ultima_comprob = reaper.time_precise() end
+  if UI.proyecto_cambiado() or reaper.time_precise() - ultima_comprob > 1 then con_curva = tiene_curva(); ultima_comprob = reaper.time_precise() end
 
   -- ayudas
   local g0 = P.perilla_g
@@ -479,7 +536,7 @@ local function bucle()
   zona("on", P.led_on[1] - 14, P.led_on[2] - 12, 28, 32, "ON: las pistas elegidas ya tienen la curva del Autogain puesta.")
   zona("obj", g0[1] - g0[3] - 10, g0[2] - g0[3] - 10, 2 * g0[3] + 20, 2 * g0[3] + 20, "OBJETIVO: nivel medio (dB RMS) al que quedará la pista. Arrastra arriba o abajo (Ctrl = fino) o usa la rueda.")
   zona("lect", P.lectura[1], P.lectura[2], P.lectura[3], P.lectura[4], "Pincha aquí para escribir los dB del objetivo (de -30 a -6).")
-  zona("pant", P.pantalla[1], P.pantalla[2], P.pantalla[3], P.pantalla[4], "Onda de la primera pista. Las líneas ámbar marcan el objetivo y la curva azul es lo que escribe START.")
+  zona("pant", P.pantalla[1], P.pantalla[2], P.pantalla[3], P.pantalla[4], "Vista previa de la primera pista: la onda ya regulada, las líneas ámbar del objetivo y la curva azul que escribirá START. Cambia en directo al mover las perillas.")
   local tx = { "SUBIR: lo máximo que puede subir el volumen en las partes flojas.", "BAJAR: lo máximo que puede bajar el volumen en las partes fuertes.",
     "SENSIBILIDAD: por debajo de este nivel no toca nada (silencios, respiraciones, ruido).", "VELOCIDAD: LENTA sigue frases enteras; RÁPIDA corrige casi palabra a palabra." }
   for i, k in ipairs(P.perillas_p) do zona("p" .. i, k[1] - 30, k[2] - 52, 60, 100, tx[i]) end
@@ -506,6 +563,15 @@ local function bucle()
     if n then objetivo = math.max(-30, math.min(-6, math.floor(n * 2 + 0.5) / 2)); guardar(); estado = nil end
   end
 
+  -- vista previa en directo: la curva se recalcula al mover cualquier perilla (sin escribir nada)
+  if vista then
+    local clave_o = cresta .. "|" .. objetivo .. "|" .. subir .. "|" .. bajar .. "|" .. sens .. "|" .. velocidad
+    local ahora = reaper.time_precise()
+    if clave_o ~= vista.clave_o and (not arrastre or ahora - (vista.t_calc or 0) > 0.12) then
+      vista.curva = Core.curva(vista.pico, vista.ms, vista.nf, opciones())
+      vista.clave_o, vista.t_calc = clave_o, ahora
+    end
+  end
   dibujar_vista()
 
   -- perillas pequeñas
@@ -563,13 +629,30 @@ local function bucle()
   if desplegado then
     local nt = reaper.CountTracks(0)
     local FILA = 22
-    local maxf = math.max(4, math.floor((cpy - 120) / FILA))
+    local PIE = 42   -- barra de CANCELAR / OK
+    local maxf = math.max(4, math.floor((cpy - 120 - PIE) / FILA))
     local nfl = math.min(nt, maxf)
     if UI.rueda ~= 0 then scroll_d = math.max(0, math.min(nt - nfl, scroll_d - UI.rueda / 120)) end
-    local dy = cpy - nfl * FILA - 6
-    rect(cpx, dy, cpw, nfl * FILA + 6, { 14, 14, 15 }, 0.97)
-    rect(cpx, dy, cpw, nfl * FILA + 6, { 90, 90, 94 }, 1, false)
-    local dentro_lista = UI.dentro(cpx, dy, cpw, nfl * FILA + 6)
+    local dy = cpy - nfl * FILA - 6 - PIE
+    rect(cpx + 4, dy + 6, cpw, nfl * FILA + 6 + PIE, { 0, 0, 0 }, 0.45)
+    rect(cpx, dy, cpw, nfl * FILA + 6 + PIE, { 14, 14, 15 }, 1)
+    rect(cpx, dy, cpw, nfl * FILA + 6 + PIE, { 90, 90, 94 }, 1, false)
+    local dentro_lista = UI.dentro(cpx, dy, cpw, nfl * FILA + 6 + PIE)
+    -- CANCELAR / OK
+    local py0 = dy + nfl * FILA + 6
+    rect(cpx + 1, py0, cpw - 2, 1, { 90, 90, 94 })
+    local bw, bh = 110, 28
+    for k, b in ipairs({ { "CANCELAR", cpx + cpw / 2 - bw - 8 }, { "OK", cpx + cpw / 2 + 8 } }) do
+      local bx, by = b[2], py0 + 7
+      local sobre = UI.dentro(bx, by, bw, bh)
+      rect(bx, by, bw, bh, k == 2 and { 255, 168, 40 } or { 40, 40, 44 }, k == 2 and (sobre and 0.35 or 0.22) or (sobre and 1 or 0.8))
+      rect(bx, by, bw, bh, k == 2 and { 255, 168, 40 } or { 110, 110, 116 }, 1, false)
+      texto(bx + bw / 2, by + bh / 2 + 1, b[1], k == 2 and "blanco15" or "gris15", "centro")
+      if clic and sobre then
+        if k == 1 then orden = orden_antes or orden; guardar_pistas(); estado = nil end
+        desplegado = false; clic = false
+      end
+    end
     local yy = dy + 3
     for i = math.floor(scroll_d), math.floor(scroll_d) + nfl - 1 do
       local tr = reaper.GetTrack(0, i)
@@ -593,12 +676,46 @@ local function bucle()
     end
     if clic and not dentro_lista and not sobre_campo then desplegado = false; clic = false end
   end
-  if clic and sobre_campo then desplegado = not desplegado; scroll_d = 0 end
+  if clic and sobre_campo then
+    desplegado = not desplegado; scroll_d = 0
+    if desplegado then orden_antes = {}; for i, g in ipairs(orden) do orden_antes[i] = g end end
+  end
+  -- cajetín de presets (amarillo claro) y su lista
+  local AM, BORDE_AM = { 255, 178, 70 }, { 150, 90, 20 }   -- naranja del piloto
+  local sobre_pb = UI.dentro(PB[1], PB[2], PB[3], PB[4])
+  rect(PB[1], PB[2], PB[3], PB[4], AM, (sobre_pb or desp_pre) and 0.45 or 0.28)   -- cajetín sutil
+  rect(PB[1], PB[2], PB[3], PB[4], AM, 0.55, false)
+  local actual = preset_actual()
+  texto(PB[1] + PB[3] / 2 - 6, PB[2] + PB[4] / 2 + 1, actual or "PRESETS", "ambar12", "centro", PB[3] - 30)
+  col({ 255, 178, 70 })
+  local tx, ty = PB[1] + PB[3] - 14, PB[2] + PB[4] / 2
+  gfx.triangle((tx - 4) * S, (ty - 2) * S, (tx + 4) * S, (ty - 2) * S, tx * S, (ty + 3) * S)
+  zona("presets", PB[1], PB[2], PB[3], PB[4], "PRESETS: ajustes ya hechos para cada tipo de voz, guitarra o bajo. Elige uno y luego retoca las perillas si quieres.")
+  if desp_pre then
+    local lx, ly, lw, lh = lista_pre[1], lista_pre[2], lista_pre[3], lista_pre[4]
+    rect(lx + 3, ly + 4, lw, lh, { 0, 0, 0 }, 0.35)
+    rect(lx, ly, lw, lh, AM, 0.88)   -- un poco transparente
+    rect(lx, ly, lw, lh, BORDE_AM, 1, false)
+    for k, p in ipairs(PRESETS) do
+      local yy = ly + 4 + (k - 1) * PFILA
+      if p.grupo then
+        texto(lx + 10, yy + PFILA / 2, p.grupo, "nota12")
+        rect(lx + 10, yy + PFILA - 3, lw - 20, 1, BORDE_AM, 0.6)
+      else
+        local on = p.n == actual
+        if on or UI.dentro(lx, yy, lw, PFILA) then rect(lx + 2, yy, lw - 4, PFILA, { 255, 255, 255 }, on and 0.35 or 0.2) end
+        texto(lx + 22, yy + PFILA / 2 + 1, p.n, "nota12")
+      end
+    end
+  end
+  selector_zoom(UI.clic)
   dibujar_ayuda()
 
   local ch = UI.terminar()
-  if ch == 13 and not desplegado then ride() end
-  if ch == 27 and desplegado then desplegado = false; ch = 0 end
+  if ch == 13 and desplegado then desplegado = false; ch = 0
+  elseif ch == 13 then ride() end
+  if ch == 27 and desp_pre then desp_pre = false; ch = 0 end
+  if ch == 27 and desplegado then orden = orden_antes or orden; guardar_pistas(); desplegado = false; ch = 0 end
   if ch >= 0 and ch ~= 27 then reaper.defer(bucle) end
 end
 
