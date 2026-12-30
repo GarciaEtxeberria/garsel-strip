@@ -1,2 +1,2 @@
-3.2
-Autogain: 10 presets, mira tambien los picos, curva en directo, desplegable con OK y CANCELAR. Autoalign y Autogain: perillas mas grandes. Freezer: se estira hacia abajo con un asa, barra de desplazamiento arrastrable y borra el wav de freeze al descongelar. Los tres: tamano 100 / 125 / 150 %, Ctrl+Z deshace en REAPER, sin fondo crema. Freezer: al pinchar una pista en REAPER la lista va hasta ella.
+3.3
+Aviso de actualizacion: si hay una version nueva de Garsel Tools, el Autogain, el Autoalign y el Freezer lo avisan con una franja naranja arriba (pinchando se abre la sincronizacion de ReaPack; la X la oculta).

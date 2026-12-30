@@ -1,6 +1,6 @@
 -- @description Garsel Autogain: iguala el nivel como un técnico moviendo el fader (automatización de volumen)
--- @version 4.5
--- @changelog 10 presets (6 de voz y 4 de guitarra o bajo) en un cajetín debajo del título. Desplegable de pistas con OK y CANCELAR. Ctrl+Z deshace en REAPER con la ventana delante. Perillas más grandes, tamaño 100 / 125 / 150 % y curva en directo antes de START.
+-- @version 4.6
+-- @changelog Avisa en una franja naranja cuando hay una versión nueva de Garsel Tools. 10 presets (6 de voz y 4 de guitarra o bajo) en un cajetín debajo del título. Desplegable de pistas con OK y CANCELAR. Ctrl+Z deshace en REAPER con la ventana delante. Perillas más grandes, tamaño 100 / 125 / 150 % y curva en directo antes de START.
 -- @author Garsel Audio
 -- @about
 --   # Garsel Autogain
@@ -709,6 +709,7 @@ local function bucle()
     end
   end
   selector_zoom(UI.clic)
+  UI.aviso(texto)
   dibujar_ayuda()
 
   local ch = UI.terminar()

@@ -1,7 +1,7 @@
 -- @description Garsel Freezer: congelar pistas (selección compartida con REAPER: clic, Shift+clic, Ctrl+clic)
--- @version 2.5
+-- @version 2.6
 -- @author Garsel Audio
--- @changelog Al seleccionar una pista en REAPER la lista va hasta ella. Asa en la esquina inferior derecha para estirar la ventana hacia abajo y ver más pistas. Al descongelar borra el wav de freeze si ya no lo usa nada del proyecto. Barra de desplazamiento grande y arrastrable. Tamaño 100 / 125 / 150 %.
+-- @changelog Avisa en una franja naranja cuando hay una versión nueva de Garsel Tools. Al seleccionar una pista en REAPER la lista va hasta ella. Asa en la esquina inferior derecha para estirar la ventana hacia abajo y ver más pistas. Al descongelar borra el wav de freeze si ya no lo usa nada del proyecto. Barra de desplazamiento grande y arrastrable. Tamaño 100 / 125 / 150 %.
 -- @about
 --   # Congelar
 --   Botón de barra que abre una ventana con las pistas del proyecto.
@@ -419,6 +419,7 @@ local function bucle()
   for i = 0, reaper.CountSelectedTracks(0) - 1 do local g = guid(reaper.GetSelectedTrack(0, i)); sel_antes[g] = true; sel_firma[#sel_firma + 1] = g end
   sel_firma = table.concat(sel_firma, ",")
   selector_zoom(UI.clic)
+  UI.aviso(texto)
   dibujar_ayuda()
   local ch = UI.terminar()
   if ch >= 0 and ch ~= 27 then reaper.defer(bucle) end

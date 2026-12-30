@@ -1,7 +1,7 @@
 -- @description Garsel Autoalign: alinear voces, guitarras y bajos (a una referencia y a tempo)
--- @version 3.1
+-- @version 3.2
 -- @author Garsel Audio
--- @changelog Perillas FUERZA, RANGO y SUAVIDAD más grandes. Tamaño de ventana 100 / 125 / 150 % (abajo).
+-- @changelog Avisa en una franja naranja cuando hay una versión nueva de Garsel Tools. Perillas FUERZA, RANGO y SUAVIDAD más grandes. Tamaño de ventana 100 / 125 / 150 % (abajo).
 -- @about
 --   # Alinear voces
 --   Ajusta el timing interno de coros y dobles a una pista guía poniendo
@@ -1269,6 +1269,7 @@ local function bucle()
   end
 
   selector_zoom(UI.clic)
+  UI.aviso(texto)
   dibujar_ayuda()
   local ch = UI.terminar()
   if ch == 13 and desp2 then desp2 = false; ch = 0 end

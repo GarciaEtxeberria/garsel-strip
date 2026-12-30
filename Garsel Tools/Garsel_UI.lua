@@ -264,6 +264,103 @@ function UI.asa_estirar()
   return sobre or asa ~= nil
 end
 
+
+---------------------------------------------------------------------------
+-- AVISO DE ACTUALIZACIÓN: como mucho una vez al día mira en GitHub si hay
+-- una versión nueva de Garsel Tools y enseña una franja naranja arriba.
+-- Sin internet no hace nada. La ✕ la oculta hasta la siguiente versión.
+---------------------------------------------------------------------------
+UI.VERSION = "3.3"   -- versión de este paquete (por si ReaPack no la da)
+local URL_VERSION = "https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/main/Garsel%20Tools/version.txt"
+local av = { estado = "inicio" }
+
+local function partes(v) local t = {}; for n in tostring(v):gmatch("%d+") do t[#t + 1] = tonumber(n) end; return t end
+local function mas_nueva(a, b)   -- ¿a es más nueva que b?
+  local x, y = partes(a), partes(b)
+  for i = 1, math.max(#x, #y) do
+    local p, q = x[i] or 0, y[i] or 0
+    if p ~= q then return p > q end
+  end
+  return false
+end
+local function version_local()
+  if reaper.ReaPack_GetOwner then
+    local ok, entry = pcall(reaper.ReaPack_GetOwner, carpeta() .. "Garsel_UI.lua")
+    if ok and entry then
+      local ok2, r, _, _, _, _, _, ver = pcall(reaper.ReaPack_GetEntryInfo, entry)
+      pcall(reaper.ReaPack_FreeEntry, entry)
+      if ok2 and r and ver and ver ~= "" then return ver end
+    end
+  end
+  return UI.VERSION
+end
+
+local function comprobar()
+  if av.estado == "inicio" then
+    av.local_v = version_local()
+    av.remota = reaper.GetExtState("GarselTools", "version_remota")
+    local hoy = os.date("%Y%m%d")
+    if reaper.GetExtState("GarselTools", "comprobado") ~= hoy then
+      av.tmp = reaper.GetResourcePath() .. "/Data/garsel_tools_version.txt"
+      os.remove(av.tmp)
+      -- curl viene con Windows 10/11 y con macOS; -1 = no esperar (no frena la ventana)
+      reaper.ExecProcess('curl -s -m 8 -o "' .. av.tmp .. '" "' .. URL_VERSION .. '"', -1)
+      av.t0 = reaper.time_precise()
+      av.estado = "esperando"
+    else
+      av.estado = "listo"
+    end
+  elseif av.estado == "esperando" then
+    local fh = io.open(av.tmp, "r")
+    local linea = fh and fh:read("l")
+    if fh then fh:close() end
+    if linea and linea:match("^%s*%d+%.%d+") then
+      av.remota = linea:match("^%s*([%d%.]+)")
+      reaper.SetExtState("GarselTools", "version_remota", av.remota, true)
+      reaper.SetExtState("GarselTools", "comprobado", os.date("%Y%m%d"), true)
+      os.remove(av.tmp)
+      av.estado = "listo"
+    elseif reaper.time_precise() - av.t0 > 15 then
+      av.estado = "listo"   -- sin internet o sin curl: no pasa nada
+    end
+  end
+end
+
+-- texto: la función de letras de cada herramienta (x, y_centro, cadena, estilo)
+function UI.aviso(texto)
+  if not pcall(comprobar) then av.estado = "listo" end   -- pase lo que pase, la herramienta sigue
+  if av.estado ~= "listo" then return end
+  local r = av.remota
+  if not r or r == "" or not mas_nueva(r, av.local_v) then return end
+  if reaper.GetExtState("GarselTools", "descartada") == r then return end
+  local S = UI.S
+  local x, y, w, h = 14, 5, (UI.W or UI.base_w) - 28, 36
+  gfx.set(0, 0, 0, 0.35); gfx.rect((x + 3) * S, (y + 4) * S, w * S, h * S, 1)
+  gfx.set(1, 0.70, 0.27, 0.95); gfx.rect(x * S, y * S, w * S, h * S, 1)
+  gfx.set(0.59, 0.35, 0.08, 1); gfx.rect(x * S, y * S, w * S, h * S, 0)
+  texto(x + 12, y + 11, "NUEVA VERSIÓN " .. r .. " DISPONIBLE", "nota12")
+  texto(x + 12, y + 25, "Extensions > ReaPack > Synchronize packages", "nota12")
+  local cx, cy = x + w - 16, y + h / 2
+  local sobre_x = UI.dentro(cx - 12, y, 24, h)
+  gfx.set(0.16, 0.10, 0.03, sobre_x and 1 or 0.75)
+  for d = -1, 1 do
+    gfx.line((cx - 5) * S + d, (cy - 5) * S, (cx + 5) * S + d, (cy + 5) * S, 1)
+    gfx.line((cx - 5) * S + d, (cy + 5) * S, (cx + 5) * S + d, (cy - 5) * S, 1)
+  end
+  if UI.clic and UI.dentro(x, y, w, h) then
+    if sobre_x then
+      reaper.SetExtState("GarselTools", "descartada", r, true)
+    else
+      local cmd = reaper.NamedCommandLookup("_REAPACK_SYNC")
+      if cmd and cmd ~= 0 then
+        reaper.SetExtState("GarselTools", "descartada", r, true)
+        reaper.Main_OnCommand(cmd, 0)
+      end
+    end
+    UI.clic = false
+  end
+end
+
 -- guarda cuánto se ha estirado la ventana hacia abajo (herramientas con alto libre)
 function UI.guardar_alto()
   if UI.alto_libre and UI.H and UI.base_h then
