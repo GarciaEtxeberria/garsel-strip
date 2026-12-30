@@ -1,7 +1,7 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 2.2
--- @changelog Navegador de presets en una sola ventana: familias (DRUMS, BASS, GUITARS, VOCALS), GARSEL y USER con favoritos y carpetas; se queda abierto al elegir, buscador, flechas y guardar desde ahi. Los presets pasan a Data/GarselStrip para que no salgan en la lista de efectos (se mueven solos)
+-- @version 2.3
+-- @changelog Arreglado el aviso ACTUALIZAR: no salia si el plugin estaba instalado con ReaPack
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 --   Familia GARSEL, presets de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Data/GarselStrip/garsel/<MODULO>/<carpetas...>/<nombre>.gsp
@@ -600,10 +600,15 @@ local UPD_FILE = reaper.GetResourcePath() .. "/Data/garsel_strip_index.xml"
 local upd_next, upd_wait = 0, nil
 local function vnum(v) local a, b, c = tostring(v or ""):match("^(%d+)%.?(%d*)%.?(%d*)") return (tonumber(a) or 0) * 1e6 + (tonumber(b) or 0) * 1e3 + (tonumber(c) or 0) end
 -- version instalada: la que lleva escrita cada archivo (el plugin la dibuja como "V3.14"; el script en su @version)
-local function inst_ver(rel, pat)
-  local f = io.open(reaper.GetResourcePath() .. "/" .. rel, "r"); if not f then return nil end
-  local t = f:read("*a"); f:close()
-  return t:match(pat)
+-- rels: sitios posibles, por orden. Manda la copia de ReaPack (es la que actualiza Synchronize); si no hay, la puesta a mano
+local function inst_ver(rels, pat)
+  for _, rel in ipairs(rels) do
+    local f = io.open(reaper.GetResourcePath() .. "/" .. rel, "r")
+    if f then
+      local t = f:read("*a"); f:close()
+      local v = t:match(pat); if v then return v end
+    end
+  end
 end
 local function remote_ver(xml, pkg)
   local i = xml:find('<reapack name="' .. pkg .. '"', 1, true); if not i then return nil end
@@ -621,8 +626,8 @@ local function upd_check()
   local xml = f:read("*a"); f:close()
   if not xml:find("</index>", 1, true) then return false end
   local newer, pv = false, 0
-  for _, p in ipairs({ { "GarselStrip.jsfx", "Effects/GarselStrip/GarselStrip.jsfx", 'gfx_drawstr%("V([%d%.]+)"%)', true },
-                       { "GarselStrip_Presets.lua", "Scripts/Garsel Strip/GarselStrip/GarselStrip_Presets.lua", "@version%s+([%d%.]+)" } }) do
+  for _, p in ipairs({ { "GarselStrip.jsfx", { "Effects/Garsel Strip/GarselStrip/GarselStrip.jsfx", "Effects/GarselStrip/GarselStrip.jsfx" }, 'gfx_drawstr%("V([%d%.]+)"%)', true },
+                       { "GarselStrip_Presets.lua", { "Scripts/Garsel Strip/GarselStrip/GarselStrip_Presets.lua" }, "@version%s+([%d%.]+)" } }) do
     local rv, iv = remote_ver(xml, p[1]), inst_ver(p[2], p[3])
     if rv and iv and vnum(rv) > vnum(iv) then
       newer = true

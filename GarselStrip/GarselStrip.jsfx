@@ -1025,6 +1025,35 @@ strcpy(531,"KICK - Round"); strcpy(532,"KICK - Punch"); strcpy(533,"KICK - Kyle 
 strcpy(401,"Default|>KICK|KICK - Round|KICK - Punch|KICK - Kyle Black Click|KICK - Metal Click|KICK - Dense Mix|KICK - Short Thump|KICK - 808 Sustain|<KICK - Wanasek Touch|>SNARE|SNARE - Fat|SNARE - Dry Tight|SNARE - Crack|SNARE - Sample-Like Snap|SNARE - High Crack|SNARE - Cut Through|SNARE - Ring Control|SNARE - Spike Tamer|<SNARE - Parallel Snap|>TOMS|TOMS - Boom|TOMS - Tight Attack|<TOMS - Cymbal Bleed Cut|>OH|OH - Shine|OH - Dry Room|<OH - Soft Sticks|>ROOM|ROOM - Smash|ROOM - Smash Extreme|ROOM - Big Decay|<ROOM - Tight Break|>DRUM BUS|DRUM BUS - Punch|DRUM BUS - Aggressive|DRUM BUS - Bite|<DRUM BUS - Parallel Crush|>BASS|BASS - Punk Pick|<BASS - Finger Attack|>GTR|GTR - Palm Mute Bite|GTR - Soft Pick|GTR - Acoustic Pluck|<GTR - Solo Sustain|>DEFAULT|<DEFAULT - Level Matched");
 function smke(e,p,x,y,w,r,fy) local(k) ( k=ELT+2000+e*16; k[1]=p; k[2]=x; k[3]=y; k[5]=k[6]=w; k[7]=r; k[13]=fy; );
 smke(7,0,110,1555,158,44,1680); smke(8,12,160,1310,156,44,2944); smke(9,13,440,1310,156,44,2944); smke(10,10,300,1555,158,44,1680); smke(11,11,490,1555,158,44,1680);
+// ---- V3.27: 20 presets mas de DRIVE (35), nivelados con pistas reales. Los numeros de antes (1-15) no cambian, asi que
+// proyectos y presets de caja siguen igual; DRO[puesto en el menu] = numero de preset, DRO[64+numero] = puesto.
+MPNS[12]=580; MPRN[12]=35; DRO=5321000; i=1; loop(15, strcpy(580+i,270+i); i+=1;);
+function drvp(n,mo,dr,to,mi,ou,fr) local(k) ( k=MPR+12*4096+n*32; k[0]=mo; k[1]=dr; k[2]=to; k[3]=mi; k[4]=ou; k[5]=fr; );
+strcpy(596,"KICK - Tube Weight"); drvp(16,1,14,-0.15,60,-0.54,0);
+strcpy(597,"KICK - Parallel Punch"); drvp(17,3,26,0.1,45,0.77,0);
+strcpy(598,"SNARE - Tube Fat"); drvp(18,1,16,-0.1,65,0.74,0);
+strcpy(599,"SNARE - Parallel Smash"); drvp(19,3,28,0.15,50,1.17,0);
+strcpy(600,"TOMS - Iron Punch"); drvp(20,2,22,-0.05,75,0.5,0);
+strcpy(601,"OH - Smooth Tape"); drvp(21,0,14,-0.05,60,0.85,0);
+strcpy(602,"ROOM - Tape Crunch"); drvp(22,0,24,-0.1,70,0.22,0);
+strcpy(603,"VOX - Presence Bite"); drvp(23,3,28,0,65,-0.44,80);
+strcpy(604,"GTR - Clean Warmth"); drvp(24,1,8,-0.05,60,0.08,0);
+strcpy(605,"GTR - Iron Thicken"); drvp(25,2,22,-0.05,70,-0.31,0);
+strcpy(606,"GTR - Lead Bite"); drvp(26,3,14,0.15,55,-0.32,0);
+strcpy(607,"BASS - Iron Weight"); drvp(27,2,20,-0.07,70,-0.26,0);
+strcpy(608,"VOX - Modern Pop Sheen"); drvp(28,1,30,0,75,-0.4,100);
+strcpy(609,"VOX - Pop Close Warmth"); drvp(29,1,18,-0.3,58,0.5,0);
+strcpy(610,"VOX - Pop Punk Lead"); drvp(30,3,19,0.22,60,-0.78,0);
+strcpy(611,"VOX - Pop Punk Chorus Push"); drvp(31,1,27,0.18,70,-1.1,0);
+strcpy(612,"VOX - Metalcore Clean"); drvp(32,2,24,0.1,68,-1.04,0);
+strcpy(613,"SCREAM - Metal Mid Grit"); drvp(33,3,30,0,72,-0.56,60);
+strcpy(614,"SCREAM - Hardcore Shout"); drvp(34,3,28,-0.05,75,-1.15,0);
+strcpy(615,"SCREAM - Hardcore Extreme"); drvp(35,4,22,0,60,-0.02,0);
+DRO[1]=1; DRO[2]=16; DRO[3]=17; DRO[4]=2; DRO[5]=18; DRO[6]=19; DRO[7]=3; DRO[8]=20; DRO[9]=21; DRO[10]=22; DRO[11]=4; DRO[12]=5; DRO[13]=27; DRO[14]=6; DRO[15]=7; DRO[16]=8; DRO[17]=9; DRO[18]=24; DRO[19]=25; DRO[20]=26; DRO[21]=10; DRO[22]=28; DRO[23]=29; DRO[24]=11; DRO[25]=12; DRO[26]=30; DRO[27]=31; DRO[28]=32; DRO[29]=23; DRO[30]=13; DRO[31]=14; DRO[32]=33; DRO[33]=34; DRO[34]=35; DRO[35]=15;
+i=1; loop(35, DRO[64+DRO[i]]=i; i+=1;);
+strcpy(412,"Default|>KICK|KICK - Wade Lo-Fi 14%|KICK - Tube Weight|<KICK - Parallel Punch|>SNARE|SNARE - MGK Lo-Fi|SNARE - Tube Fat|SNARE - Parallel Smash|<SNARE - Mynett Crunch|>TOMS|<TOMS - Iron Punch|>OH|<OH - Smooth Tape|>ROOM|ROOM - Tape Crunch|<ROOM - Destroyed|>DRUM BUS|<DRUM BUS - MGK Tape|>BASS|BASS - Iron Weight|BASS - Cavallo Tube Harmonics|BASS - Feldmann Drive|BASS - Grind Blend|<BASS - Fuzz Bridge|>GTR|GTR - Clean Warmth|GTR - Iron Thicken|<GTR - Lead Bite|>VOX|VOX - Subtle Edge|VOX - Modern Pop Sheen|VOX - Pop Close Warmth|VOX - Andrews Saturator 35%|VOX - Hawkins Light Crunch|VOX - Pop Punk Lead|VOX - Pop Punk Chorus Push|VOX - Metalcore Clean|VOX - Presence Bite|<VOX - Feldmann Phone Bridge|>SCREAM|SCREAM - Parallel Rage|SCREAM - Metal Mid Grit|SCREAM - Hardcore Shout|<SCREAM - Hardcore Extreme|>MIX BUS|<MIX BUS - MGK 11%");
+function pr_num(t,p) ( t==12 && p>=1 && p<=35 ? DRO[p] : p; );    // puesto en el menu -> numero de preset
+function pr_pos(t,n) ( t==12 && n>=1 && n<=35 ? DRO[64+n] : n; );
 // Un SMACK guardado antes de la V3.23 (proyecto, preset de usuario, copiar/pegar) no trae la marca: ATTACK y SUSTAIN a 0
 // y GAIN / TRIM pasan a IN / OUT (lo que no quepa se queda por dentro). Suena igual que antes.
 function td_put(j,v) ( slider(j)=v; SMB[j]=v; sliderchange(slider(j)); );
@@ -4702,7 +4731,7 @@ BR=220000;
 function br_ok() ( pm_alive() && gmem[BR]>=2; );
 function br_put(base) local(k,n) ( n=min(strlen(#brt),8000); k=0; loop(n, gmem[base+1+k]=str_getchar(#brt,k)&255; k+=1;); gmem[base]=n; );
 function br_open(key,slot,save) ( strcpy(#brt, key>0 ? 400+key : 450); br_put(BR+100); strcpy(#brt, key>0 ? PNM+slot : 910); br_put(BR+9000);
-  gmem[BR+2]=myid; gmem[BR+3]=key; gmem[BR+4]=slot; gmem[BR+5]= key>0 ? slider(sbase(slot)+4)|0 : slider(RPS)|0;
+  gmem[BR+2]=myid; gmem[BR+3]=key; gmem[BR+4]=slot; gmem[BR+5]= key>0 ? pr_pos(key,slider(sbase(slot)+4)|0) : slider(RPS)|0;
   gmem[BR+6]=save; gmem[BR+8]=zmc; gmem[BR+10]=0; gmem[BR+1]=1; );
 function pm_req(cmd,key,slot,item) ( pm_alive() && gmem[PB+10]==0 ? (
   gmem[PB+11]=myid; gmem[PB+12]=key; gmem[PB+13]=item; rqslot=slot;
@@ -4712,10 +4741,10 @@ function pm_save(key,slot) ( br_ok() ? br_open(key,slot,1) : pm_req(1,key,slot,0
 // ordenes del navegador (ventana del script). Se atienden en @gfx y, con la ventana del plugin cerrada o tapada, en @block
 function br_poll() local(brc,brk,brs) (
 gmem[BR+2]==myid ? (
-  gmem[BR+5]= gmem[BR+3]>0 ? slider(sbase(gmem[BR+4])+4)|0 : slider(RPS)|0;
+  gmem[BR+5]= gmem[BR+3]>0 ? pr_pos(gmem[BR+3],slider(sbase(gmem[BR+4])+4)|0) : slider(RPS)|0;
   brc=gmem[BR+10]; brc>0 ? ( brk=gmem[BR+12]; brs=gmem[BR+13];
     (brk==0 || brk==(slider(sbase(brs))|0)) ? (
-      brc==1 ? ( brk==0 ? rack_load(gmem[BR+11]) : gmem[BR+11]==1 ? mod_default(brs,brk) : mod_preset(brs,gmem[BR+11]-1); )
+      brc==1 ? ( brk==0 ? rack_load(gmem[BR+11]) : gmem[BR+11]==1 ? mod_default(brs,brk) : mod_preset(brs,pr_num(brk,gmem[BR+11]-1)); )
       : brc==2 ? pm_apply(brk,brs,BR+10000,BR+10600)
       : brc==3 ? pm_vals(brk,brs,BR+10000,BR+9999)
       : brc==4 ? pm_named(brk,brs,BR+10600);
@@ -4788,7 +4817,7 @@ function cm_draw() local(r,i,yy,tx,hv,lb)
 );
 function cm_act(sel) local(si,st)
 ( CM_kind==1 ? ( sel<=RPN ? rack_load(sel) : pm_req(2,0,0,sel-RPN); )
-  : ( si=CM_slot; st=CM_t; sel==1 ? mod_default(si,st) : sel<=MPRN[st]+1 ? mod_preset(si,sel-1) : pm_req(2,st,si,sel-MPRN[st]-1); );
+  : ( si=CM_slot; st=CM_t; sel==1 ? mod_default(si,st) : sel<=MPRN[st]+1 ? mod_preset(si,pr_num(st,sel-1)) : pm_req(2,st,si,sel-MPRN[st]-1); );
 );
 function cm_hit() local(r,i)
 ( mx=(mouse_x-ox)/sc; my=(mouse_y-oy)/sc;
@@ -5278,7 +5307,7 @@ updst>=1 && pm_alive() ? (
   gfx_set(1,1,1,1);
 ) : (
 // version (para comprobar que REAPER ha cargado la ultima)
-gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.26",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.26"); gfx_set(1,1,1,1);
+gfx_set(0.78,0.75,0.7,0.85); gfx_setfont(1,"Georgia",max(10,17*sc),'b'); gfx_measurestr("V3.27",vw,vh); gfx_x=X(RPX+RIGHT/2)-vw/2; gfx_y=Y(BH-34); gfx_drawstr("V3.27"); gfx_set(1,1,1,1);
 );
 // ---- ayuda de presets (una sola vez): se abre al pulsar Save si el gestor no esta activo.
 // Tapa el rack; la franja de abajo dice si falta el paso 3 o si ya esta listo. Clic en cualquier sitio: cierra
