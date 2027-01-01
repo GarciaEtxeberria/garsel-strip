@@ -1,7 +1,7 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 2.5
--- @changelog Si se desinstala, REAPER ya no da error al abrir. Un preset incompleto o dañado no se carga. Se guarda sin riesgo de perder el preset anterior. Menos lecturas de disco.
+-- @version 2.6
+-- @changelog La ventana de presets se ajusta justo a su contenido con cualquier VIEW (100 / 125 / 150 %) y al estirarla. Nuevo boton OK (o Intro) para cerrarla.
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 --   Familia GARSEL, presets de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Data/GarselStrip/garsel/<MODULO>/<carpetas...>/<nombre>.gsp
@@ -377,6 +377,31 @@ local function nav_follow(now)
   else gfx.init("", w, h) end
 end
 
+-- 2.6: la ventana siempre justa a lo que se ve. Si sobra hueco (estirada a mano o recortada por Windows), se corrige sola
+local function nav_fit(now)
+  local b, w, h = BW, gfx.w, gfx.h
+  if w < 50 or h < 50 then return end
+  if not b.k then   -- pixeles reales por cada pixel pedido (pantallas HiDPI)
+    local kw, kh = w / b.w0, h / b.h0
+    b.k = math.abs(kw - kh) < 0.02 and kw or UI.ret or 1
+  end
+  if w ~= b.fw or h ~= b.fh then b.fw = w; b.fh = h; b.ft = now; return end
+  if math.abs(w / W - h / H) * W <= 3 then b.ow = w; b.oh = h; b.tries = 0; return end
+  if now - b.ft < 0.25 or gfx.mouse_cap & 1 == 1 or (b.tries or 0) >= 2 then return end
+  local dock, x, y = gfx.dock(-1, 0, 0, 0, 0)
+  if dock & 1 == 1 then return end
+  local s = math.min(w / W, h / H)
+  if b.ow and (b.tries or 0) == 0 then   -- estirada por un lado: manda el lado que se ha movido
+    s = math.abs(w / b.ow - 1) > math.abs(h / b.oh - 1) and w / W or h / H
+    local l, t, r2, b2 = reaper.my_getViewport(0, 0, 0, 0, x + 20, y + 20, x + 21, y + 21, true)
+    if r2 - l > 200 and math.abs(b2 - t) > 200 then s = math.min(s, (r2 - l - 40) * b.k / W, (math.abs(b2 - t) - 90) * b.k / H) end
+  end
+  s = math.max(0.5, s)
+  b.tries = (b.tries or 0) + 1; b.ft = now
+  local nw, nh = math.floor(W * s / b.k + 0.5), math.floor(H * s / b.k + 0.5)
+  if b.tries == 1 or not UI.reabrir then gfx.init("", nw, nh) else UI.reabrir(nw, nh) end   -- hay equipos donde init no cambia el tamano: se reabre
+end
+
 local function nav_open()
   local key, slot = math.floor(reaper.gmem_read(BR + 3)), math.floor(reaper.gmem_read(BR + 4))
   local id, save = reaper.gmem_read(BR + 2), reaper.gmem_read(BR + 6) == 1
@@ -404,6 +429,8 @@ local function nav_open()
   if l then x = math.max(l + 10, math.min(r - w - 20, x)); y = math.max(vt + 35, math.min(vb - h - 50, y)) end
   BW.view = reaper.gmem_read(BR + 8)
   UI.tema("oscuro"); UI.abrir("Garsel Strip - Presets", w, h, math.floor(x), math.floor(y))
+  UI.base_w, UI.base_h = nil, nil   -- la escala la pone este script (nav_step); si no, la piel dibuja siempre al 100 %
+  BW.w0, BW.h0 = w, h
   if save then nav_save_mode() end
   nav_show(BW.sel); BW.center = true
 end
@@ -475,7 +502,7 @@ end
 
 local function nav_step()
   local b = BW; local now = reaper.time_precise()
-  nav_pump(now); nav_follow(now)
+  nav_pump(now); nav_follow(now); nav_fit(now)
   UI.S = math.max(0.4, math.min(gfx.w / W, gfx.h / H)); UI.empezar()
   local dark, edge, gold = { 18, 17, 16 }, { 70, 68, 64 }, UI.C.primario
   UI.sello(W / 2, 14)
@@ -548,7 +575,7 @@ local function nav_step()
   UI.rect(RX, TY, RW, RH * NR, edge, 1, false); bar(RX + RW - 8, #right, b.rs)
 
   -- pie
-  local fy = 596; local mk, cancel, save, enter, def, dir
+  local fy = 596; local mk, cancel, save, enter, def, dir, okb
   mk = UI.boton(LX, fy, LW, 44, (nav_folder() ~= "" and b.find == "") and "+ SUBFOLDER" or "+ NEW FOLDER", false)
   if b.save then
     UI.rect(RX, fy, RW - 220, 44, { 10, 10, 10 }); UI.rect(RX, fy, RW - 220, 44, not b.new and UI.C.borde or edge, 1, false)
@@ -558,7 +585,8 @@ local function nav_step()
     cancel = UI.boton(RX + RW - 212, fy, 100, 44, "CANCEL", false); save = UI.boton(RX + RW - 104, fy, 104, 44, "SAVE", true)
   else
     def = UI.boton(RX, fy, 116, 44, "DEFAULT", false); dir = UI.boton(RX + 124, fy, 140, 44, "SHOW FILES", false)
-    enter = UI.boton(RX + RW - 184, fy, 184, 44, "SAVE PRESET", true)
+    enter = UI.boton(RX + RW - 248, fy, 156, 44, "SAVE PRESET", true)
+    okb = UI.boton(RX + RW - 84, fy, 84, 44, "OK", true)
   end
   local foot = b.msg or (b.save and (nav_garsel() and "Saves in:  GARSEL" or "Saves in:  USER") .. (nav_folder() ~= "" and " / " .. pretty(nav_folder()) or ""))
   if foot then UI.texto(RX + 2, fy - 26, foot, 12, { color = UI.T.titulo, maxw = RW }) end
@@ -579,6 +607,8 @@ local function nav_step()
   if cancel then b.save = nil; b.new = nil end
 
   if ch == -1 then nav_close(); return end
+  if okb or (ch == 13 and act) then b.bye = now end   -- OK: se cierra y se queda el preset puesto (si queda uno por mandar, lo manda antes)
+  if b.bye then if not b.q or now - b.bye > 1 then nav_close() end; return end
   if ch == 27 then
     if b.new then b.new = nil elseif b.save then b.save = nil elseif b.find ~= "" then b.find = "" else nav_close() end
     return
