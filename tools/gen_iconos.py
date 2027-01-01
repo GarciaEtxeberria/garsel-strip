@@ -35,7 +35,13 @@ def gain(d, s, est):
     d.line([(x*s, y*s) for x, y in pts], fill=AZUL, width=int(2.5*s), joint="curve")
     for x, y in pts[::1]:
         d.ellipse([(x-2.6)*s, (y-2.6)*s, (x+2.6)*s, (y+2.6)*s], fill=AZUL)
-ICONOS = {"Garsel_AlinearVoces": alinear, "Garsel_Congelar": congelar, "Garsel_AutoGainStaging": gain}
+def balance(d, s, est):
+    # Balance: tres niveles con su referencia turquesa
+    for x, yo, ref in ((17, 26, 20), (32, 38, 38), (47, 22, 32)):
+        d.line([(x*s, 11*s), (x*s, 53*s)], fill=(110,108,102), width=int(2.5*s))
+        d.line([((x-6)*s, ref*s), ((x+6)*s, ref*s)], fill=(111,214,208), width=int(3*s))
+        d.ellipse([(x-4.5)*s, (yo-4.5)*s, (x+4.5)*s, (yo+4.5)*s], fill=AMBAR)
+ICONOS = {"Garsel_AlinearVoces": alinear, "Garsel_Congelar": congelar, "Garsel_AutoGainStaging": gain, "Garsel_Balance": balance}
 def estado(fn, est, px):
     S = 4; big = 64*S
     im = Image.new("RGBA", (big, big), (0,0,0,0)); d = ImageDraw.Draw(im)
@@ -49,7 +55,7 @@ for nombre, fn in ICONOS.items():
         for est in range(3): tira.alpha_composite(estado(fn, est, px), (px*est, 0))
         os.makedirs(os.path.join(OUT, carpeta), exist_ok=True)
         tira.save(os.path.join(OUT, carpeta, nombre + ".png"))
-prev = Image.new("RGBA", (60*3+40, 60*3+40), (240,238,232,255))
+prev = Image.new("RGBA", (60*3+40, 62*len(ICONOS)+40), (240,238,232,255))
 for i, n in enumerate(ICONOS):
     prev.alpha_composite(Image.open(os.path.join(OUT, "200", n + ".png")), (20, 20 + i*62))
 print("ok")

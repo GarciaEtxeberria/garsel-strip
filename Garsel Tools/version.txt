@@ -1,2 +1,2 @@
-3.3
-Aviso de actualizacion: si hay una version nueva de Garsel Tools, el Autogain, el Autoalign y el Freezer lo avisan con una franja naranja arriba (pinchando se abre la sincronizacion de ReaPack; la X la oculta).
+3.4
+NUEVO: Garsel Balance + EQ Match. Mide tu mezcla y compara el volumen y el tono de cada instrumento con 6 presets de estilo (pop punk moderno, metal moderno, pop punk metal, pop punk clásico, pop punk emo y pop rock). El botón LINK GARSEL STRIP pone la corrección en el módulo nuevo EQ MATCH. Necesita Garsel Strip 3.28.

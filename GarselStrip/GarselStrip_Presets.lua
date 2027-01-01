@@ -1,14 +1,14 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 2.3
--- @changelog Arreglado el aviso ACTUALIZAR: no salia si el plugin estaba instalado con ReaPack
+-- @version 2.4
+-- @changelog Reconoce el módulo nuevo EQ MATCH
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 --   Familia GARSEL, presets de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Data/GarselStrip/garsel/<MODULO>/<carpetas...>/<nombre>.gsp
 --   GARSEL es de solo lectura: Save siempre guarda en presets/. Favoritos: <REAPER>/Data/GarselStrip/favorites.txt
 
 local PB, MNU, BR = 70000, 80000, 220000
-local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER",[19]="NEVAPI",[20]="IMAGER"}
+local NAMES = {[0]="RACK",[1]="SMACK",[2]="GATE",[3]="PREAMP",[4]="SERIE E",[5]="7611 NEW",[6]="7611 OLD",[7]="7611 BLACK",[8]="VCA ONE",[9]="EL8",[10]="L2A",[11]="RUPERT",[12]="DRIVE",[13]="DE-ESSER",[14]="JIMMY BASS",[15]="BASS GLUE",[16]="DRUMS GLUE",[17]="GANG GLUE",[18]="TRIMMER",[19]="NEVAPI",[20]="IMAGER",[21]="EQ MATCH"}
 local DATA = reaper.GetResourcePath() .. "/Data/GarselStrip"
 local ROOT = DATA .. "/presets"
 local OLDROOT = reaper.GetResourcePath() .. "/Effects/GarselStrip/presets"   -- hasta la 1.8: REAPER los ensenaba como efectos JS

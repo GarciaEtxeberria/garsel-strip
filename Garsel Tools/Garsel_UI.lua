@@ -270,7 +270,7 @@ end
 -- una versión nueva de Garsel Tools y enseña una franja naranja arriba.
 -- Sin internet no hace nada. La ✕ la oculta hasta la siguiente versión.
 ---------------------------------------------------------------------------
-UI.VERSION = "3.3"   -- versión de este paquete (por si ReaPack no la da)
+UI.VERSION = "3.4"   -- versión de este paquete (por si ReaPack no la da)
 local URL_VERSION = "https://raw.githubusercontent.com/GarciaEtxeberria/garsel-strip/main/Garsel%20Tools/version.txt"
 local av = { estado = "inicio" }
 
