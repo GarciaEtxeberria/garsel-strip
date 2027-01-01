@@ -1,6 +1,6 @@
 # Garsel Strip
 
-Rack de channel strip en JSFX para REAPER: caja serie 500 con 8 ranuras y 20 módulos (EQ, compresores, previo, drive, de-esser, gate, imager estéreo, JIMMY BASS…).
+Rack de channel strip en JSFX para REAPER: caja serie 500 con 8 ranuras y 21 módulos (EQ, compresores, previo, drive, de-esser, gate, imager estéreo, EQ MATCH, JIMMY BASS…).
 
 Proyecto **educativo, sin uso comercial**, de Garsel Audio.
 

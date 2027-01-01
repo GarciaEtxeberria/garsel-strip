@@ -1,7 +1,7 @@
 -- @description GarselStrip - Preset manager (guarda y lee presets en carpetas)
 -- @author Garsel Audio
--- @version 2.4
--- @changelog Reconoce el módulo nuevo EQ MATCH
+-- @version 2.5
+-- @changelog Si se desinstala, REAPER ya no da error al abrir. Un preset incompleto o dañado no se carga. Se guarda sin riesgo de perder el preset anterior. Menos lecturas de disco.
 -- @about Arranca solo con REAPER. El plugin Garsel Strip le pide guardar/leer presets.
 --   Presets del usuario en: <REAPER>/Data/GarselStrip/presets/<MODULO>/<carpetas...>/<nombre>.gsp
 --   Familia GARSEL, presets de Garsel Audio (llegan con ReaPack > Synchronize): <REAPER>/Data/GarselStrip/garsel/<MODULO>/<carpetas...>/<nombre>.gsp
@@ -23,20 +23,40 @@ local last = tonumber(reaper.GetExtState("GarselStrip", "pm_alive") or "") or 0
 if math.abs(now - last) < 3 then return end
 
 -- arrancar solo con REAPER (se apunta una vez en Scripts/__startup.lua)
-local me = ({reaper.get_action_context()})[2]
-do
+local me = (debug.getinfo(1, "S").source or ""):match("^@(.*)$") or ""
+if not me:find("GarselStrip_Presets.lua", 1, true) then me = ({reaper.get_action_context()})[2] or "" end
+
+local function readall(p) local f = io.open(p, "rb"); if not f then return nil end local t = f:read("*a"); f:close(); return t end
+-- 2.3: escribe en un archivo aparte, lo comprueba y solo entonces sustituye al bueno
+local function write_safe(p, txt)
+  local tmp = p .. ".tmp"
+  local f = io.open(tmp, "wb"); if not f then return false end
+  f:write(txt); f:close()
+  if readall(tmp) ~= txt then os.remove(tmp); return false end
+  local old = readall(p)
+  if old then os.remove(p) end
+  if os.rename(tmp, p) and readall(p) == txt then return true end
+  if old then f = io.open(p, "wb"); if f then f:write(old); f:close() end end
+  os.remove(tmp); return false
+end
+
+-- 2.3: la linea comprueba que el archivo existe: si se desinstala, REAPER abre sin error
+if me:find("GarselStrip_Presets.lua", 1, true) then
   local su = reaper.GetResourcePath() .. "/Scripts/__startup.lua"
-  local f = io.open(su, "r"); local txt = f and f:read("*a") or ""; if f then f:close() end
-  local line = "dofile([[" .. me .. "]])"
+  local txt = readall(su) or ""
+  local line = "do local p = [[" .. me .. "]]; local f = io.open(p); if f then f:close(); dofile(p) end end"
   if not txt:find(line, 1, true) then
-    if txt:find("GarselStrip_Presets.lua", 1, true) then
-      -- ya apuntaba a otra copia (p. ej. la instalada a mano): se cambia por esta
-      txt = txt:gsub("dofile%(%[%[[^%]]-GarselStrip_Presets%.lua%]%]%)", (line:gsub("%%", "%%%%")))
-      f = io.open(su, "w"); if f then f:write(txt); f:close() end
-    else
-      f = io.open(su, "a")
-      if f then f:write("\n-- Garsel Strip: gestor de presets\n" .. line .. "\n"); f:close() end
+    local out = {}
+    for l in (txt:gsub("\r\n", "\n") .. "\n"):gmatch("(.-)\n") do
+      -- se quitan solo las lineas que puso este script (la de antes y la de otra copia)
+      local own = l:match("^%s*dofile%(%[%[[^%]]-GarselStrip_Presets%.lua%]%]%)%s*$") or l:match("^do local p = %[%[[^%]]-GarselStrip_Presets%.lua%]%]; local f = io%.open%(p%)")
+        or l == "-- Garsel Strip: gestor de presets"
+      if not own then out[#out+1] = l end
     end
+    while out[#out] == "" do out[#out] = nil end
+    local new = table.concat(out, "\n") .. (#out > 0 and "\n\n" or "") .. "-- Garsel Strip: gestor de presets\n" .. line .. "\n"
+    if txt ~= "" and not reaper.file_exists(su .. ".garsel_bak") then local f = io.open(su .. ".garsel_bak", "wb"); if f then f:write(txt); f:close() end end
+    write_safe(su, new)
   end
 end
 
@@ -56,7 +76,6 @@ local function listdir(p)
 end
 
 -- 1.9: pasa los presets de Effects/ a Data/. Copia, comprueba la copia y solo entonces borra el original
-local function readall(p) local f = io.open(p, "rb"); if not f then return nil end local t = f:read("*a"); f:close(); return t end
 local function migrate(rel)
   local src, dst = OLDROOT .. rel, ROOT .. rel
   local dirs, files = listdir(src)
@@ -105,7 +124,7 @@ local function refresh()
     -- primero las ediciones (submenu aparte); luego los presets del usuario
     local ep = EDROOT .. "/" .. nm
     local e = build(ep, 1, items)   -- nil si no hay ediciones (o la carpeta no existe)
-    local m = reaper.file_exists(p) and build(p, 0, items) or nil
+    local m = build(p, 0, items)
     if not m then mkdirs(p) end
     if e then m = ">" .. EDLABEL .. "|" .. e .. (m and ("|" .. m) or "") end
     ITEMS[k] = items; put_str(MNU + k * 6000, m or "")
@@ -131,20 +150,29 @@ local function write_preset(key, folder, name, vb, n, root)
   mkdirs(dir)
   local path = dir .. "/" .. name .. ".gsp"
   if reaper.file_exists(path) and reaper.ShowMessageBox('"' .. name .. '" already exists. Replace it?', "Garsel Strip", 4) ~= 6 then return false end
-  local f = io.open(path, "w"); if not f then reaper.ShowMessageBox("Could not write:\n" .. path, "Garsel Strip", 0); return false end
-  f:write("GarselStrip preset 1\nkey=" .. key .. "\n")
   local v = {}; for i = 0, n - 1 do v[#v+1] = string.format("%.6f", reaper.gmem_read(vb + i)) end
-  f:write("v=" .. table.concat(v, ",") .. "\n"); f:close()
+  if not write_safe(path, "GarselStrip preset 1\nkey=" .. key .. "\nv=" .. table.concat(v, ",") .. "\n") then
+    reaper.ShowMessageBox("Could not write:\n" .. path, "Garsel Strip", 0); return false end
   if not root then reaper.SetExtState("GarselStrip", "lastfolder_" .. key, table.concat(segs, "/"), true) end
   put_str(PB + 600, name); refresh(); return true, (#segs > 0 and table.concat(segs, "/") .. "/" or "") .. name .. ".gsp"
 end
 
+-- 2.3: solo se carga si estan todos los valores (26 de un modulo, 8 x 31 de la caja) y son numeros; fuera de rango se ajustan
 local function read_preset(path, key, vb, nb)
-  local f = io.open(path, "r"); if not f then return false end
-  local txt = f:read("*a"); f:close()
+  local txt = readall(path); if not txt then return false end
   if tonumber(txt:match("key=(%d+)")) ~= key then return false end
-  local i = 0; for x in (txt:match("v=([^\n]*)") or ""):gmatch("[^,]+") do reaper.gmem_write(vb + i, tonumber(x) or 0); i = i + 1 end
-  put_str(nb, name_of(path)); return i > 0
+  local v = {}
+  for x in (txt:match("v=([^\r\n]*)") or ""):gmatch("[^,]+") do
+    local n = tonumber(x); if not n or n ~= n or math.abs(n) > 1e6 then return false end
+    v[#v+1] = n
+  end
+  if #v ~= (key == 0 and 248 or 26) then return false end
+  for i = 1, #v do
+    local k = key == 0 and (i - 1) % 31 or 5
+    local hi = k == 0 and 21 or k == 4 and 200 or 1
+    reaper.gmem_write(vb + i - 1, math.max(0, math.min(hi, v[i])))
+  end
+  put_str(nb, name_of(path)); return true
 end
 local function load(key, item) local p = ITEMS[key] and ITEMS[key][item]; return p and read_preset(p, key, PB + 100, PB + 600) or false end
 
@@ -600,14 +628,10 @@ local UPD_FILE = reaper.GetResourcePath() .. "/Data/garsel_strip_index.xml"
 local upd_next, upd_wait = 0, nil
 local function vnum(v) local a, b, c = tostring(v or ""):match("^(%d+)%.?(%d*)%.?(%d*)") return (tonumber(a) or 0) * 1e6 + (tonumber(b) or 0) * 1e3 + (tonumber(c) or 0) end
 -- version instalada: la que lleva escrita cada archivo (el plugin la dibuja como "V3.14"; el script en su @version)
--- rels: sitios posibles, por orden. Manda la copia de ReaPack (es la que actualiza Synchronize); si no hay, la puesta a mano
 local function inst_ver(rels, pat)
   for _, rel in ipairs(rels) do
-    local f = io.open(reaper.GetResourcePath() .. "/" .. rel, "r")
-    if f then
-      local t = f:read("*a"); f:close()
-      local v = t:match(pat); if v then return v end
-    end
+    local t = readall(reaper.GetResourcePath() .. "/" .. rel)
+    if t then return t:match(pat) end
   end
 end
 local function remote_ver(xml, pkg)
@@ -686,7 +710,7 @@ end
 refresh()
 reaper.gmem_write(BR + 1, 0); reaper.gmem_write(BR + 2, 0); reaper.gmem_write(BR + 10, 0)
 reaper.gmem_write(PB + 10, 0)   -- al arrancar, ninguna peticion pendiente (si quedo una respuesta vieja, bloqueaba los Save)
-local beat, tscan, tdone = 0, 0, nil
+local beat, tscan, tmenu, tdone = 0, 0, reaper.time_precise(), nil
 local function loop()
   beat = beat + 1; reaper.gmem_write(PB + 1, beat)
   local t = reaper.time_precise()
@@ -708,7 +732,9 @@ local function loop()
   elseif cmd < 0 and t - (tdone or t) > 2 then reaper.gmem_write(PB + 10, 0)   -- respuesta que nadie recogio (plugin cerrado o reiniciado)
   end
   if cmd < 0 then tdone = tdone or t else tdone = nil end
-  if t - tscan > 3 then tscan = t; refresh(); if BW and not BW.new then nav_scan() end end   -- recoge presets copiados a mano o llegados por ReaPack
+  if t - tscan > 3 then tscan = t
+    if not UI or t - tmenu > 60 then tmenu = t; refresh() end   -- 2.3: menu antiguo, casi nunca hace falta
+    if BW and not BW.new then nav_scan() end end   -- recoge presets copiados a mano o llegados por ReaPack
   reaper.defer(loop)
 end
 reaper.atexit(function() reaper.gmem_write(PB + 1, -1); reaper.gmem_write(BR, 0); reaper.SetExtState("GarselStrip", "pm_alive", "0", false) end)
